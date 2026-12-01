@@ -141,7 +141,7 @@ async function renderAccess(main) {
     ta.value = ''; msg.textContent = `Added ${emails.length} ${emails.length === 1 ? 'address' : 'addresses'}. Send them the page link; they sign in with that email.`;
     list();
   } }, 'Add to list');
-  panel.append(h('h2', {}, 'Add people by hand'), h('p', { class: 'gate-muted' }, 'For staff, partners, Industry Engagement Network affiliates or anyone not in Insightly as a member contact. Affiliates get the same access as members; Data Studio datasets can be hidden from them separately.'), ta, h('div', { class: 'chips' }, org, roleSel, add), msg);
+  panel.append(h('h2', {}, 'Add people by hand'), h('p', { class: 'gate-muted' }, 'For staff, partners, Industry Engagement Network affiliates or anyone not in Insightly as a member contact. Affiliates get the same access as members; Benchmarking Studio datasets can be hidden from them separately.'), ta, h('div', { class: 'chips' }, org, roleSel, add), msg);
   const listBox = h('section', { class: 'panel' }, h('h2', {}, 'Current list'));
   main.append(panel, listBox);
   const syncBox = h('section', { class: 'panel' });

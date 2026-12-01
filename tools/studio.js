@@ -199,7 +199,7 @@ async function studioRaw(id) {
 function studioRail() {
   if (!STUDIO.list.length && !IS_ADMIN) return null;
   return h('div', { class: 'labdata', role: 'group', 'aria-labelledby': 'labH' },
-    h('div', { class: 'lab-h', id: 'labH' }, h('span', { class: 'lab-tag' }, 'Data Studio')),
+    h('div', { class: 'lab-h', id: 'labH' }, h('span', { class: 'lab-tag' }, 'Benchmarking Studio')),
     railButton({ id: 'studio', name: 'Build a report' }, 'lab', 0),
     railButton({ id: 'studio:mine', name: 'My reports' }, 'lab', 0),
     IS_ADMIN ? railButton({ id: 'studio:admin', name: 'Manage data' }, 'lab', 0) : null,
@@ -262,8 +262,8 @@ async function renderReportBuilder(main) {
   const R = STUDIO.report;
   R.blocks = R.blocks.filter(b => STUDIO.list.some(d => d.id === b.ds));
   const usable = STUDIO.list.filter(d => d.status === 'published' || IS_ADMIN);
-  main.append(studioHead('Data Studio', 'Build a report', 'Add charts, tables and figures from any dataset. For each one, choose the data, the type of visual, what goes on the rows and in the series, what to calculate, and any filters. Save the report to come back to it, or print it to PDF.'));
-  if (!usable.length) { main.append(h('p', { class: 'loading' }, IS_ADMIN ? 'No data yet. Add a dataset under Manage data.' : 'No data has been added to Data Studio yet.')); return; }
+  main.append(studioHead('Benchmarking Studio', 'Build a report', 'Add charts, tables and figures from any dataset. For each one, choose the data, the type of visual, what goes on the rows and in the series, what to calculate, and any filters. Save the report to come back to it, or print it to PDF.'));
+  if (!usable.length) { main.append(h('p', { class: 'loading' }, IS_ADMIN ? 'No data yet. Add a dataset under Manage data.' : 'No data has been added to Benchmarking Studio yet.')); return; }
   const titleIn = h('input', { class: 'sel labtitle', value: R.title, placeholder: 'Untitled report', 'aria-label': 'Report title', oninput: e => { R.title = e.target.value; draftSave(); } });
   const blocksBox = h('div', { class: 'labblocks' });
   const addBar = (where) => h('div', { class: 'labadd' + (where ? ' labadd-' + where : '') }, h('span', {}, 'Add'),
@@ -546,7 +546,7 @@ function labChart(box, cfg, height) {
 /* ---------- my saved reports ---------- */
 async function renderMyReports(main) {
   const seq = RSEQ;
-  main.append(studioHead('Data Studio', 'My reports', 'Reports you have saved. Open one to keep working on it, or print it.'));
+  main.append(studioHead('Benchmarking Studio', 'My reports', 'Reports you have saved. Open one to keep working on it, or print it.'));
   const box = h('div', {}, h('p', { class: 'loading' }, 'Loading…')); main.append(box);
   try { await loadSaved(); } catch { STUDIO.saved = []; }
   if (seq !== RSEQ) return;
@@ -656,8 +656,8 @@ async function readUpload(file) {
 }
 
 function renderStudioAdmin(main) {
-  main.append(h('div', { class: 'labcrumb' }, h('a', { href: '#', onclick: e => { e.preventDefault(); go('studio'); } }, 'Data Studio'), ' / Manage data'));
-  main.append(studioHead('Data Studio · Admin', 'Add and manage data', 'Upload a CSV or Excel file. Ordinary tables (one header row, then rows of data) and survey crosstab exports (banner tables) are both recognised. Only admins see this page.'));
+  main.append(h('div', { class: 'labcrumb' }, h('a', { href: '#', onclick: e => { e.preventDefault(); go('studio'); } }, 'Benchmarking Studio'), ' / Manage data'));
+  main.append(studioHead('Benchmarking Studio · Admin', 'Add and manage data', 'Upload a CSV or Excel file. Ordinary tables (one header row, then rows of data) and survey crosstab exports (banner tables) are both recognised. Only admins see this page.'));
   const st = { parsed: null, sheets: null, sheet: '', file: null };
   const work = h('section', { class: 'labctl' });
   const file = h('input', { type: 'file', accept: '.csv,.xlsx,.xls,.xlsm,.tsv,.txt', 'aria-label': 'Data file' });
@@ -687,7 +687,7 @@ function renderStudioAdmin(main) {
       labField('Save as', replaceSel), labField('Title', titleIn), labField('Description (shown in the library)', descIn), labField('Source', srcIn),
       h('fieldset', { class: 'labhide' }, h('legend', {}, 'Hide this dataset from'), ...STUDIO_ROLES.map(([r, l]) => h('label', { class: 'labcheck' }, hide[r], ' ' + l)),
         h('label', { class: 'labcheck' }, draft, ' Keep as a draft (admins only)')),
-      h('div', { class: 'labacts' }, h('button', { type: 'button', class: 'btn-ask', onclick: publish }, 'Publish to Data Studio')));
+      h('div', { class: 'labacts' }, h('button', { type: 'button', class: 'btn-ask', onclick: publish }, 'Publish to Benchmarking Studio')));
     if (!titleIn.value) titleIn.value = p.kind === 'survey' && p.data.caption ? p.data.caption.replace(/\s*\(.*$/, '').replace(/^AIA\s*[–-]\s*/, '') : st.file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
   };
   const parseNow = () => {
@@ -745,8 +745,8 @@ function renderStudioAdmin(main) {
 /* ---------- admin: KPIs ---------- */
 const KPI_FORMATS = [['number', 'Number'], ['currency', 'Dollars ($)'], ['percent', 'Percent']];
 function renderKpiAdmin(main) {
-  main.append(h('div', { class: 'labcrumb' }, h('a', { href: '#', onclick: e => { e.preventDefault(); go('studio'); } }, 'Data Studio'), ' / KPIs'));
-  main.append(studioHead('Data Studio · Admin', 'KPIs', 'Define the measures people can pick as the Value when they build a report. A KPI is a formula over columns, so one definition works on every dataset that has those columns, including API data from shop platforms. Only admins see this page.'));
+  main.append(h('div', { class: 'labcrumb' }, h('a', { href: '#', onclick: e => { e.preventDefault(); go('studio'); } }, 'Benchmarking Studio'), ' / KPIs'));
+  main.append(studioHead('Benchmarking Studio · Admin', 'KPIs', 'Define the measures people can pick as the Value when they build a report. A KPI is a formula over columns, so one definition works on every dataset that has those columns, including API data from shop platforms. Only admins see this page.'));
   const blank = () => ({ id: null, name: '', description: '', formula: '', format: 'number', status: 'draft', hidden_from: [] });
   let ed = blank();
   const nameIn = h('input', { class: 'sel', 'aria-label': 'KPI name', maxlength: 120 });
