@@ -470,3 +470,6 @@ body.is-landing .wrap { max-width: none; padding-top: 0; }
 .labkpi-help summary { cursor: pointer; font-weight: 600; color: var(--lab-ink); }
 .labkpi-help li { margin: 4px 0; }
 .labtbl .labkpi-code { white-space: normal; display: inline-block; max-width: 300px; text-align: left; }
+/* EN / FR switch in the top bar (shown on the landing page too) */
+.lang-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 40px; padding: 0 10px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); font: inherit; font-size: 14px; font-weight: 700; letter-spacing: .04em; cursor: pointer; flex: none; }
+.lang-btn:hover { background: rgba(255,255,255,.08); }
