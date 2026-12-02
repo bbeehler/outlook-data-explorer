@@ -811,6 +811,19 @@ let q2t;
 $('#q2').addEventListener('input', () => { $('#q').value = $('#q2').value; clearTimeout(q2t); q2t = setTimeout(render, 250); });
 $('#q2').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); closeNav(); render(); window.scrollTo({ top: 0 }); } });
 $('#q').addEventListener('input', () => { $('#q2').value = $('#q').value; });
+// Search opens from an icon in the top bar: the box drops down under the bar, and closes again when left empty.
+(function searchToggle() {
+  const mast = $('.mast'), q = $('#q'), before = $('#storeLink');
+  if (!mast || !q || !before) return;
+  const btn = h('button', { type: 'button', class: 'icon-btn', id: 'searchBtn', 'aria-label': 'Search', 'aria-expanded': 'false', 'aria-controls': 'q',
+    html: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' });
+  before.parentNode.insertBefore(btn, before);
+  const set = open => { mast.classList.toggle('search-open', open); btn.setAttribute('aria-expanded', String(open)); if (open) setTimeout(() => q.focus(), 30); };
+  const clear = () => { if (q.value) { q.value = ''; q.dispatchEvent(new Event('input')); } };
+  btn.addEventListener('click', () => { const open = !mast.classList.contains('search-open'); if (!open) clear(); set(open); });
+  q.addEventListener('keydown', e => { if (e.key === 'Escape') { clear(); set(false); btn.focus(); } });
+  q.addEventListener('blur', () => setTimeout(() => { if (!q.value && document.activeElement !== btn) set(false); }, 150));
+})();
 
 /* ---------- profile menu (header): email, admin tools for admins, sign out ---------- */
 function renderProfile() {
