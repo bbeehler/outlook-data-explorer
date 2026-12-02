@@ -105,10 +105,10 @@ function remoteSample() {
       const last = msgs[msgs.length - 1];
       if (last && last.role === t.role) last.content += '\n\n' + t.content; else msgs.push({ role: t.role, content: t.content });
     }
-    // In French, ask for the answer in French (the data itself stays as published)
-    if (LANG === 'fr' && msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1] = { role: 'user', content: msgs[msgs.length - 1].content + '\n\n(Réponds en français canadien.)' };
+    // On the French side the server is told to answer in French, and the question carries the same request
+    if (LANG === 'fr' && msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1] = { role: 'user', content: msgs[msgs.length - 1].content + '\n\n(Réponds entièrement en français canadien.)' };
     let res;
-    try { res = await askFn({ messages: msgs }, opts.signal); }
+    try { res = await askFn({ messages: msgs, lang: LANG }, opts.signal); }
     catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'upstream_error', message: String(e) }; }
     if (res.status === 429) throw { code: 'rate_limited', message: 'rate limited' };
     if (res.status === 401) throw { code: 'session_expired', message: 'sign in' };
