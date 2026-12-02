@@ -84,7 +84,8 @@ rep("      responsive: true, maintainAspectRatio: false, indexAxis: horiz ? 'y' 
 rep("  for (const c of el.querySelectorAll('canvas')) { const ch = CHARTS.get(c); if (ch) { ch.destroy(); CHARTS.delete(c); } }", "  for (const c of el.querySelectorAll('canvas')) freeChart(c);")
 rep("  for (const c of main.querySelectorAll('canvas')) { const ch = CHARTS.get(c); if (ch) { ch.destroy(); CHARTS.delete(c); } }", "  for (const c of main.querySelectorAll('canvas')) freeChart(c);")
 rep("  const old = CHARTS.get(canvas); if (old) old.destroy();", "  const old = CHARTS.get(canvas); if (old) { old.destroy(); CHARTS.delete(canvas); }\n  if (!ensureCanvas(canvas)) return;")
-rep("const h = (tag, attrs = {}, ...kids) => {", open('tools/i18n.js').read()+"\nconst h = (tag, attrs = {}, ...kids) => {")
+rep("const h = (tag, attrs = {}, ...kids) => {", open('tools/i18n.js').read()+"\n"+open('tools/i18n_data.js').read()+"\nconst h = (tag, attrs = {}, ...kids) => {")
+rep("/^(\\d{4}|Q\\d \\d{4}|\\d{4} Q\\d|[A-Z][a-z]{2} \\d{4}|\\d{4}-\\d{4})$/", "/^(\\d{4}|[QT]\\d \\d{4}|\\d{4} Q\\d|[A-Z][a-z]{2} \\d{4}|[a-zéûô]{3,5}\\.? \\d{4}|\\d{4}-\\d{4})$/")
 import datetime, zoneinfo
 VER = datetime.datetime.now(zoneinfo.ZoneInfo('America/Toronto')).strftime('%Y-%m-%d %H:%M')
 i=t.index("(function boot() {"); j=t.index("</script>", i)

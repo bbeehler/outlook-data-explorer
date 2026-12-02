@@ -6,6 +6,7 @@
 const LANG = (() => { try { const s = localStorage.getItem('hubLang'); if (s === 'fr' || s === 'en') return s; } catch (e) {} return 'en'; })();
 const LOCALE = LANG === 'fr' ? 'fr-CA' : 'en-CA';
 const FR = {
+ "British Columbia": "Colombie-Britannique", "New Brunswick": "Nouveau-Brunswick", "Newfoundland and Labrador": "Terre-Neuve-et-Labrador", "Nova Scotia": "Nouvelle-Écosse", "Quebec": "Québec", "Ontario/Quebec": "Ontario/Québec", "Prince Edward Island": "Île-du-Prince-Édouard",
  "Only available in English": "Disponible en anglais seulement",
  "Only available in French": "Disponible en français seulement",
  "AIA Canada with EY": "AIA Canada avec EY",
@@ -366,8 +367,14 @@ const FR_RX = [
   [/^(.*) · all items (.*)$/, m => `${m[1]} · ensemble des produits ${m[2]}`],
   [/^Unit: (.*)\.$/, m => `Unité : ${({ 'per cent': 'pour cent', dollars: 'dollars', 'millions of dollars': 'millions de dollars', 'billions of dollars': 'milliards de dollars', index: 'indice', years: 'années', minutes: 'minutes' })[m[1]] || m[1]}.`],
   [/^Source: (.*)$/, m => `Source : ${m[1].replace(/Statistics Canada/g, 'Statistique Canada').replace(/Bank of Canada/g, 'Banque du Canada')}`],
-  [/^Highest in (.*?): (.*) at (\S+)$/, m => `Sommet en ${m[1]} : ${m[2]} à ${m[3]}`],
-  [/^· then (.*) at (\S+)$/, m => `· puis ${m[1]} à ${m[2]}`],
+  [/^Highest in (.*?): (.*) at (.+)$/, m => `Sommet en ${m[1]} : ${m[2]} à ${m[3]}`],
+  [/^Largest: (.*) at (.+)$/, m => `Le plus élevé : ${m[1]} à ${m[2]}`],
+  [/^· then (.*) at (.+)$/, m => `· puis ${m[1]} à ${m[2]}`],
+  [/^(.*) · share of disposable income$/, m => `${m[1]} · part du revenu disponible`],
+  [/^July 1, (\d{4})(\.?)$/, m => `1er juillet ${m[1]}${m[2]}`],
+  [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})$/, m => `${({ Jan: 'janv.', Feb: 'févr.', Mar: 'mars', Apr: 'avr.', May: 'mai', Jun: 'juin', Jul: 'juill.', Aug: 'août', Sep: 'sept.', Oct: 'oct.', Nov: 'nov.', Dec: 'déc.' })[m[1]]} ${m[2]}`],
+  [/^Q([1-4]) (\d{4})(?: to Q([1-4]) (\d{4}))?$/, m => `T${m[1]} ${m[2]}${m[3] ? ` à T${m[3]} ${m[4]}` : ''}`],
+  [/^(\d+) charts?$/, m => frN(m[1], 'graphique', 'graphiques')],
   [/^· (up|down) ([\d.,]+)(%| points) from (.*?)(?: · (up|down) ([\d.,]+)(%| points) since (.*))?$/, m => {
     const d = (dir, n, u) => `en ${dir === 'up' ? 'hausse' : 'baisse'} de ${n.replace('.', ',')}${u === '%' ? ' %' : ' points'}`;
     return `· ${d(m[1], m[2], m[3])} par rapport à ${m[4]}${m[5] ? ` · ${d(m[5], m[6], m[7])} depuis ${m[8]}` : ''}`; }],
@@ -391,14 +398,14 @@ function tr(s) {
 (function frenchInterface() {
   document.documentElement.lang = LANG === 'fr' ? 'fr-CA' : 'en-CA';
   if (LANG !== 'fr') return;
-  const ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
+  const ATTRS = ['aria-label', 'title', 'placeholder', 'alt', 'label'];
   const skip = el => !el || el.closest('script,style,[data-noi18n]');
   const doText = n => { if (skip(n.parentElement)) return; const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; };
   const doEl = el => { for (const a of ATTRS) { const v = el.getAttribute(a); if (v) { const t = tr(v); if (t !== v) el.setAttribute(a, t); } } };
   const walk = root => {
     if (root.nodeType === 3) return doText(root);
     if (root.nodeType !== 1 || skip(root)) return;
-    doEl(root); for (const el of root.querySelectorAll('[aria-label],[title],[placeholder],[alt]')) if (!skip(el)) doEl(el);
+    doEl(root); for (const el of root.querySelectorAll('[aria-label],[title],[placeholder],[alt],optgroup[label]')) if (!skip(el)) doEl(el);
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = []; while (w.nextNode()) nodes.push(w.currentNode); nodes.forEach(doText);
   };
   walk(document.body);

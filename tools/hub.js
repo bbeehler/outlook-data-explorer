@@ -53,8 +53,8 @@ async function loadHub() {
   }
   const topicOf = (r, p) => r._sections.length ? `r:${r.slug}~${r._keys.has(p.section) ? p.section : 'other'}` : 'r:' + r.slug;
   const reportFigs = figs.map(f => { const r = REPORTS.find(x => x.id === f.report_id); return { ...f.payload, topic: topicOf(r, f.payload), source: `AIA Canada, ${r.title}` }; });
-  const macro = (ECON && ECON.datasets) || [];
-  DS = [...outlook, ...reportFigs, ...macro, ...cityRankings()];
+  const macro = ((ECON && ECON.datasets) || []).map(frData);   // the hub's own data follows the viewer's language
+  DS = [...outlook, ...reportFigs, ...macro, ...cityRankings().map(frData)];
   const seen = new Set(); DS = DS.filter(d => !seen.has(d.id) && seen.add(d.id));
   BYID = Object.fromEntries(DS.map(d => [d.id, d]));
   TOPICS.splice(0, TOPICS.length,
@@ -392,7 +392,7 @@ function renderCities(main) {
     h('p', { class: 'cnote' }, '– means Statistics Canada doesn’t publish this for the area.')));
   if (SAMPLE) main.append(h('div', { class: 'chips' }, h('button', { type: 'button', class: 'qchip', onclick: () => openDrawer({ ask: `What stands out about ${cols.slice(0, -1).map(cityName).join(' and ')} for an auto care business, compared with Canada? Use the city data and connect it to our research where it helps.` }) }, `Ask about ${cols.length > 2 ? 'these cities' : cityName(cols[0])}`)));
   main.append(h('h2', { class: 'sec-h' }, 'Compare'));
-  for (const ds of cityCompare(sel.map(k => byKey[k]))) main.append(card(ds));
+  for (const ds of cityCompare(sel.map(k => byKey[k]))) main.append(card(frData(ds)));
   main.append(h('h2', { class: 'sec-h' }, 'All metro areas'));
   main.append(h('p', { class: 'cnote' }, `${cityName(byKey[sel[0]])} is highlighted.`));
   for (const ds of DS.filter(d => d.topic === 'cities')) {
