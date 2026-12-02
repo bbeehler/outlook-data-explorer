@@ -713,6 +713,21 @@ body.is-gated #searchBtn { display: none; }
 .rail a.raillink .count { font-size: 14px; }
 details.howto { margin-top: 28px; }
 .sec-h { scroll-margin-top: 90px; }
+/* "In this report": right-hand menu, only inside a report; sticky while the page scrolls */
+.rmenu { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 84px); align-self: start; display: flex; flex-direction: column; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); padding: 12px 0 8px; max-height: calc(100vh - 104px); overflow-y: auto; scrollbar-width: none; }
+.rmenu::-webkit-scrollbar { display: none; }
+.rmenu-h { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 0; padding: 0 14px 6px; }
+.rmenu button { text-align: left; background: none; border: 0; border-left: 3px solid transparent; padding: 8px 12px 8px 11px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; font-size: 14px; cursor: pointer; }
+.rmenu button:hover { background: var(--chip); }
+.rmenu button[aria-current="true"] { border-left-color: var(--accent); color: var(--ink); font-weight: 700; }
+.rmenu .count { color: var(--muted); font-size: 12px; font-family: var(--font-data); }
+.rmenu .rmenu-top { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--accent-ink, var(--accent)); font-weight: 600; justify-content: flex-start; }
+@media (min-width: 1280px) { .wrap.has-rmenu { grid-template-columns: 252px minmax(0, 1fr) 220px; } }
+/* narrower screens: the menu sits above the report, not beside it */
+@media (max-width: 1279px) { .rmenu { position: static; max-height: none; margin-bottom: 4px; } }
+@media (min-width: 1100px) and (max-width: 1279px) { .wrap.has-rmenu > .navpanel { grid-column: 1; grid-row: 1 / span 2; } .wrap.has-rmenu > .rmenu { grid-column: 2; grid-row: 1; } .wrap.has-rmenu > main { grid-column: 2; grid-row: 2; } }
+@media (max-width: 1099px) { .wrap.has-rmenu > .rmenu { order: -1; } }
+@media print { .rmenu { display: none; } }
 
 @media (max-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -810,6 +825,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const LANG = (() => { try { const s = localStorage.getItem('hubLang'); if (s === 'fr' || s === 'en') return s; } catch (e) {} return 'en'; })();
 const LOCALE = LANG === 'fr' ? 'fr-CA' : 'en-CA';
 const FR = {
+ "Return to the top of page": "Retour en haut de la page",
  "Home": "Accueil", "No reports in this language yet.": "Aucun rapport en français pour le moment.", "No reports are available in this language yet.": "Aucun rapport n’est offert en français pour le moment.",
  "Choose a report from the list on this page or from the menu (tap Menu on a phone). The menu then shows that report’s sections.": "Choisissez un rapport dans la liste de cette page ou dans le menu (touchez Menu sur un téléphone). Le menu affiche ensuite les sections de ce rapport.",
  "% of respondents": "% des répondants", "Text": "Texte", "Date": "Date",
@@ -2235,7 +2251,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-02 16:50';
+const HUB_VERSION = '2026-12-02 16:55';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -2335,9 +2351,6 @@ function render() {
   const ours = [h('div', { class: 'ours-h' }, h('span', { class: 'ours-mark', 'aria-hidden': 'true' }), 'AIA Canada research')];
   if (pick) {
     ours.push(h('label', { class: 'rgroup', for: 'reportPick' }, 'Report'), h('div', { class: 'rpick-wrap' }, sel));
-    ours.push(h('div', { class: 'rgroup' }, 'In this report'));
-    ours.push(railButton({ ...TOPICS.find(t => t.id === pick.overview), name: 'Report overview' }, null, pick.charts));
-    for (const t of pick.sections) ours.push(railButton(t));
   } else {
     // Outside a report the menu does not list report names: one link leads to the list on the home page.
     if (list.length) ours.push(h('button', { type: 'button', onclick: () => { closeNav(); go('home'); setTimeout(() => { const el = document.getElementById('reportsH'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); } },
@@ -2351,6 +2364,19 @@ function render() {
     h('a', { class: 'raillink pub', href: 'provinces/' }, h('span', {}, 'Vehicles by province'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')),
     h('a', { class: 'raillink pub', href: 'jobs/' }, h('span', {}, 'Auto care jobs'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')));
   rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), h('div', { class: 'ours' }, ours), pub, studioRail() || '');
+  // "In this report": a menu on the right, shown only inside a report (not while searching). It stays in view while the page scrolls.
+  { const wrap = document.querySelector('.wrap'); let side = $('#rmenu');
+    const inReport = pick && !$('#q').value.trim();
+    if (!inReport) { if (side) side.remove(); wrap.classList.remove('has-rmenu'); }
+    else {
+      if (!side) { side = h('aside', { class: 'rmenu', id: 'rmenu', 'aria-labelledby': 'rmenuH' }); wrap.append(side); }
+      wrap.classList.add('has-rmenu');
+      const item = (t, name, n) => h('button', { type: 'button', 'aria-current': String(current === t.id), onclick: () => go(t.id) }, h('span', { class: 'rname' }, name), n ? h('span', { class: 'count' }, n) : null);
+      side.replaceChildren(h('h2', { class: 'rmenu-h', id: 'rmenuH' }, 'In this report'),
+        item(TOPICS.find(t => t.id === pick.overview), 'Report overview', pick.charts),
+        ...pick.sections.map(t => item(t, t.name, t.id === 'defs' ? 0 : DS.filter(d => d.topic === t.id).length)),
+        h('button', { type: 'button', class: 'rmenu-top', onclick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, h('span', { 'aria-hidden': 'true' }, '\u2191 '), 'Return to the top of page'));
+    } }
   renderProfile();
   const main = $('#main');
   for (const c of main.querySelectorAll('canvas')) { freeChart(c); }

@@ -97,9 +97,6 @@ function render() {
   const ours = [h('div', { class: 'ours-h' }, h('span', { class: 'ours-mark', 'aria-hidden': 'true' }), 'AIA Canada research')];
   if (pick) {
     ours.push(h('label', { class: 'rgroup', for: 'reportPick' }, 'Report'), h('div', { class: 'rpick-wrap' }, sel));
-    ours.push(h('div', { class: 'rgroup' }, 'In this report'));
-    ours.push(railButton({ ...TOPICS.find(t => t.id === pick.overview), name: 'Report overview' }, null, pick.charts));
-    for (const t of pick.sections) ours.push(railButton(t));
   } else {
     // Outside a report the menu does not list report names: one link leads to the list on the home page.
     if (list.length) ours.push(h('button', { type: 'button', onclick: () => { closeNav(); go('home'); setTimeout(() => { const el = document.getElementById('reportsH'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); } },
@@ -113,6 +110,19 @@ function render() {
     h('a', { class: 'raillink pub', href: 'provinces/' }, h('span', {}, 'Vehicles by province'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')),
     h('a', { class: 'raillink pub', href: 'jobs/' }, h('span', {}, 'Auto care jobs'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')));
   rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), h('div', { class: 'ours' }, ours), pub, studioRail() || '');
+  // "In this report": a menu on the right, shown only inside a report (not while searching). It stays in view while the page scrolls.
+  { const wrap = document.querySelector('.wrap'); let side = $('#rmenu');
+    const inReport = pick && !$('#q').value.trim();
+    if (!inReport) { if (side) side.remove(); wrap.classList.remove('has-rmenu'); }
+    else {
+      if (!side) { side = h('aside', { class: 'rmenu', id: 'rmenu', 'aria-labelledby': 'rmenuH' }); wrap.append(side); }
+      wrap.classList.add('has-rmenu');
+      const item = (t, name, n) => h('button', { type: 'button', 'aria-current': String(current === t.id), onclick: () => go(t.id) }, h('span', { class: 'rname' }, name), n ? h('span', { class: 'count' }, n) : null);
+      side.replaceChildren(h('h2', { class: 'rmenu-h', id: 'rmenuH' }, 'In this report'),
+        item(TOPICS.find(t => t.id === pick.overview), 'Report overview', pick.charts),
+        ...pick.sections.map(t => item(t, t.name, t.id === 'defs' ? 0 : DS.filter(d => d.topic === t.id).length)),
+        h('button', { type: 'button', class: 'rmenu-top', onclick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, h('span', { 'aria-hidden': 'true' }, '\u2191 '), 'Return to the top of page'));
+    } }
   renderProfile();
   const main = $('#main');
   for (const c of main.querySelectorAll('canvas')) { freeChart(c); }
