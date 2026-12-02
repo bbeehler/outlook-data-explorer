@@ -88,7 +88,15 @@ Keep category and series labels as the report words them (shorten only very long
 A single infographic statistic (e.g. "62% of owners...") with no chart is not a figure; mention it in key_findings instead if it is a headline.
 If one chart is split across these pages, save it once.
 If a table mixes units (for example dollars in one column and percentages in another), save one figure per unit so each chart has a single unit.
-Write titles and insights in plain Canadian English. Call save_figures exactly once with everything you found (an empty list if there is no data on these pages).`;
+Call save_figures exactly once with everything you found (an empty list if there is no data on these pages).`;
+
+// The language everything is written in follows the report's language (hub_reports.lang), so a French report stays French
+// from end to end: titles, labels, takeaways, notes, summary, key findings and section names.
+function langRule(lang: unknown) {
+  return lang === "fr"
+    ? "This report is in French. Write everything you save in Canadian French: titles, insights, the summary, key findings, questions, bases, notes, section names, section descriptions, unit labels, and every category and series label. Use the report's own French wording. Do not translate anything into English. The one exception: if a figure has only one series, name it exactly 'Value' (the hub shows that word in the reader's language)."
+    : "Write titles and insights in plain Canadian English.";
+}
 
 async function isAdmin(req: Request) {
   // the function calling itself for the next chunk
@@ -116,15 +124,16 @@ function toPayload(f: Record<string, any>, report: Record<string, any>, idx: num
   const orient = f.chart === "hbar" || f.chart === "hstacked" || (f.chart === "table" && (f.cats?.length ?? 0) > 6) ? "h" : undefined;
   const cats = (f.cats ?? []).map((c: unknown) => String(c));
   const series = (f.series ?? []).map((s: any) => ({ name: String(s.name || "Value"), vals: cats.map((_: string, i: number) => { const v = s.vals?.[i]; return typeof v === "number" && isFinite(v) ? v : null; }) }));
-  const noteParts = [f.question ? `Question: ${f.question}` : "", f.base ? `Base: ${f.base}.` : "", f.note || ""].filter(Boolean);
+  const fr = report.lang === "fr";
+  const noteParts = [f.question ? `${fr ? "Question :" : "Question:"} ${f.question}` : "", f.base ? `${fr ? "Base :" : "Base:"} ${f.base}.` : "", f.note || ""].filter(Boolean);
   return {
     id: `${report.slug}-p${f.page ?? 0}-${idx}`,
     topic: `r:${report.slug}`,
     ref: [f.ref, f.page ? `p. ${f.page}` : ""].filter(Boolean).join(", "),
-    title: String(f.title || "Untitled figure"),
+    title: String(f.title || (fr ? "Figure sans titre" : "Untitled figure")),
     unit, chart, ...(orient ? { orient } : {}),
     cats, series,
-    source: `AIA Canada, ${report.title || "research report"}`,
+    source: `AIA Canada, ${report.title || (fr ? "rapport de recherche" : "research report")}`,
     note: noteParts.join(" "),
     insightText: String(f.insight || ""),
     sectionRead: String(f.section || "").slice(0, 120),
@@ -132,14 +141,14 @@ function toPayload(f: Record<string, any>, report: Record<string, any>, idx: num
   };
 }
 
-async function claude(pdfB64: string, firstPage: number, lastPage: number, totalPages: number, wantMeta: boolean, retry = false): Promise<{ out: { report?: Record<string, any>; figures?: any[] }; truncated: boolean }> {
+async function claude(pdfB64: string, firstPage: number, lastPage: number, totalPages: number, wantMeta: boolean, lang: unknown, retry = false): Promise<{ out: { report?: Record<string, any>; figures?: any[] }; truncated: boolean }> {
   const key = (Deno.env.get("ANTHROPIC_API_KEY") ?? "").trim();
   if (!key) throw new Error("ANTHROPIC_API_KEY is not set in Supabase secrets");
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json", ...(WORKSPACE ? { "anthropic-workspace-id": WORKSPACE } : {}) },
     body: JSON.stringify({
-      model: MODEL, max_tokens: 16000, system: RULES,
+      model: MODEL, max_tokens: 16000, system: RULES + "\n" + langRule(lang),
       tools: [FIGURE_TOOL], tool_choice: { type: "auto" },
       messages: [{ role: "user", content: [
         { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdfB64 } },
@@ -156,7 +165,7 @@ async function claude(pdfB64: string, firstPage: number, lastPage: number, total
   const j = JSON.parse(raw);
   const use = (j.content ?? []).find((c: any) => c.type === "tool_use");
   if (!use) {
-    if (!retry) return claude(pdfB64, firstPage, lastPage, totalPages, wantMeta, true);
+    if (!retry) return claude(pdfB64, firstPage, lastPage, totalPages, wantMeta, lang, true);
     throw new Error("Claude did not return figures");
   }
   return { out: use.input as { report?: Record<string, any>; figures?: any[] }, truncated: j.stop_reason === "max_tokens" };
@@ -243,7 +252,7 @@ async function readChunk(rep: Record<string, any>, index: number) {
       const copied = await part.copyPages(src, Array.from({ length: last - first + 1 }, (_, i) => first - 1 + i));
       copied.forEach((p) => part.addPage(p));
       const b64 = encodeBase64(await part.save());
-      const { out, truncated } = await claude(b64, first, last, rep.pages, index === 0);
+      const { out, truncated } = await claude(b64, first, last, rep.pages, index === 0, rep.lang);
       // report details from the first pages, without overwriting anything an admin already typed
       const meta: Record<string, unknown> = {};
       if (index === 0 && out.report) {
@@ -329,7 +338,8 @@ async function organize(id: string, attempt = 1): Promise<void> {
     "Group these charts into the report's own sections, in reading order, so members can browse the report section by section. " +
     "Use the report's table of contents and headings where available (the attached pages are its opening pages). Aim for 3 to 9 sections; " +
     "a section needs at least 2 charts unless the report clearly has a one-chart section. Put every chart id in exactly one section. " +
-    "Demographics or respondent profile charts go in a final section such as 'About the respondents'. Answer only by calling save_sections." });
+    "Demographics or respondent profile charts go in a final section such as 'About the respondents'. Answer only by calling save_sections. " +
+    (rep.lang === "fr" ? "This report is in French: write every section name and section description (blurb) in Canadian French, using the report's own headings. Do not write any English." : "") });
   const key = (Deno.env.get("ANTHROPIC_API_KEY") ?? "").trim();
   try {
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
