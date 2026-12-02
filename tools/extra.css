@@ -516,3 +516,16 @@ details.howto { margin-top: 28px; }
 @media (min-width: 1100px) and (max-width: 1279px) { .wrap.has-rmenu > .navpanel { grid-column: 1; grid-row: 1 / span 2; } .wrap.has-rmenu > .rmenu { grid-column: 2; grid-row: 1; } .wrap.has-rmenu > main { grid-column: 2; grid-row: 2; } }
 @media (max-width: 1099px) { .wrap.has-rmenu > .rmenu { order: -1; } }
 @media print { .rmenu { display: none; } }
+/* Pop out: a chart or table opened large over the page */
+.card { position: relative; }
+.card.can-pop .card-h { padding-right: 132px; }
+.pop-btn { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); font-size: 13px; font-weight: 600; cursor: pointer; z-index: 2; }
+.pop-btn:hover { background: var(--chip); color: var(--ink); }
+.pop-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.card.popped { position: fixed; z-index: 45; top: max(20px, env(safe-area-inset-top, 0px)); bottom: 20px; left: 50%; transform: translateX(-50%); width: min(1500px, calc(100vw - 40px)); overflow: auto; box-shadow: 0 0 0 100vmax rgba(10, 17, 40, .62), 0 20px 60px rgba(0, 0, 0, .35); }
+.card.popped .viz .cv, .card.popped .viz .cv.tall, .card.popped .viz .cv.xtall { height: max(360px, calc(100vh - 330px)); }
+.card.popped .tbl-wrap { max-height: calc(100vh - 300px); }
+.card.popped .card-h h2 { font-size: 22px; }
+body.pop-open { overflow: hidden; }
+@media (max-width: 640px) { .pop-btn span { display: none; } .card.can-pop .card-h { padding-right: 56px; } .card.popped { top: 8px; bottom: 8px; width: calc(100vw - 16px); } }
+@media print { .pop-btn { display: none; } }

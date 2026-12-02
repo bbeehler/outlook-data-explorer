@@ -70,6 +70,28 @@ async function loadHub() {
   try { await loadStudio(); studioPrefetch(); } catch { STUDIO.list = []; }
 }
 
+/* ---------- pop out: open any chart or table large, over the page ---------- */
+const POP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+const POP_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function closePop() {
+  const el = document.querySelector('.card.popped'); document.body.classList.remove('pop-open');
+  if (!el) return; el.classList.remove('popped'); const b = el.querySelector('.pop-btn'); if (b) { b.innerHTML = POP_ICON + '<span>' + tr('Pop out') + '</span>'; b.setAttribute('aria-pressed', 'false'); b.focus({ preventScroll: true }); }
+  window.dispatchEvent(new Event('resize'));
+}
+function popButton(el) {
+  el.classList.add('can-pop');
+  const on = el.classList.contains('popped');
+  el.append(h('button', { type: 'button', class: 'pop-btn', 'aria-pressed': String(on), html: (on ? POP_X : POP_ICON) + '<span>' + tr(on ? 'Close' : 'Pop out') + '</span>', onclick: e => {
+    e.stopPropagation();
+    if (el.classList.contains('popped')) return closePop();
+    closePop(); el.classList.add('popped'); document.body.classList.add('pop-open');
+    const b = el.querySelector('.pop-btn'); b.innerHTML = POP_X + '<span>' + tr('Close') + '</span>'; b.setAttribute('aria-pressed', 'true');
+    window.dispatchEvent(new Event('resize'));
+  } }));
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.card.popped')) closePop(); });
+document.addEventListener('mousedown', e => { const el = document.querySelector('.card.popped'); if (el && !el.contains(e.target) && !e.target.closest('#drawer,.toast')) closePop(); });
+
 /* ---------- rail and pages ---------- */
 function railButton(t, cls, count) {
   const n = count != null ? count : t.group === 'research' ? DS.filter(d => d.topic === t.id || d.topic.startsWith(t.id + '~')).length : DS.filter(d => d.topic === t.id).length;
@@ -83,6 +105,7 @@ function railReport(t) {
   return [railButton(t, 'rep' + (open ? ' open' : '')), ...subs];
 }
 function render() {
+  closePop();
   RSEQ++;
   LAZY.clear();
   const rail = $('#rail');

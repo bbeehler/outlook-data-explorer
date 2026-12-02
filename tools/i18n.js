@@ -6,6 +6,7 @@
 const LANG = (() => { try { const s = localStorage.getItem('hubLang'); if (s === 'fr' || s === 'en') return s; } catch (e) {} return 'en'; })();
 const LOCALE = LANG === 'fr' ? 'fr-CA' : 'en-CA';
 const FR = {
+ "Pop out": "Agrandir",
  "Return to the top of page": "Retour en haut de la page",
  "Home": "Accueil", "No reports in this language yet.": "Aucun rapport en français pour le moment.", "No reports are available in this language yet.": "Aucun rapport n’est offert en français pour le moment.",
  "Choose a report from the list on this page or from the menu (tap Menu on a phone). The menu then shows that report’s sections.": "Choisissez un rapport dans la liste de cette page ou dans le menu (touchez Menu sur un téléphone). Le menu affiche ensuite les sections de ce rapport.",

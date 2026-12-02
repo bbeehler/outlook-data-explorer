@@ -728,6 +728,19 @@ details.howto { margin-top: 28px; }
 @media (min-width: 1100px) and (max-width: 1279px) { .wrap.has-rmenu > .navpanel { grid-column: 1; grid-row: 1 / span 2; } .wrap.has-rmenu > .rmenu { grid-column: 2; grid-row: 1; } .wrap.has-rmenu > main { grid-column: 2; grid-row: 2; } }
 @media (max-width: 1099px) { .wrap.has-rmenu > .rmenu { order: -1; } }
 @media print { .rmenu { display: none; } }
+/* Pop out: a chart or table opened large over the page */
+.card { position: relative; }
+.card.can-pop .card-h { padding-right: 132px; }
+.pop-btn { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); font-size: 13px; font-weight: 600; cursor: pointer; z-index: 2; }
+.pop-btn:hover { background: var(--chip); color: var(--ink); }
+.pop-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.card.popped { position: fixed; z-index: 45; top: max(20px, env(safe-area-inset-top, 0px)); bottom: 20px; left: 50%; transform: translateX(-50%); width: min(1500px, calc(100vw - 40px)); overflow: auto; box-shadow: 0 0 0 100vmax rgba(10, 17, 40, .62), 0 20px 60px rgba(0, 0, 0, .35); }
+.card.popped .viz .cv, .card.popped .viz .cv.tall, .card.popped .viz .cv.xtall { height: max(360px, calc(100vh - 330px)); }
+.card.popped .tbl-wrap { max-height: calc(100vh - 300px); }
+.card.popped .card-h h2 { font-size: 22px; }
+body.pop-open { overflow: hidden; }
+@media (max-width: 640px) { .pop-btn span { display: none; } .card.can-pop .card-h { padding-right: 56px; } .card.popped { top: 8px; bottom: 8px; width: calc(100vw - 16px); } }
+@media print { .pop-btn { display: none; } }
 
 @media (max-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -825,6 +838,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const LANG = (() => { try { const s = localStorage.getItem('hubLang'); if (s === 'fr' || s === 'en') return s; } catch (e) {} return 'en'; })();
 const LOCALE = LANG === 'fr' ? 'fr-CA' : 'en-CA';
 const FR = {
+ "Pop out": "Agrandir",
  "Return to the top of page": "Retour en haut de la page",
  "Home": "Accueil", "No reports in this language yet.": "Aucun rapport en français pour le moment.", "No reports are available in this language yet.": "Aucun rapport n’est offert en français pour le moment.",
  "Choose a report from the list on this page or from the menu (tap Menu on a phone). The menu then shows that report’s sections.": "Choisissez un rapport dans la liste de cette page ou dans le menu (touchez Menu sur un téléphone). Le menu affiche ensuite les sections de ce rapport.",
@@ -1991,6 +2005,7 @@ function paintCard(el, ds) {
   if (SAMPLE) acts.append(h('button', { type: 'button', class: 'act ai', html: ICON.ai + 'Explain', onclick: () => openDrawer({ ds, ask: 'Explain what this figure shows in plain language for an auto care business owner. Three short bullets, then one line on what it could mean for their business.' }) }));
   const rel = relatedFor(ds); if (rel) el.append(rel);
   el.append(h('div', { class: 'foot' }, src, acts));
+  if (chartable) popButton(el);
 }
 function aiPack(ds) {
   return `You are helping me understand data from the AIA Canada Outlook Study 2025 (Canada's auto care sector). Using only the data below, tell me in plain language: (1) the main takeaway, (2) the biggest change or difference, and (3) what it could mean for an auto care business. Quote numbers exactly and say if something cannot be answered from this data.\n\n${textFor(ds, st(ds).opt[(ds.cube || {}).dims?.[0]])}`;
@@ -2251,7 +2266,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-02 16:55';
+const HUB_VERSION = '2026-12-02 17:00';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -2324,6 +2339,28 @@ async function loadHub() {
   try { await loadStudio(); studioPrefetch(); } catch { STUDIO.list = []; }
 }
 
+/* ---------- pop out: open any chart or table large, over the page ---------- */
+const POP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+const POP_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function closePop() {
+  const el = document.querySelector('.card.popped'); document.body.classList.remove('pop-open');
+  if (!el) return; el.classList.remove('popped'); const b = el.querySelector('.pop-btn'); if (b) { b.innerHTML = POP_ICON + '<span>' + tr('Pop out') + '</span>'; b.setAttribute('aria-pressed', 'false'); b.focus({ preventScroll: true }); }
+  window.dispatchEvent(new Event('resize'));
+}
+function popButton(el) {
+  el.classList.add('can-pop');
+  const on = el.classList.contains('popped');
+  el.append(h('button', { type: 'button', class: 'pop-btn', 'aria-pressed': String(on), html: (on ? POP_X : POP_ICON) + '<span>' + tr(on ? 'Close' : 'Pop out') + '</span>', onclick: e => {
+    e.stopPropagation();
+    if (el.classList.contains('popped')) return closePop();
+    closePop(); el.classList.add('popped'); document.body.classList.add('pop-open');
+    const b = el.querySelector('.pop-btn'); b.innerHTML = POP_X + '<span>' + tr('Close') + '</span>'; b.setAttribute('aria-pressed', 'true');
+    window.dispatchEvent(new Event('resize'));
+  } }));
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.card.popped')) closePop(); });
+document.addEventListener('mousedown', e => { const el = document.querySelector('.card.popped'); if (el && !el.contains(e.target) && !e.target.closest('#drawer,.toast')) closePop(); });
+
 /* ---------- rail and pages ---------- */
 function railButton(t, cls, count) {
   const n = count != null ? count : t.group === 'research' ? DS.filter(d => d.topic === t.id || d.topic.startsWith(t.id + '~')).length : DS.filter(d => d.topic === t.id).length;
@@ -2337,6 +2374,7 @@ function railReport(t) {
   return [railButton(t, 'rep' + (open ? ' open' : '')), ...subs];
 }
 function render() {
+  closePop();
   RSEQ++;
   LAZY.clear();
   const rail = $('#rail');
