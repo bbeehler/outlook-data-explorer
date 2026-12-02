@@ -6,6 +6,8 @@
 const LANG = (() => { try { const s = localStorage.getItem('hubLang'); if (s === 'fr' || s === 'en') return s; } catch (e) {} return 'en'; })();
 const LOCALE = LANG === 'fr' ? 'fr-CA' : 'en-CA';
 const FR = {
+ "Home": "Accueil", "No reports in this language yet.": "Aucun rapport en français pour le moment.", "No reports are available in this language yet.": "Aucun rapport n’est offert en français pour le moment.",
+ "Choose a report from the list on this page or from the menu (tap Menu on a phone). The menu then shows that report’s sections.": "Choisissez un rapport dans la liste de cette page ou dans le menu (touchez Menu sur un téléphone). Le menu affiche ensuite les sections de ce rapport.",
  "% of respondents": "% des répondants", "Text": "Texte", "Date": "Date",
  "Explain what this figure shows in plain language for an auto care business owner. Three short bullets, then one line on what it could mean for their business.": "Expliquez en langage courant ce que montre cette figure pour un propriétaire d’entreprise d’entretien automobile. Trois courtes puces, puis une ligne sur ce que cela peut signifier pour son entreprise.",
  "Thinking…": "Réflexion en cours…",

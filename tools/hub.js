@@ -94,23 +94,24 @@ function render() {
     h('option', { value: '', selected: !pick }, 'Choose a report\u2026'),
     ...list.map(r => h('option', { value: r.id, selected: pick && pick.id === r.id }, r.short)));
   // Two clearly separate blocks: AIA Canada's own research, then macro data.
-  const ours = [h('div', { class: 'ours-h' }, h('span', { class: 'ours-mark', 'aria-hidden': 'true' }), 'AIA Canada research'),
-    h('label', { class: 'rgroup', for: 'reportPick' }, 'Report'), h('div', { class: 'rpick-wrap' }, sel)];
+  const ours = [h('div', { class: 'ours-h' }, h('span', { class: 'ours-mark', 'aria-hidden': 'true' }), 'AIA Canada research')];
   if (pick) {
+    ours.push(h('label', { class: 'rgroup', for: 'reportPick' }, 'Report'), h('div', { class: 'rpick-wrap' }, sel));
     ours.push(h('div', { class: 'rgroup' }, 'In this report'));
     ours.push(railButton({ ...TOPICS.find(t => t.id === pick.overview), name: 'Report overview' }, null, pick.charts));
     for (const t of pick.sections) ours.push(railButton(t));
   } else {
-    ours.push(h('div', { class: 'rgroup' }, 'All reports'));
+    if (list.length) ours.push(h('div', { class: 'rgroup' }, 'All reports'));
+    else ours.push(h('p', { class: 'small', style: 'margin:6px 0 4px' }, 'No reports in this language yet.'));
     for (const r of list) ours.push(railButton({ ...TOPICS.find(t => t.id === r.overview), name: r.short }, null, r.charts));
   }
   const pub = h('div', { class: 'pubdata', role: 'group', 'aria-labelledby': 'pubdataH' },
     h('div', { class: 'pub-h', id: 'pubdataH' }, h('span', { class: 'pub-tag' }, 'Macro data')),
     railButton({ ...TOPICS.find(t => t.id === 'macro'), name: 'Economic indicators' }, 'pub', DS.filter(d => d.topic === 'macro').length),
     CITIES ? railButton(TOPICS.find(t => t.id === 'cities'), 'pub') : null,
-    h('a', { class: 'raillink pub', href: 'provinces/' }, h('span', {}, 'Vehicles by province'), h('span', { class: 'count' }, 'Opens page \u2197')),
-    h('a', { class: 'raillink pub', href: 'jobs/' }, h('span', {}, 'Auto care jobs'), h('span', { class: 'count' }, 'Opens page \u2197')));
-  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Research Hub home' }), h('div', { class: 'ours' }, ours), pub, studioRail() || '');
+    h('a', { class: 'raillink pub', href: 'provinces/' }, h('span', {}, 'Vehicles by province'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')),
+    h('a', { class: 'raillink pub', href: 'jobs/' }, h('span', {}, 'Auto care jobs'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')));
+  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), h('div', { class: 'ours' }, ours), pub, studioRail() || '');
   renderProfile();
   const main = $('#main');
   for (const c of main.querySelectorAll('canvas')) { freeChart(c); }
@@ -171,21 +172,23 @@ function kpiTiles(which) {
 }
 function renderHome(main) {
   const list = reportList().filter(r => r.kind !== 'economy');
-  main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, 'AIA Canada Research Hub · Built for decisions not just dashboards'),
-    h('h1', {}, 'Welcome to the Research Hub'),
+  main.append(h('div', { class: 'topic-head' }, h('h1', {}, 'Welcome to the Research Hub'),
     h('p', {}, 'All of AIA Canada\u2019s research in one place: our consumer research reports and the 2025 Outlook Study, as interactive charts you can explore, copy and ask questions about. Economic, city and provincial vehicle data are under Macro data.')));
   // how to use
   const step = (n, title, text) => h('li', { class: 'howto-step' }, h('span', { class: 'howto-n', 'aria-hidden': 'true' }, n), h('div', {}, h('b', {}, title), h('span', {}, text)));
-  main.append(h('details', { class: 'panel howto', open: innerWidth > 760 }, h('summary', {}, h('h2', {}, 'How to use the hub')),
+  // first visit: the how-to is open; after that it stays closed. It sits at the bottom of the page, under the reports.
+  let firstVisit = true; try { firstVisit = !localStorage.getItem('aia-howto-seen'); localStorage.setItem('aia-howto-seen', '1'); } catch (e) {}
+  const howtoBox = h('details', { class: 'panel howto', open: firstVisit && innerWidth > 760 }, h('summary', {}, h('h2', {}, 'How to use the hub')),
     h('ol', { class: 'howto-list' },
-      step('1', 'Pick a report', 'Choose a report from the list below, or from the Report menu at the top of the menu (tap Menu on a phone). The menu then shows that report\u2019s sections.'),
+      step('1', 'Pick a report', 'Choose a report from the list on this page or from the menu (tap Menu on a phone). The menu then shows that report\u2019s sections.'),
       step('2', 'Read it section by section', 'Each report opens with its summary and key findings, then one page per section. Use Next section at the bottom of each page to keep going.'),
       step('3', 'Explore any chart', 'Switch between Chart and Table, tap a legend label to show or hide it, and use Copy data or CSV to take the numbers into Excel or a presentation.'),
       step('4', 'Follow the connections', 'Under each chart, Related data links to findings and economic figures on the same topic, so you can see the bigger picture.'),
       step('5', 'Ask a question', SAMPLE ? 'Open your account menu (top right), choose Ask the data and ask in plain language. Answers use only the hub\u2019s data and name the chart behind each number.' : 'Use the search box to find charts on any topic across every report.'),
-      step('6', 'Search everything', 'Type a topic such as repair prices, EV owners or technicians in the search box to find matching charts in every report.'))));
+      step('6', 'Search everything', 'Type a topic such as repair prices, EV owners or technicians in the search box to find matching charts in every report.')));
   // reports
   main.append(h('h2', { class: 'sec-h' }, `Reports in the hub (${list.length})`));
+  if (!list.length) main.append(h('p', { class: 'empty' }, 'No reports are available in this language yet.'));
   main.append(h('div', { class: 'topics replist' }, list.map(r => h('button', { type: 'button', class: 'tcard rcard', onclick: () => go(r.overview) },
     h('span', { class: 'ref' }, r.meta), h('b', {}, r.title),
     h('span', {}, (r.summary || '').length > 200 ? r.summary.slice(0, 197) + '\u2026' : r.summary),
@@ -207,6 +210,7 @@ function renderHome(main) {
       h('p', { style: 'margin:0;color:var(--ink-2);font-size:14px' }, 'Answers draw on every report, the Outlook Study and the economic data, and name the figure behind each number.'),
       h('div', { class: 'chips' }, QUESTIONS.map(qq => h('button', { type: 'button', class: 'qchip', onclick: () => openDrawer({ ask: qq }) }, qq)))));
   }
+  main.append(howtoBox);
   main.append(pageFoot());
 }
 function renderOutlookOverview(main) {

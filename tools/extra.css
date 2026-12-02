@@ -494,3 +494,9 @@ body.is-gated #searchBtn { display: none; }
 .mast-in > .brand { flex: 1 1 0; min-width: 0; margin-right: 0; }
 .mast-in > .who, .mast-in > .mast-link, .mast-in > .lang-btn, .mast-in > .menu-btn { flex: none; margin-left: 0; }
 @media (max-width: 480px) { .mast-in { gap: 6px; } .lang-btn { min-width: 38px; padding: 0 6px; } .mast-link { padding: 0 8px; } html[lang^="fr"] .brand .name { font-size: 15px; letter-spacing: -.2px; } }
+/* Menu: a little wider so labels fit on one line, and no scroll bar (it still scrolls with the wheel or a swipe when it is taller than the window) */
+@media (min-width: 1100px) { .wrap { grid-template-columns: 252px minmax(0, 1fr); } }
+.navpanel { scrollbar-width: none; -ms-overflow-style: none; }
+.navpanel::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.rail a.raillink .count { font-size: 14px; }
+details.howto { margin-top: 28px; }
