@@ -234,7 +234,7 @@ async function renderStudio(main) {
 /* ---------- the report: a title and any number of blocks ---------- */
 const VIZ = [['bar', 'Bar chart (horizontal)'], ['column', 'Column chart'], ['stacked', 'Stacked columns'], ['stacked100', '100% stacked columns'], ['line', 'Line chart'], ['area', 'Area chart'],
   ['pie', 'Pie chart'], ['doughnut', 'Doughnut chart'], ['table', 'Table'], ['number', 'Single number'], ['rows', 'Raw data rows']];
-const AGG = [['sum', 'Total'], ['avg', 'Average'], ['min', 'Lowest'], ['max', 'Highest'], ['count', 'Count of rows'], ['distinct', 'Count of different values']];
+const AGG = [['sum', 'Total'], ['avg', 'Average'], ['min', 'Lowest'], ['max', 'Highest'], ['count', 'Count of rows'], ['distinct', 'Count of different values']].map(([k, v]) => [k, tr(v)]);   // names follow the viewer's language (they are also drawn on charts)
 let BLK = 0;
 const newId = () => 'b' + Date.now().toString(36) + (BLK++);
 function draftSave() { try { localStorage.setItem('aia-studio-draft', JSON.stringify(STUDIO.report)); } catch { /* private mode */ } }
@@ -342,7 +342,7 @@ function autoTitle(b, raw, label) {
   const qf = raw.d.kind === 'survey' && b.filters.find(f => f.col === 'q' && f.vals.length === 1);
   if (qf) return qf.vals[0];
   if (b.viz === 'rows') return `${raw.d.title}: data rows`;
-  const m = kpiOf(b.value) ? kpiOf(b.value).name : b.value === '__count' || (b.agg === 'count' && b.value === '__count') ? 'Number of rows' : b.agg === 'count' ? `Count of ${label(b.value)}` : `${(AGG.find(a => a[0] === b.agg) || [])[1]} ${label(b.value)}`;
+  const m = kpiOf(b.value) ? kpiOf(b.value).name : b.value === '__count' || (b.agg === 'count' && b.value === '__count') ? tr('Number of rows') : b.agg === 'count' ? tr(`Count of ${label(b.value)}`) : `${(AGG.find(a => a[0] === b.agg) || [])[1]}${LANG === 'fr' ? ' : ' : ' '}${label(b.value)}`;
   return `${m}${b.x ? ` by ${label(b.x)}` : ''}${b.series ? ` and ${label(b.series)}` : ''}`;
 }
 function blockControls(b, raw, cats, nums, label, redo) {
