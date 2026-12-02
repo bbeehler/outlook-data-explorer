@@ -14,14 +14,21 @@ QUESTIONS.splice(0, QUESTIONS.length,
   'How many vehicles are on Canadian roads, and how old are they?',
   'What do the latest research reports say about trust in repair shops?');
 
+let PAIR_REDIRECT = {};   // report in the other language -> its version in the viewer's language
 async function loadHub() {
   const [rep, econ, cities] = await Promise.all([
-    SB.from('hub_reports').select('id,slug,title,series,published_on,summary,key_findings,source_url,status,sections').eq('status', 'published').order('published_on', { ascending: false, nullsFirst: false }),
+    SB.from('hub_reports').select('id,slug,title,series,published_on,summary,key_findings,source_url,status,sections,lang,pair_id').eq('status', 'published').order('published_on', { ascending: false, nullsFirst: false }),
     fetch('economy/data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
     fetch('cities/data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
   ]);
   CITIES = cities && Array.isArray(cities.cities) ? cities : null;
   REPORTS = rep.data || [];
+  // Languages: a report linked to a version in the viewer's language gives way to that version.
+  // A report with no version in the viewer's language stays in the list, marked "Only available in English / French".
+  { const byId = Object.fromEntries(REPORTS.map(r => [r.id, r])); PAIR_REDIRECT = {};
+    for (const r of REPORTS) { const p = r.pair_id && byId[r.pair_id]; r._other = (r.lang || 'en') !== LANG;
+      if (r._other && p && (p.lang || 'en') === LANG) { r._hide = true; PAIR_REDIRECT['r:' + r.slug] = 'r:' + p.slug; } }
+    REPORTS = REPORTS.filter(r => !r._hide); }
   ECON = econ;
   let figs = [];
   if (REPORTS.length) {
@@ -31,6 +38,7 @@ async function loadHub() {
     }
   }
   const order = Object.fromEntries(REPORTS.map((r, i) => [r.id, i]));
+  figs = figs.filter(f => order[f.report_id] !== undefined);
   figs.sort((a, b) => order[a.report_id] - order[b.report_id] || a.sort - b.sort);
   const outlook = DS.filter(d => sourceOf(d) === 'outlook');
   // Reports with sections get one page per section (topic r:<slug>~<section key>); charts without a known section go to "Other findings".
@@ -127,9 +135,9 @@ function lastVal(a) { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) 
 // Every report in the hub, for the menu's report picker and the home page
 function reportList() {
   const out = REPORTS.filter(r => canOpen('r:' + r.slug)).map(r => ({ id: 'r:' + r.slug, kind: 'research', overview: 'r:' + r.slug, short: r.title, title: r.title,
-    meta: [r.series || 'AIA Canada research', fmtDate(r.published_on)].filter(Boolean).join(' \u00b7 '), summary: r.summary,
+    meta: [r.series || 'AIA Canada research', fmtDate(r.published_on), r._other ? langOnly(r.lang || 'en') : null].filter(Boolean).join(' \u00b7 '), summary: r.summary,
     sections: TOPICS.filter(t => t.parent === 'r:' + r.slug), charts: DS.filter(d => d.topic === 'r:' + r.slug || d.topic.startsWith('r:' + r.slug + '~')).length }));
-  if (canOpen('outlook')) out.push({ id: 'outlook', kind: 'outlook', overview: 'outlook', short: 'Outlook Study 2025', title: 'Outlook Study 2025', meta: 'AIA Canada with EY \u00b7 January 2025',
+  if (canOpen('outlook')) out.push({ id: 'outlook', kind: 'outlook', overview: 'outlook', short: 'Outlook Study 2025', title: 'Outlook Study 2025', meta: 'AIA Canada with EY \u00b7 January 2025' + (LANG === 'fr' ? ' \u00b7 ' + langOnly('en') : ''),
     summary: TOPICS.find(t => t.id === 'outlook').blurb, sections: TOPICS.filter(t => t.group === 'outlook'), charts: DS.filter(d => sourceOf(d) === 'outlook' && d.kind !== 'defs').length });
   out.push({ id: 'macro', kind: 'economy', overview: 'macro', short: 'Economic indicators', title: 'Economic indicators', meta: `Statistics Canada and Bank of Canada${ECON && ECON.built ? ' \u00b7 updated ' + fmtDay(ECON.built) : ''}`,
     summary: TOPICS.find(t => t.id === 'macro').blurb + (CITIES ? ' Includes a profile of every metro area.' : ''), sections: TOPICS.filter(t => t.group === 'economy-sec'), charts: DS.filter(d => sourceOf(d) === 'macro').length });
@@ -215,7 +223,7 @@ function renderOutlookOverview(main) {
 function renderReport(main, t) {
   const r = t.report;
   main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, [r.series || 'AIA Canada research', fmtDate(r.published_on)].filter(Boolean).join(' · ')),
-    h('h1', {}, r.title), r.summary ? h('p', {}, r.summary) : null));
+    h('h1', {}, r.title), r._other ? h('p', {}, h('span', { class: 'lang-only' }, langOnly(r.lang || 'en'))) : null, r.summary ? h('p', {}, r.summary) : null));
   const acts = h('div', { class: 'chips' });
   acts.append(pdfBtn('r:' + r.slug));
   const untilR = ACCESS && ACCESS.until && ACCESS.until['r:' + r.slug];
@@ -461,6 +469,7 @@ function renderReportsAdmin(main) {
   const series = h('input', { id: 'hubSeries', class: 'tsearch', placeholder: 'Series, e.g. Consumer Behaviour Series (optional)' });
   const date = h('input', { id: 'hubDate', type: 'date', class: 'tsearch', 'aria-label': 'Publication date (optional)' });
   const link = h('input', { id: 'hubLink', type: 'url', class: 'tsearch', placeholder: 'Link to the report in the AIA Canada store (optional)' });
+  const lf = langFields(null);
   const prog = h('div', { class: 'prog', role: 'status', 'aria-live': 'polite' });
   const go1 = h('button', { type: 'button', class: 'btn-ask', id: 'hubGo', onclick: async () => {
     const f = file.files[0], u = url.value.trim();
@@ -469,10 +478,11 @@ function renderReportsAdmin(main) {
     go1.disabled = true;
     try {
       const base = slugify(title.value || (f ? f.name : u.split('/').pop()));
-      const row = { slug: `${base}-${Math.random().toString(36).slice(2, 6)}`, title: title.value.trim(), series: series.value.trim(), source_url: link.value.trim(), status: 'processing' };
+      const row = { slug: `${base}-${Math.random().toString(36).slice(2, 6)}`, title: title.value.trim(), series: series.value.trim(), source_url: link.value.trim(), status: 'processing', lang: lf.lang.value };
       if (date.value) row.published_on = date.value;
       const { data: rep, error } = await SB.from('hub_reports').insert(row).select('id').single();
       if (error) throw new Error(error.message);
+      if (lf.pair.value) { const lr = await SB.rpc('hub_link_reports', { a: rep.id, b: lf.pair.value }); if (lr.error) throw new Error(lr.error.message); }
       progress(prog, 'Uploading the report…', 0);
       if (f) {
         const path = `${rep.id}.pdf`;
@@ -490,7 +500,9 @@ function renderReportsAdmin(main) {
   main.append(h('section', { class: 'panel' }, h('h2', {}, 'Add a report'),
     h('div', { class: 'formgrid' }, h('label', { class: 'fl' }, h('span', {}, 'Report PDF'), file), h('label', { class: 'fl' }, h('span', {}, 'Or a link'), url),
       h('label', { class: 'fl' }, h('span', {}, 'Title'), title), h('label', { class: 'fl' }, h('span', {}, 'Series'), series),
-      h('label', { class: 'fl' }, h('span', {}, 'Publication date'), date), h('label', { class: 'fl' }, h('span', {}, 'Store link'), link)),
+      h('label', { class: 'fl' }, h('span', {}, 'Publication date'), date), h('label', { class: 'fl' }, h('span', {}, 'Store link'), link),
+      h('label', { class: 'fl' }, h('span', {}, 'Language of this PDF'), lf.lang), h('label', { class: 'fl' }, h('span', {}, 'Version in the other language'), lf.pair)),
+    h('p', { class: 'gate-muted' }, 'A report in both languages is two uploads: add the English PDF and the French PDF as separate reports, then link them here. People see the version in the language they chose. A report with no linked version is shown on the other side marked “Only available in English” or “Only available in French”.'),
     h('p', { class: 'gate-muted' }, 'Reading runs on the server and takes a few minutes for a long report. You can close this page or lock your phone; come back to Research reports to see progress. The PDF stays private: members only ever see the charts.'),
     h('div', {}, go1), prog));
   const box = h('section', { class: 'panel' }, h('h2', {}, 'All reports'), h('p', { class: 'gate-muted' }, 'Loading…'));
@@ -538,9 +550,26 @@ function watchReport(id, prog) {
   };
   tick();
 }
+// Language of a report and its linked version in the other language (add form and review page)
+function langFields(cur) {
+  const lang = h('select', { class: 'sel', 'aria-label': 'Language of this report' }, h('option', { value: 'en', selected: !cur || cur.lang !== 'fr' }, 'English'), h('option', { value: 'fr', selected: !!cur && cur.lang === 'fr' }, 'French'));
+  const pair = h('select', { class: 'sel', 'aria-label': 'Version in the other language' });
+  let all = [];
+  const fill = () => {
+    const other = lang.value === 'en' ? 'fr' : 'en', name = other === 'fr' ? 'French' : 'English';
+    const opts = all.filter(x => (x.lang || 'en') === other && (!cur || x.id !== cur.id) && (!x.pair_id || (cur && x.pair_id === cur.id)));
+    const keep = cur && cur.pair_id && opts.some(x => x.id === cur.pair_id) ? cur.pair_id : '';
+    pair.replaceChildren(h('option', { value: '' }, `None: only available in ${lang.value === 'en' ? 'English' : 'French'}`),
+      ...opts.map(x => h('option', { value: x.id, selected: x.id === keep }, `${name} version: ${x.title || x.file_name || '(untitled)'}`)));
+  };
+  lang.addEventListener('change', fill);
+  SB.from('hub_reports').select('id,title,file_name,lang,pair_id').order('created_at', { ascending: false }).then(({ data }) => { all = data || []; fill(); });
+  fill();
+  return { lang, pair };
+}
 async function listReports(box) {
   const [{ data: reps, error }, { data: figs }] = await Promise.all([
-    SB.from('hub_reports').select('id,slug,title,file_name,series,published_on,status,chunks_done,chunks_total,error,updated_at').order('created_at', { ascending: false }),
+    SB.from('hub_reports').select('id,slug,title,file_name,series,published_on,status,chunks_done,chunks_total,error,updated_at,lang,pair_id').order('created_at', { ascending: false }),
     SB.from('hub_figures').select('report_id,hidden,confidence').limit(10000)]);
   if (error) { box.replaceChildren(h('h2', {}, 'All reports'), h('p', {}, 'Could not load the reports.')); return; }
   const count = {}; for (const f of figs || []) { const c = count[f.report_id] ||= { n: 0, check: 0, hidden: 0 }; c.n++; if (f.hidden) c.hidden++; else if (f.confidence !== 'high') c.check++; }
@@ -566,7 +595,7 @@ async function listReports(box) {
       await refreshHub(); listReports(box);
     } }, 'Delete');
     acts.append(del);
-    return h('tr', {}, h('th', { scope: 'row' }, r.title || r.file_name || '(untitled)', r.error && r.status !== 'processing' ? h('div', { class: 'gate-err', style: 'font-size:12px;font-weight:500' }, r.error) : null, live),
+    return h('tr', {}, h('th', { scope: 'row' }, r.title || r.file_name || '(untitled)', h('div', { class: 'gate-muted', style: 'font-size:12px;font-weight:500' }, r.lang === 'fr' ? 'French' : 'English', r.pair_id ? ` · linked to its ${r.lang === 'fr' ? 'English' : 'French'} version` : ' only'), r.error && r.status !== 'processing' ? h('div', { class: 'gate-err', style: 'font-size:12px;font-weight:500' }, r.error) : null, live),
       h('td', {}, h('span', { class: 'badge b-' + r.status }, STATUS[r.status] || r.status), r.status === 'processing' ? ` ${r.chunks_done}/${r.chunks_total}` : ''),
       h('td', {}, `${c.n - c.hidden}`, c.check ? h('span', { class: 'gate-muted' }, ` (${c.check} to check)`) : ''),
       h('td', {}, new Date(r.updated_at).toLocaleDateString('en-CA')), h('td', {}, acts));
@@ -588,15 +617,19 @@ async function renderReview(main, id) {
   const f = { title: h('input', { class: 'tsearch', value: r.title }), series: h('input', { class: 'tsearch', value: r.series }), date: h('input', { type: 'date', class: 'tsearch', value: r.published_on || '' }),
     link: h('input', { type: 'url', class: 'tsearch', value: r.source_url }), summary: h('textarea', { class: 'bulk', rows: '3' }, r.summary), kf: h('textarea', { class: 'bulk', rows: '5' }, (r.key_findings || []).join('\n')) };
   const msg = h('p', { class: 'gate-muted', role: 'status' });
+  const lf = langFields(r);
   const save = h('button', { type: 'button', class: 'act', onclick: async () => {
-    const upd = { title: f.title.value.trim(), series: f.series.value.trim(), published_on: f.date.value || null, source_url: f.link.value.trim(), summary: f.summary.value.trim(), key_findings: f.kf.value.split('\n').map(s => s.trim()).filter(Boolean) };
-    const { error } = await SB.from('hub_reports').update(upd).eq('id', id);
+    const upd = { lang: lf.lang.value, title: f.title.value.trim(), series: f.series.value.trim(), published_on: f.date.value || null, source_url: f.link.value.trim(), summary: f.summary.value.trim(), key_findings: f.kf.value.split('\n').map(s => s.trim()).filter(Boolean) };
+    let { error } = await SB.from('hub_reports').update(upd).eq('id', id);
+    const want = lf.pair.value || null;
+    if (!error && (want !== (r.pair_id || null) || upd.lang !== r.lang)) { error = (await SB.rpc('hub_link_reports', { a: id, b: want })).error; if (!error) { r.pair_id = want; r.lang = upd.lang; } }
     msg.textContent = error ? 'Could not save: ' + error.message : 'Saved.';
-    if (!error && r.status === 'published') await refreshHub();
+    if (!error) await refreshHub();
   } }, 'Save details');
   main.append(h('section', { class: 'panel' }, h('h2', {}, 'Report details'),
     h('div', { class: 'formgrid' }, h('label', { class: 'fl' }, h('span', {}, 'Title'), f.title), h('label', { class: 'fl' }, h('span', {}, 'Series'), f.series),
-      h('label', { class: 'fl' }, h('span', {}, 'Publication date'), f.date), h('label', { class: 'fl' }, h('span', {}, 'Store link'), f.link)),
+      h('label', { class: 'fl' }, h('span', {}, 'Publication date'), f.date), h('label', { class: 'fl' }, h('span', {}, 'Store link'), f.link),
+      h('label', { class: 'fl' }, h('span', {}, 'Language of this report'), lf.lang), h('label', { class: 'fl' }, h('span', {}, 'Version in the other language'), lf.pair)),
     h('label', { class: 'fl' }, h('span', {}, 'Summary'), f.summary), h('label', { class: 'fl' }, h('span', {}, 'Key findings (one per line)'), f.kf),
     h('div', { class: 'chips' }, save), msg));
   // publish

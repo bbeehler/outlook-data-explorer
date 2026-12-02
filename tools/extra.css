@@ -476,3 +476,5 @@ body.is-landing .wrap { max-width: none; padding-top: 0; }
 /* Ask the data is opened from the account menu, not the top bar */
 #askTop { display: none !important; }
 .pm-ask { font-weight: 700; color: var(--accent); }
+/* Report offered in the other language only */
+.lang-only { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .02em; padding: 2px 8px; border: 1px solid var(--accent); color: var(--accent-ink, var(--accent)); margin: 4px 0; }

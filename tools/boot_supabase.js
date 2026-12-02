@@ -82,7 +82,7 @@ async function loadApp(session) {
     setTimeout(() => URL.revokeObjectURL(url), 2000); return { status: 'saved' };
   } };
   document.querySelector('.wrap').classList.remove('gated'); document.body.classList.remove('is-gated'); $('#rail').hidden = false; $('.search').hidden = false;
-  if (TOPICS.some(t => t.id === INITIAL_HASH)) current = INITIAL_HASH;
+  { const start = PAIR_REDIRECT[INITIAL_HASH.split('~')[0]] || INITIAL_HASH; if (TOPICS.some(t => t.id === start)) current = start; }   // a link to the other-language version opens this language's version
   render();
   if (BYID[INITIAL_HASH]) jump(INITIAL_HASH);
   if (aiOn === null) aiCheck.then(on => { if (on) { SAMPLE = remoteSample(); $('#askTop').hidden = false; } }); // slow check: just show the button

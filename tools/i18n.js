@@ -6,6 +6,10 @@
 const LANG = (() => { try { const s = localStorage.getItem('hubLang'); if (s === 'fr' || s === 'en') return s; } catch (e) {} return 'en'; })();
 const LOCALE = LANG === 'fr' ? 'fr-CA' : 'en-CA';
 const FR = {
+ "Only available in English": "Disponible en anglais seulement",
+ "Only available in French": "Disponible en français seulement",
+ "AIA Canada with EY": "AIA Canada avec EY",
+ "January 2025": "janvier 2025",
  "Menu": "Menu",
  "AIA Canada · Built for decisions not just dashboards": "AIA Canada · Conçu pour décider, pas seulement pour afficher des tableaux de bord",
  "Research Hub": "Carrefour de recherche",
@@ -324,10 +328,12 @@ const FR = {
  "Saved": "Enregistré",
  "Statistics Canada and Bank of Canada": "Statistique Canada et Banque du Canada"
 };
+const langOnly = lang => lang === 'fr' ? 'Only available in French' : 'Only available in English';
 const frN = (n, one, many) => `${n} ${+n === 1 ? one : many}`;
 const FR_RX = [
   [/^(\d+) sections? · Full PDF$/, m => `${frN(m[1], 'section', 'sections')} · PDF complet`],
   [/^(\d+) sections? · (\d+) charts?$/, m => `${frN(m[1], 'section', 'sections')} · ${frN(m[2], 'graphique', 'graphiques')}`],
+  [/^(\d+) charts? · (\d+) sections?( · Full PDF)?$/, m => `${frN(m[1], 'graphique', 'graphiques')} · ${frN(m[2], 'section', 'sections')}${m[3] ? ' · PDF complet' : ''}`],
   [/^Section (\d+) of (\d+)$/, m => `Section ${m[1]} de ${m[2]}`],
   [/^Section (\d+) · (\d+) charts?$/, m => `Section ${m[1]} · ${frN(m[2], 'graphique', 'graphiques')}`],
   [/^Reports in the hub \((\d+)\)$/, m => `Rapports dans le carrefour (${m[1]})`],
