@@ -685,6 +685,9 @@ body.is-landing .wrap { max-width: none; padding-top: 0; }
 /* EN / FR switch in the top bar (shown on the landing page too) */
 .lang-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 40px; padding: 0 10px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); font: inherit; font-size: 14px; font-weight: 700; letter-spacing: .04em; cursor: pointer; flex: none; }
 .lang-btn:hover { background: rgba(255,255,255,.08); }
+/* Ask the data is opened from the account menu, not the top bar */
+#askTop { display: none !important; }
+.pm-ask { font-weight: 700; color: var(--accent); }
 
 @media (max-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -916,7 +919,7 @@ const FR = {
  "Follow the connections": "Suivez les liens",
  "Under each chart, Related data links to findings and economic figures on the same topic, so you can see the bigger picture.": "Sous chaque graphique, Données connexes mène à des constats et à des données économiques sur le même sujet, pour une vue d’ensemble.",
  "Ask a question": "Posez une question",
- "Tap Ask the data (top right) and ask in plain language. Answers use only the hub’s data and name the chart behind each number.": "Touchez Interroger les données (en haut à droite) et posez votre question en langage courant. Les réponses s’appuient uniquement sur les données du carrefour et nomment le graphique derrière chaque chiffre.",
+ "Open your account menu (top right), choose Ask the data and ask in plain language. Answers use only the hub’s data and name the chart behind each number.": "Ouvrez le menu de votre compte (en haut à droite), choisissez Interroger les données et posez votre question en langage courant. Les réponses s’appuient uniquement sur les données du carrefour et nomment le graphique derrière chaque chiffre.",
  "Search everything": "Cherchez partout",
  "Type a topic such as repair prices, EV owners or technicians in the search box to find matching charts in every report.": "Tapez un sujet comme prix des réparations, propriétaires de VE ou techniciens dans la zone de recherche pour trouver les graphiques correspondants dans tous les rapports.",
  "become an AIA Canada member": "devenez membre d’AIA Canada",
@@ -1822,7 +1825,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-02 15:41';
+const HUB_VERSION = '2026-12-02 15:45';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -1998,7 +2001,7 @@ function renderHome(main) {
       step('2', 'Read it section by section', 'Each report opens with its summary and key findings, then one page per section. Use Next section at the bottom of each page to keep going.'),
       step('3', 'Explore any chart', 'Switch between Chart and Table, tap a legend label to show or hide it, and use Copy data or CSV to take the numbers into Excel or a presentation.'),
       step('4', 'Follow the connections', 'Under each chart, Related data links to findings and economic figures on the same topic, so you can see the bigger picture.'),
-      step('5', 'Ask a question', SAMPLE ? 'Tap Ask the data (top right) and ask in plain language. Answers use only the hub\u2019s data and name the chart behind each number.' : 'Use the search box to find charts on any topic across every report.'),
+      step('5', 'Ask a question', SAMPLE ? 'Open your account menu (top right), choose Ask the data and ask in plain language. Answers use only the hub\u2019s data and name the chart behind each number.' : 'Use the search box to find charts on any topic across every report.'),
       step('6', 'Search everything', 'Type a topic such as repair prices, EV owners or technicians in the search box to find matching charts in every report.'))));
   // reports
   main.append(h('h2', { class: 'sec-h' }, `Reports in the hub (${list.length})`));
@@ -2613,13 +2616,15 @@ function renderProfile() {
   $('#pmRole').title = typeof HUB_VERSION !== 'undefined' ? 'Version ' + HUB_VERSION : '';
   const adm = $('#pmAdmin');
   const acct = [];
+  // Ask the data lives in the account menu (the top-bar button stays in the page, hidden, as the on/off flag)
+  if (SAMPLE) acct.push(h('button', { type: 'button', class: 'pm-item pm-ask', role: 'menuitem', onclick: () => { closeProfile(); closeNav(); openDrawer(); } }, 'Ask the data'));
   if (ACCESS && ACCESS.receipts) acct.push(h('button', { type: 'button', class: 'pm-item', role: 'menuitem', onclick: () => { closeProfile(); openPortal(); } }, 'Receipts'));
   if (!fullAccess()) acct.push(h('button', { type: 'button', class: 'pm-item', role: 'menuitem', onclick: () => { closeProfile(); closeNav(); go('home'); setTimeout(() => { const st = $('#store'); if (st) st.scrollIntoView({ behavior: 'smooth' }); }, 80); } }, 'Get more reports'));
   adm.replaceChildren(...acct, ...(IS_ADMIN ? [h('div', { class: 'pm-label pm-sec' }, 'Admin'),
     ...TOPICS.filter(t => t.group === 'admin').map(t => h('button', { type: 'button', class: 'pm-item', role: 'menuitem', 'aria-current': String(current === t.id),
       onclick: () => { closeProfile(); closeNav(); go(t.id); } }, t.name))] : []));
 }
-function openProfile() { $('#profileMenu').hidden = false; $('#profileBtn').setAttribute('aria-expanded', 'true'); closeNav(); setTimeout(() => { const f = $('#profileMenu .pm-item'); if (f) f.focus(); }, 30); }
+function openProfile() { renderProfile(); $('#profileMenu').hidden = false; $('#profileBtn').setAttribute('aria-expanded', 'true'); closeNav(); setTimeout(() => { const f = $('#profileMenu .pm-item'); if (f) f.focus(); }, 30); }
 function closeProfile(focus) { if ($('#profileMenu').hidden) return; $('#profileMenu').hidden = true; $('#profileBtn').setAttribute('aria-expanded', 'false'); if (focus) $('#profileBtn').focus(); }
 $('#profileBtn').addEventListener('click', e => { e.stopPropagation(); $('#profileMenu').hidden ? openProfile() : closeProfile(); });
 document.addEventListener('click', e => { if (!$('#profileMenu').hidden && !e.target.closest('#who')) closeProfile(); });

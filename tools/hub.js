@@ -173,7 +173,7 @@ function renderHome(main) {
       step('2', 'Read it section by section', 'Each report opens with its summary and key findings, then one page per section. Use Next section at the bottom of each page to keep going.'),
       step('3', 'Explore any chart', 'Switch between Chart and Table, tap a legend label to show or hide it, and use Copy data or CSV to take the numbers into Excel or a presentation.'),
       step('4', 'Follow the connections', 'Under each chart, Related data links to findings and economic figures on the same topic, so you can see the bigger picture.'),
-      step('5', 'Ask a question', SAMPLE ? 'Tap Ask the data (top right) and ask in plain language. Answers use only the hub\u2019s data and name the chart behind each number.' : 'Use the search box to find charts on any topic across every report.'),
+      step('5', 'Ask a question', SAMPLE ? 'Open your account menu (top right), choose Ask the data and ask in plain language. Answers use only the hub\u2019s data and name the chart behind each number.' : 'Use the search box to find charts on any topic across every report.'),
       step('6', 'Search everything', 'Type a topic such as repair prices, EV owners or technicians in the search box to find matching charts in every report.'))));
   // reports
   main.append(h('h2', { class: 'sec-h' }, `Reports in the hub (${list.length})`));
@@ -788,13 +788,15 @@ function renderProfile() {
   $('#pmRole').title = typeof HUB_VERSION !== 'undefined' ? 'Version ' + HUB_VERSION : '';
   const adm = $('#pmAdmin');
   const acct = [];
+  // Ask the data lives in the account menu (the top-bar button stays in the page, hidden, as the on/off flag)
+  if (SAMPLE) acct.push(h('button', { type: 'button', class: 'pm-item pm-ask', role: 'menuitem', onclick: () => { closeProfile(); closeNav(); openDrawer(); } }, 'Ask the data'));
   if (ACCESS && ACCESS.receipts) acct.push(h('button', { type: 'button', class: 'pm-item', role: 'menuitem', onclick: () => { closeProfile(); openPortal(); } }, 'Receipts'));
   if (!fullAccess()) acct.push(h('button', { type: 'button', class: 'pm-item', role: 'menuitem', onclick: () => { closeProfile(); closeNav(); go('home'); setTimeout(() => { const st = $('#store'); if (st) st.scrollIntoView({ behavior: 'smooth' }); }, 80); } }, 'Get more reports'));
   adm.replaceChildren(...acct, ...(IS_ADMIN ? [h('div', { class: 'pm-label pm-sec' }, 'Admin'),
     ...TOPICS.filter(t => t.group === 'admin').map(t => h('button', { type: 'button', class: 'pm-item', role: 'menuitem', 'aria-current': String(current === t.id),
       onclick: () => { closeProfile(); closeNav(); go(t.id); } }, t.name))] : []));
 }
-function openProfile() { $('#profileMenu').hidden = false; $('#profileBtn').setAttribute('aria-expanded', 'true'); closeNav(); setTimeout(() => { const f = $('#profileMenu .pm-item'); if (f) f.focus(); }, 30); }
+function openProfile() { renderProfile(); $('#profileMenu').hidden = false; $('#profileBtn').setAttribute('aria-expanded', 'true'); closeNav(); setTimeout(() => { const f = $('#profileMenu .pm-item'); if (f) f.focus(); }, 30); }
 function closeProfile(focus) { if ($('#profileMenu').hidden) return; $('#profileMenu').hidden = true; $('#profileBtn').setAttribute('aria-expanded', 'false'); if (focus) $('#profileBtn').focus(); }
 $('#profileBtn').addEventListener('click', e => { e.stopPropagation(); $('#profileMenu').hidden ? openProfile() : closeProfile(); });
 document.addEventListener('click', e => { if (!$('#profileMenu').hidden && !e.target.closest('#who')) closeProfile(); });

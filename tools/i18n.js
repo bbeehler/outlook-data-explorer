@@ -140,7 +140,7 @@ const FR = {
  "Follow the connections": "Suivez les liens",
  "Under each chart, Related data links to findings and economic figures on the same topic, so you can see the bigger picture.": "Sous chaque graphique, Données connexes mène à des constats et à des données économiques sur le même sujet, pour une vue d’ensemble.",
  "Ask a question": "Posez une question",
- "Tap Ask the data (top right) and ask in plain language. Answers use only the hub’s data and name the chart behind each number.": "Touchez Interroger les données (en haut à droite) et posez votre question en langage courant. Les réponses s’appuient uniquement sur les données du carrefour et nomment le graphique derrière chaque chiffre.",
+ "Open your account menu (top right), choose Ask the data and ask in plain language. Answers use only the hub’s data and name the chart behind each number.": "Ouvrez le menu de votre compte (en haut à droite), choisissez Interroger les données et posez votre question en langage courant. Les réponses s’appuient uniquement sur les données du carrefour et nomment le graphique derrière chaque chiffre.",
  "Search everything": "Cherchez partout",
  "Type a topic such as repair prices, EV owners or technicians in the search box to find matching charts in every report.": "Tapez un sujet comme prix des réparations, propriétaires de VE ou techniciens dans la zone de recherche pour trouver les graphiques correspondants dans tous les rapports.",
  "become an AIA Canada member": "devenez membre d’AIA Canada",
