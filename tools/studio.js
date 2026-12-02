@@ -196,8 +196,10 @@ async function studioRaw(id) {
   return raw;
 }
 
+// Benchmarking Studio is a section with role-based access (hub_sections); the database enforces the same rule.
+const studioOn = () => !!(typeof ACCESS !== 'undefined' && ACCESS && ACCESS.sections && ACCESS.sections.studio);
 function studioRail() {
-  if (!STUDIO.list.length && !IS_ADMIN) return null;
+  if (!studioOn() || (!STUDIO.list.length && !IS_ADMIN)) return null;
   return h('div', { class: 'labdata', role: 'group', 'aria-labelledby': 'labH' },
     h('div', { class: 'lab-h', id: 'labH' }, h('span', { class: 'lab-tag' }, 'Benchmarking Studio')),
     railButton({ id: 'studio', name: 'Build a report' }, 'lab', 0),
@@ -221,6 +223,7 @@ function labSelect(opts, val, onChange, aria) {
 const labColors = n => Array.from({ length: n }, (_, i) => n === 1 ? css('--lab') : colorOf(SLOTS[i % SLOTS.length]));
 
 async function renderStudio(main) {
+  if (!studioOn()) return renderHome(main);
   const id = current.slice(7);
   if (id === 'admin') return IS_ADMIN ? renderStudioAdmin(main) : go('studio');
   if (id === 'kpis') return IS_ADMIN ? renderKpiAdmin(main) : go('studio');

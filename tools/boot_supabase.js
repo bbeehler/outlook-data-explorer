@@ -122,6 +122,24 @@ function remoteSample() {
   return fn;
 }
 
+/* ---------- section access (super admins only): which roles can see each section ---------- */
+const SECTION_ROLES = [['admin', 'Admin'], ['member', 'Member'], ['affiliate', 'Affiliate'], ['advertiser', 'Advertiser'], ['buyer', 'Report buyer']];
+async function sectionAccessPanel() {
+  const { data, error } = await SB.from('hub_sections').select('section,label,roles').order('label');
+  if (error || !data || !data.length) return null;
+  return h('section', { class: 'panel' }, h('h2', {}, 'Section access'),
+    h('p', { class: 'gate-muted' }, 'Choose which roles can see each section. Super Admins always can. A change applies the next time a person loads the page.'),
+    h('div', { class: 'tbl-wrap' }, h('table', {},
+      h('thead', {}, h('tr', {}, ['Section', 'Super Admin', ...SECTION_ROLES.map(r => r[1])].map(c => h('th', { scope: 'col' }, c)))),
+      h('tbody', {}, ...data.map(s => h('tr', {}, h('th', { scope: 'row' }, s.label),
+        h('td', {}, h('input', { type: 'checkbox', checked: true, disabled: true, 'aria-label': `Super Admin can see ${s.label}` })),
+        ...SECTION_ROLES.map(([id, name]) => h('td', {}, h('input', { type: 'checkbox', checked: (s.roles || []).includes(id), 'aria-label': `${name} can see ${s.label}`, onchange: async e => {
+          const next = e.target.checked ? [...new Set([...(s.roles || []), id])] : (s.roles || []).filter(x => x !== id);
+          const res = await SB.from('hub_sections').update({ roles: next, updated_at: new Date().toISOString() }).eq('section', s.section);
+          if (res.error) { e.target.checked = !e.target.checked; toast('Not saved'); } else { s.roles = next; toast('Saved'); }
+        } }))))))))); 
+}
+
 /* ---------- access list (admins only) ---------- */
 async function renderAccess(main) {
   main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, 'Admin'), h('h1', {}, 'Manage access'),
@@ -129,7 +147,7 @@ async function renderAccess(main) {
   const panel = h('section', { class: 'panel' });
   const ta = h('textarea', { id: 'bulk', rows: '4', class: 'bulk', placeholder: 'One or more emails, separated by commas or new lines' });
   const org = h('input', { id: 'bulkOrg', class: 'tsearch', placeholder: 'Organization (optional)' });
-  const roleSel = h('select', { class: 'sel', 'aria-label': 'Add as' }, h('option', { value: 'member' }, 'Add as members'), h('option', { value: 'affiliate' }, 'Add as affiliates'));
+  const roleSel = h('select', { class: 'sel', 'aria-label': 'Add as' }, h('option', { value: 'member' }, 'Add as members'), h('option', { value: 'affiliate' }, 'Add as affiliates'), h('option', { value: 'advertiser' }, 'Add as advertisers'));
   const msg = h('p', { class: 'gate-muted', role: 'status' });
   const add = h('button', { type: 'button', class: 'btn-ask', onclick: async () => {
     const emails = [...new Set(ta.value.toLowerCase().split(/[\s,;]+/).map(s => s.trim()).filter(s => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)))];
@@ -144,6 +162,7 @@ async function renderAccess(main) {
   panel.append(h('h2', {}, 'Add people by hand'), h('p', { class: 'gate-muted' }, 'For staff, partners, Industry Engagement Network affiliates or anyone not in Insightly as a member contact. Affiliates get the same access as members; Benchmarking Studio datasets can be hidden from them separately.'), ta, h('div', { class: 'chips' }, org, roleSel, add), msg);
   const listBox = h('section', { class: 'panel' }, h('h2', {}, 'Current list'));
   main.append(panel, listBox);
+  if (ACCESS && ACCESS.super) sectionAccessPanel().then(p => { if (p) main.insertBefore(p, panel); });
   const syncBox = h('section', { class: 'panel' });
   main.insertBefore(syncBox, panel);
   async function syncStatus() {
@@ -313,7 +332,7 @@ async function renderAccess(main) {
           } }, 'Remove');
         }
         const roleCell = r.source === 'insightly' ? 'Member' : h('select', { class: 'sel', 'aria-label': `Role for ${r.email}`, onchange: async e => { const { error: e3 } = await SB.from('outlook_access').update({ role: e.target.value }).eq('email', r.email); if (e3) { toast('Could not change the role'); e.target.value = r.role; } else { r.role = e.target.value; toast('Saved'); } } },
-          h('option', { value: 'member', selected: r.role !== 'affiliate' }, 'Member'), h('option', { value: 'affiliate', selected: r.role === 'affiliate' }, 'Affiliate'));
+          h('option', { value: 'member', selected: r.role !== 'affiliate' && r.role !== 'advertiser' }, 'Member'), h('option', { value: 'affiliate', selected: r.role === 'affiliate' }, 'Affiliate'), h('option', { value: 'advertiser', selected: r.role === 'advertiser' }, 'Advertiser'));
         return h('tr', {}, h('th', { scope: 'row' }, r.email), h('td', {}, r.full_name), h('td', {}, r.organization), h('td', {}, roleCell), h('td', {}, new Date(r.added_at).toLocaleDateString('en-CA')), h('td', {}, act));
       }));
       more.textContent = rows.length > 200 ? `Showing 200 of ${rows.length}. Search to narrow the list.` : '';

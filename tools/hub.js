@@ -784,7 +784,7 @@ function renderProfile() {
   const name = email.split('@')[0].split(/[._-]+/).filter(Boolean);
   $('#avatar').textContent = ((name[0] || '?')[0] + (name[1] ? name[1][0] : '')).toUpperCase();
   $('#pmEmail').textContent = email;
-  $('#pmRole').textContent = IS_ADMIN ? 'Admin' : ACCESS && ACCESS.member ? 'Member' : ACCESS && (ACCESS.reports || []).length ? 'Report buyer' : 'Member';
+  $('#pmRole').textContent = ({ super_admin: 'Super Admin', admin: 'Admin', member: 'Member', affiliate: 'Affiliate', advertiser: 'Advertiser', buyer: 'Report buyer' })[ACCESS && ACCESS.role] || (IS_ADMIN ? 'Admin' : 'Member');
   $('#pmRole').title = typeof HUB_VERSION !== 'undefined' ? 'Version ' + HUB_VERSION : '';
   const adm = $('#pmAdmin');
   const acct = [];
