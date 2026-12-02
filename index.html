@@ -843,7 +843,7 @@ const FR = {
  "Best value": "Meilleure valeur",
  "Free": "Gratuit",
  "with membership": "avec l’adhésion",
- "Every report and the Outlook Study": "Tous les rapports et l’Étude sur les perspectives",
+ "Every report and the Outlook Study": "Tous les rapports du Carrefour de recherche",
  "New research the day it’s published": "Les nouvelles recherches dès leur publication",
  "Advocacy, events, training and industry connections": "Représentation, événements, formation et relations dans l’industrie",
  "Become a member": "Devenir membre",
@@ -888,7 +888,7 @@ const FR = {
  "Privacy policy": "Politique de confidentialité",
  "New chat": "Nouvelle conversation",
  "Ask": "Demander",
- "Answers come only from the reports, Outlook Study and economic data in the hub, and cite them. Check important numbers in the figure before you quote them.": "Les réponses proviennent uniquement des rapports, de l’Étude sur les perspectives et des données économiques du carrefour, et les citent. Vérifiez les chiffres importants dans la figure avant de les citer.",
+ "Answers come only from the reports, Outlook Study and economic data in the hub, and cite them. Check important numbers in the figure before you quote them.": "Les réponses proviennent uniquement des rapports et des données économiques du carrefour, et les citent. Vérifiez les chiffres importants dans la figure avant de les citer.",
  "Open the menu": "Ouvrir le menu",
  "Search reports and data": "Rechercher dans les rapports et les données",
  "All AIA Canada reports (opens in a new tab)": "Tous les rapports d’AIA Canada (s’ouvre dans un nouvel onglet)",
@@ -914,7 +914,7 @@ const FR = {
  "Auto care jobs": "Emplois en entretien automobile",
  "AIA Canada Research Hub · Built for decisions not just dashboards": "Carrefour de recherche d’AIA Canada · Conçu pour décider, pas seulement pour afficher des tableaux de bord",
  "Welcome to the Research Hub": "Bienvenue au Carrefour de recherche",
- "All of AIA Canada’s research in one place: our consumer research reports and the 2025 Outlook Study, as interactive charts you can explore, copy and ask questions about. Economic, city and provincial vehicle data are under Macro data.": "Toutes les recherches d’AIA Canada au même endroit : nos rapports de recherche auprès des consommateurs et l’Étude sur les perspectives 2025, sous forme de graphiques interactifs à explorer, à copier et à interroger. Les données économiques, par ville et sur les véhicules par province se trouvent sous Données macroéconomiques.",
+ "All of AIA Canada’s research in one place: our consumer research reports and the 2025 Outlook Study, as interactive charts you can explore, copy and ask questions about. Economic, city and provincial vehicle data are under Macro data.": "Toutes les recherches d’AIA Canada au même endroit : nos rapports de recherche auprès des consommateurs, sous forme de graphiques interactifs à explorer, à copier et à interroger. Les données économiques, par ville et sur les véhicules par province se trouvent sous Données macroéconomiques.",
  "How to use the hub": "Comment utiliser le carrefour",
  "Pick a report": "Choisissez un rapport",
  "Choose a report from the list below, or from the Report menu at the top of the menu (tap Menu on a phone). The menu then shows that report’s sections.": "Choisissez un rapport dans la liste ci-dessous ou dans le menu Rapport, en haut du menu (touchez Menu sur un téléphone). Le menu affiche ensuite les sections de ce rapport.",
@@ -945,7 +945,7 @@ const FR = {
  "Jobs in automotive repair": "Emplois en réparation automobile",
  "Bank of Canada policy rate": "Taux directeur de la Banque du Canada",
  "Try a question": "Essayez une question",
- "Answers draw on every report, the Outlook Study and the economic data, and name the figure behind each number.": "Les réponses s’appuient sur tous les rapports, l’Étude sur les perspectives et les données économiques, et nomment la figure derrière chaque chiffre.",
+ "Answers draw on every report, the Outlook Study and the economic data, and name the figure behind each number.": "Les réponses s’appuient sur tous les rapports et les données économiques, et nomment la figure derrière chaque chiffre.",
  "Are repair prices rising faster than overall inflation?": "Les prix des réparations augmentent-ils plus vite que l’inflation générale?",
  "Where do Canadians get their vehicles serviced, and why?": "Où les Canadiens font-ils entretenir leur véhicule, et pourquoi?",
  "How fast is EV adoption growing, and what do EV owners think about maintenance?": "À quel rythme l’adoption des VE progresse-t-elle, et que pensent les propriétaires de VE de l’entretien?",
@@ -957,7 +957,7 @@ const FR = {
  "Member": "Membre",
  "Open →": "Ouvrir →",
  "The 2025 Outlook Study, prepared with EY: the size of Canada’s auto care sector, vehicles on the road, EVs, demand for repair, prices and how Canada compares.": "L’Étude sur les perspectives 2025, préparée avec EY : la taille du secteur de l’entretien automobile au Canada, les véhicules en circulation, les VE, la demande de réparations, les prix et la comparaison du Canada avec d’autres pays.",
- "Ask about repair prices, where people get service, EVs, jobs or the economy. Answers use the reports, the Outlook Study and the economic data, and name the figure behind each number.": "Posez une question sur les prix des réparations, les lieux d’entretien, les VE, l’emploi ou l’économie. Les réponses s’appuient sur les rapports, l’Étude sur les perspectives et les données économiques, et nomment la figure derrière chaque chiffre.",
+ "Ask about repair prices, where people get service, EVs, jobs or the economy. Answers use the reports, the Outlook Study and the economic data, and name the figure behind each number.": "Posez une question sur les prix des réparations, les lieux d’entretien, les VE, l’emploi ou l’économie. Les réponses s’appuient sur les rapports et les données économiques, et nomment la figure derrière chaque chiffre.",
  "Search": "Rechercher",
  "Try a broader word such as vehicles, employment, EV, repair or prices.": "Essayez un mot plus général, comme véhicules, emploi, VE, réparation ou prix.",
  "Or ask the question in plain language.": "Ou posez la question en langage courant.",
@@ -1833,7 +1833,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-02 15:54';
+const HUB_VERSION = '2026-12-02 15:59';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -1850,6 +1850,7 @@ QUESTIONS.splice(0, QUESTIONS.length,
   'How many vehicles are on Canadian roads, and how old are they?',
   'What do the latest research reports say about trust in repair shops?');
 
+const OUTLOOK_HERE = LANG === 'en';   // the built-in Outlook Study 2025 is in English only, so it is shown on the English side only
 let PAIR_REDIRECT = {};   // report in the other language -> its version in the viewer's language
 async function loadHub() {
   const [rep, econ, cities] = await Promise.all([
@@ -1859,12 +1860,12 @@ async function loadHub() {
   ]);
   CITIES = cities && Array.isArray(cities.cities) ? cities : null;
   REPORTS = rep.data || [];
-  // Languages: a report linked to a version in the viewer's language gives way to that version.
-  // A report with no version in the viewer's language stays in the list, marked "Only available in English / French".
+  // Languages: each side of the hub shows only the reports in its own language. A report with no version in the viewer's
+  // language is not shown at all. PAIR_REDIRECT sends a link to the other-language version to this language's version.
   { const byId = Object.fromEntries(REPORTS.map(r => [r.id, r])); PAIR_REDIRECT = {};
-    for (const r of REPORTS) { const p = r.pair_id && byId[r.pair_id]; r._other = (r.lang || 'en') !== LANG;
-      if (r._other && p && (p.lang || 'en') === LANG) { r._hide = true; PAIR_REDIRECT['r:' + r.slug] = 'r:' + p.slug; } }
-    REPORTS = REPORTS.filter(r => !r._hide); }
+    for (const r of REPORTS) { const p = r.pair_id && byId[r.pair_id];
+      if ((r.lang || 'en') !== LANG && p && (p.lang || 'en') === LANG) PAIR_REDIRECT['r:' + r.slug] = 'r:' + p.slug; }
+    REPORTS = REPORTS.filter(r => (r.lang || 'en') === LANG); }
   ECON = econ;
   let figs = [];
   if (REPORTS.length) {
@@ -1876,7 +1877,7 @@ async function loadHub() {
   const order = Object.fromEntries(REPORTS.map((r, i) => [r.id, i]));
   figs = figs.filter(f => order[f.report_id] !== undefined);
   figs.sort((a, b) => order[a.report_id] - order[b.report_id] || a.sort - b.sort);
-  const outlook = DS.filter(d => sourceOf(d) === 'outlook');
+  const outlook = OUTLOOK_HERE ? DS.filter(d => sourceOf(d) === 'outlook') : [];   // the Outlook Study exists in English only
   // Reports with sections get one page per section (topic r:<slug>~<section key>); charts without a known section go to "Other findings".
   for (const r of REPORTS) {
     const secs = Array.isArray(r.sections) ? r.sections.filter(x => x && x.key) : [];
@@ -1971,9 +1972,9 @@ function lastVal(a) { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) 
 // Every report in the hub, for the menu's report picker and the home page
 function reportList() {
   const out = REPORTS.filter(r => canOpen('r:' + r.slug)).map(r => ({ id: 'r:' + r.slug, kind: 'research', overview: 'r:' + r.slug, short: r.title, title: r.title,
-    meta: [r.series || 'AIA Canada research', fmtDate(r.published_on), r._other ? langOnly(r.lang || 'en') : null].filter(Boolean).join(' \u00b7 '), summary: r.summary,
+    meta: [r.series || 'AIA Canada research', fmtDate(r.published_on)].filter(Boolean).join(' \u00b7 '), summary: r.summary,
     sections: TOPICS.filter(t => t.parent === 'r:' + r.slug), charts: DS.filter(d => d.topic === 'r:' + r.slug || d.topic.startsWith('r:' + r.slug + '~')).length }));
-  if (canOpen('outlook')) out.push({ id: 'outlook', kind: 'outlook', overview: 'outlook', short: 'Outlook Study 2025', title: 'Outlook Study 2025', meta: 'AIA Canada with EY \u00b7 January 2025' + (LANG === 'fr' ? ' \u00b7 ' + langOnly('en') : ''),
+  if (canOpen('outlook') && OUTLOOK_HERE) out.push({ id: 'outlook', kind: 'outlook', overview: 'outlook', short: 'Outlook Study 2025', title: 'Outlook Study 2025', meta: 'AIA Canada with EY \u00b7 January 2025',
     summary: TOPICS.find(t => t.id === 'outlook').blurb, sections: TOPICS.filter(t => t.group === 'outlook'), charts: DS.filter(d => sourceOf(d) === 'outlook' && d.kind !== 'defs').length });
   out.push({ id: 'macro', kind: 'economy', overview: 'macro', short: 'Economic indicators', title: 'Economic indicators', meta: `Statistics Canada and Bank of Canada${ECON && ECON.built ? ' \u00b7 updated ' + fmtDay(ECON.built) : ''}`,
     summary: TOPICS.find(t => t.id === 'macro').blurb + (CITIES ? ' Includes a profile of every metro area.' : ''), sections: TOPICS.filter(t => t.group === 'economy-sec'), charts: DS.filter(d => sourceOf(d) === 'macro').length });
@@ -2059,7 +2060,7 @@ function renderOutlookOverview(main) {
 function renderReport(main, t) {
   const r = t.report;
   main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, [r.series || 'AIA Canada research', fmtDate(r.published_on)].filter(Boolean).join(' · ')),
-    h('h1', {}, r.title), r._other ? h('p', {}, h('span', { class: 'lang-only' }, langOnly(r.lang || 'en'))) : null, r.summary ? h('p', {}, r.summary) : null));
+    h('h1', {}, r.title), r.summary ? h('p', {}, r.summary) : null));
   const acts = h('div', { class: 'chips' });
   acts.append(pdfBtn('r:' + r.slug));
   const untilR = ACCESS && ACCESS.until && ACCESS.until['r:' + r.slug];
@@ -2338,7 +2339,7 @@ function renderReportsAdmin(main) {
       h('label', { class: 'fl' }, h('span', {}, 'Title'), title), h('label', { class: 'fl' }, h('span', {}, 'Series'), series),
       h('label', { class: 'fl' }, h('span', {}, 'Publication date'), date), h('label', { class: 'fl' }, h('span', {}, 'Store link'), link),
       h('label', { class: 'fl' }, h('span', {}, 'Language of this PDF'), lf.lang), h('label', { class: 'fl' }, h('span', {}, 'Version in the other language'), lf.pair)),
-    h('p', { class: 'gate-muted' }, 'A report in both languages is two uploads: add the English PDF and the French PDF as separate reports, then link them here. People see the version in the language they chose. A report with no linked version is shown on the other side marked “Only available in English” or “Only available in French”.'),
+    h('p', { class: 'gate-muted' }, 'A report in both languages is two uploads: add the English PDF and the French PDF as separate reports, then link them here. People see the version in the language they chose. A report with no linked version appears only on its own language side.'),
     h('p', { class: 'gate-muted' }, 'Reading runs on the server and takes a few minutes for a long report. You can close this page or lock your phone; come back to Research reports to see progress. The PDF stays private: members only ever see the charts.'),
     h('div', {}, go1), prog));
   const box = h('section', { class: 'panel' }, h('h2', {}, 'All reports'), h('p', { class: 'gate-muted' }, 'Loading…'));
@@ -3633,9 +3634,8 @@ const OUTLOOK_ITEM = { key: 'outlook', title: 'Outlook Study 2025', series: 'AIA
 async function loadCatalog() {
   if (CATALOG) return CATALOG;
   const { data } = await SB.rpc('hub_catalog');
-  // A report with a published version in the viewer's language gives way to it; one without is marked "Only available in ..."
-  const rows = (data || []).filter(r => !((r.lang || 'en') !== LANG && r.pair)).map(r => ({ ...r, only: (r.lang || 'en') !== LANG ? langOnly(r.lang || 'en') : null }));
-  CATALOG = [...rows, { ...OUTLOOK_ITEM, only: LANG === 'fr' ? langOnly('en') : null }];
+  // Each language side lists only the reports in that language (the Outlook Study is in English only)
+  CATALOG = [...(data || []).filter(r => (r.lang || 'en') === LANG), ...(LANG === 'en' ? [OUTLOOK_ITEM] : [])];
   return CATALOG;
 }
 const money = n => '$' + n.toLocaleString(LOCALE);
@@ -3822,7 +3822,6 @@ function reportCard(r) {
   return h('article', { class: 'lp-card' },
     h('span', { class: 'ref' }, [r.series, fmtMonth(r.published_on)].filter(Boolean).join(' · ')),
     h('h3', {}, r.title),
-    r.only ? h('span', { class: 'lang-only' }, r.only) : null,
     h('p', {}, (r.summary || '').length > 280 ? r.summary.slice(0, 277) + '…' : r.summary),
     finding ? h('p', { class: 'lp-finding' }, finding) : null,
     stats ? h('span', { class: 'lp-stats' }, stats) : null,

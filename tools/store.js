@@ -14,9 +14,8 @@ const OUTLOOK_ITEM = { key: 'outlook', title: 'Outlook Study 2025', series: 'AIA
 async function loadCatalog() {
   if (CATALOG) return CATALOG;
   const { data } = await SB.rpc('hub_catalog');
-  // A report with a published version in the viewer's language gives way to it; one without is marked "Only available in ..."
-  const rows = (data || []).filter(r => !((r.lang || 'en') !== LANG && r.pair)).map(r => ({ ...r, only: (r.lang || 'en') !== LANG ? langOnly(r.lang || 'en') : null }));
-  CATALOG = [...rows, { ...OUTLOOK_ITEM, only: LANG === 'fr' ? langOnly('en') : null }];
+  // Each language side lists only the reports in that language (the Outlook Study is in English only)
+  CATALOG = [...(data || []).filter(r => (r.lang || 'en') === LANG), ...(LANG === 'en' ? [OUTLOOK_ITEM] : [])];
   return CATALOG;
 }
 const money = n => '$' + n.toLocaleString('en-CA');
@@ -203,7 +202,6 @@ function reportCard(r) {
   return h('article', { class: 'lp-card' },
     h('span', { class: 'ref' }, [r.series, fmtMonth(r.published_on)].filter(Boolean).join(' · ')),
     h('h3', {}, r.title),
-    r.only ? h('span', { class: 'lang-only' }, r.only) : null,
     h('p', {}, (r.summary || '').length > 280 ? r.summary.slice(0, 277) + '…' : r.summary),
     finding ? h('p', { class: 'lp-finding' }, finding) : null,
     stats ? h('span', { class: 'lp-stats' }, stats) : null,

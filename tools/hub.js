@@ -14,6 +14,7 @@ QUESTIONS.splice(0, QUESTIONS.length,
   'How many vehicles are on Canadian roads, and how old are they?',
   'What do the latest research reports say about trust in repair shops?');
 
+const OUTLOOK_HERE = LANG === 'en';   // the built-in Outlook Study 2025 is in English only, so it is shown on the English side only
 let PAIR_REDIRECT = {};   // report in the other language -> its version in the viewer's language
 async function loadHub() {
   const [rep, econ, cities] = await Promise.all([
@@ -23,12 +24,12 @@ async function loadHub() {
   ]);
   CITIES = cities && Array.isArray(cities.cities) ? cities : null;
   REPORTS = rep.data || [];
-  // Languages: a report linked to a version in the viewer's language gives way to that version.
-  // A report with no version in the viewer's language stays in the list, marked "Only available in English / French".
+  // Languages: each side of the hub shows only the reports in its own language. A report with no version in the viewer's
+  // language is not shown at all. PAIR_REDIRECT sends a link to the other-language version to this language's version.
   { const byId = Object.fromEntries(REPORTS.map(r => [r.id, r])); PAIR_REDIRECT = {};
-    for (const r of REPORTS) { const p = r.pair_id && byId[r.pair_id]; r._other = (r.lang || 'en') !== LANG;
-      if (r._other && p && (p.lang || 'en') === LANG) { r._hide = true; PAIR_REDIRECT['r:' + r.slug] = 'r:' + p.slug; } }
-    REPORTS = REPORTS.filter(r => !r._hide); }
+    for (const r of REPORTS) { const p = r.pair_id && byId[r.pair_id];
+      if ((r.lang || 'en') !== LANG && p && (p.lang || 'en') === LANG) PAIR_REDIRECT['r:' + r.slug] = 'r:' + p.slug; }
+    REPORTS = REPORTS.filter(r => (r.lang || 'en') === LANG); }
   ECON = econ;
   let figs = [];
   if (REPORTS.length) {
@@ -40,7 +41,7 @@ async function loadHub() {
   const order = Object.fromEntries(REPORTS.map((r, i) => [r.id, i]));
   figs = figs.filter(f => order[f.report_id] !== undefined);
   figs.sort((a, b) => order[a.report_id] - order[b.report_id] || a.sort - b.sort);
-  const outlook = DS.filter(d => sourceOf(d) === 'outlook');
+  const outlook = OUTLOOK_HERE ? DS.filter(d => sourceOf(d) === 'outlook') : [];   // the Outlook Study exists in English only
   // Reports with sections get one page per section (topic r:<slug>~<section key>); charts without a known section go to "Other findings".
   for (const r of REPORTS) {
     const secs = Array.isArray(r.sections) ? r.sections.filter(x => x && x.key) : [];
@@ -135,9 +136,9 @@ function lastVal(a) { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) 
 // Every report in the hub, for the menu's report picker and the home page
 function reportList() {
   const out = REPORTS.filter(r => canOpen('r:' + r.slug)).map(r => ({ id: 'r:' + r.slug, kind: 'research', overview: 'r:' + r.slug, short: r.title, title: r.title,
-    meta: [r.series || 'AIA Canada research', fmtDate(r.published_on), r._other ? langOnly(r.lang || 'en') : null].filter(Boolean).join(' \u00b7 '), summary: r.summary,
+    meta: [r.series || 'AIA Canada research', fmtDate(r.published_on)].filter(Boolean).join(' \u00b7 '), summary: r.summary,
     sections: TOPICS.filter(t => t.parent === 'r:' + r.slug), charts: DS.filter(d => d.topic === 'r:' + r.slug || d.topic.startsWith('r:' + r.slug + '~')).length }));
-  if (canOpen('outlook')) out.push({ id: 'outlook', kind: 'outlook', overview: 'outlook', short: 'Outlook Study 2025', title: 'Outlook Study 2025', meta: 'AIA Canada with EY \u00b7 January 2025' + (LANG === 'fr' ? ' \u00b7 ' + langOnly('en') : ''),
+  if (canOpen('outlook') && OUTLOOK_HERE) out.push({ id: 'outlook', kind: 'outlook', overview: 'outlook', short: 'Outlook Study 2025', title: 'Outlook Study 2025', meta: 'AIA Canada with EY \u00b7 January 2025',
     summary: TOPICS.find(t => t.id === 'outlook').blurb, sections: TOPICS.filter(t => t.group === 'outlook'), charts: DS.filter(d => sourceOf(d) === 'outlook' && d.kind !== 'defs').length });
   out.push({ id: 'macro', kind: 'economy', overview: 'macro', short: 'Economic indicators', title: 'Economic indicators', meta: `Statistics Canada and Bank of Canada${ECON && ECON.built ? ' \u00b7 updated ' + fmtDay(ECON.built) : ''}`,
     summary: TOPICS.find(t => t.id === 'macro').blurb + (CITIES ? ' Includes a profile of every metro area.' : ''), sections: TOPICS.filter(t => t.group === 'economy-sec'), charts: DS.filter(d => sourceOf(d) === 'macro').length });
@@ -223,7 +224,7 @@ function renderOutlookOverview(main) {
 function renderReport(main, t) {
   const r = t.report;
   main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, [r.series || 'AIA Canada research', fmtDate(r.published_on)].filter(Boolean).join(' · ')),
-    h('h1', {}, r.title), r._other ? h('p', {}, h('span', { class: 'lang-only' }, langOnly(r.lang || 'en'))) : null, r.summary ? h('p', {}, r.summary) : null));
+    h('h1', {}, r.title), r.summary ? h('p', {}, r.summary) : null));
   const acts = h('div', { class: 'chips' });
   acts.append(pdfBtn('r:' + r.slug));
   const untilR = ACCESS && ACCESS.until && ACCESS.until['r:' + r.slug];
@@ -502,7 +503,7 @@ function renderReportsAdmin(main) {
       h('label', { class: 'fl' }, h('span', {}, 'Title'), title), h('label', { class: 'fl' }, h('span', {}, 'Series'), series),
       h('label', { class: 'fl' }, h('span', {}, 'Publication date'), date), h('label', { class: 'fl' }, h('span', {}, 'Store link'), link),
       h('label', { class: 'fl' }, h('span', {}, 'Language of this PDF'), lf.lang), h('label', { class: 'fl' }, h('span', {}, 'Version in the other language'), lf.pair)),
-    h('p', { class: 'gate-muted' }, 'A report in both languages is two uploads: add the English PDF and the French PDF as separate reports, then link them here. People see the version in the language they chose. A report with no linked version is shown on the other side marked “Only available in English” or “Only available in French”.'),
+    h('p', { class: 'gate-muted' }, 'A report in both languages is two uploads: add the English PDF and the French PDF as separate reports, then link them here. People see the version in the language they chose. A report with no linked version appears only on its own language side.'),
     h('p', { class: 'gate-muted' }, 'Reading runs on the server and takes a few minutes for a long report. You can close this page or lock your phone; come back to Research reports to see progress. The PDF stays private: members only ever see the charts.'),
     h('div', {}, go1), prog));
   const box = h('section', { class: 'panel' }, h('h2', {}, 'All reports'), h('p', { class: 'gate-muted' }, 'Loading…'));
