@@ -500,3 +500,4 @@ body.is-gated #searchBtn { display: none; }
 .navpanel::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .rail a.raillink .count { font-size: 14px; }
 details.howto { margin-top: 28px; }
+.sec-h { scroll-margin-top: 90px; }

@@ -101,9 +101,10 @@ function render() {
     ours.push(railButton({ ...TOPICS.find(t => t.id === pick.overview), name: 'Report overview' }, null, pick.charts));
     for (const t of pick.sections) ours.push(railButton(t));
   } else {
-    if (list.length) ours.push(h('div', { class: 'rgroup' }, 'All reports'));
+    // Outside a report the menu does not list report names: one link leads to the list on the home page.
+    if (list.length) ours.push(h('button', { type: 'button', onclick: () => { closeNav(); go('home'); setTimeout(() => { const el = document.getElementById('reportsH'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); } },
+      h('span', { class: 'rname' }, 'Reports in the hub'), h('span', { class: 'count' }, list.length)));
     else ours.push(h('p', { class: 'small', style: 'margin:6px 0 4px' }, 'No reports in this language yet.'));
-    for (const r of list) ours.push(railButton({ ...TOPICS.find(t => t.id === r.overview), name: r.short }, null, r.charts));
   }
   const pub = h('div', { class: 'pubdata', role: 'group', 'aria-labelledby': 'pubdataH' },
     h('div', { class: 'pub-h', id: 'pubdataH' }, h('span', { class: 'pub-tag' }, 'Macro data')),
@@ -187,7 +188,7 @@ function renderHome(main) {
       step('5', 'Ask a question', SAMPLE ? 'Open your account menu (top right), choose Ask the data and ask in plain language. Answers use only the hub\u2019s data and name the chart behind each number.' : 'Use the search box to find charts on any topic across every report.'),
       step('6', 'Search everything', 'Type a topic such as repair prices, EV owners or technicians in the search box to find matching charts in every report.')));
   // reports
-  main.append(h('h2', { class: 'sec-h' }, `Reports in the hub (${list.length})`));
+  main.append(h('h2', { class: 'sec-h', id: 'reportsH' }, `Reports in the hub (${list.length})`));
   if (!list.length) main.append(h('p', { class: 'empty' }, 'No reports are available in this language yet.'));
   main.append(h('div', { class: 'topics replist' }, list.map(r => h('button', { type: 'button', class: 'tcard rcard', onclick: () => go(r.overview) },
     h('span', { class: 'ref' }, r.meta), h('b', {}, r.title),
