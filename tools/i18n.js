@@ -675,7 +675,10 @@ function tr(s) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'lang-btn'; b.setAttribute('data-noi18n', '');
   b.textContent = LANG === 'fr' ? 'EN' : 'FR'; b.lang = LANG === 'fr' ? 'en' : 'fr';
   b.setAttribute('aria-label', LANG === 'fr' ? 'Switch to English' : 'Passer au français');
-  b.addEventListener('click', () => { try { localStorage.setItem('hubLang', LANG === 'fr' ? 'en' : 'fr'); } catch (e) {} location.reload(); });
+  b.addEventListener('click', () => {
+    try { localStorage.setItem('hubLang', LANG === 'fr' ? 'en' : 'fr'); } catch (e) {}
+    try { if (typeof current === 'string') sessionStorage.setItem('hubLangFrom', current); } catch (e) {}   // reopen the same page in the other language
+    location.reload(); });
   const bar = document.querySelector('.mast-in'); const ask = document.getElementById('askTop');
   if (bar) bar.insertBefore(b, ask || null);
 })();

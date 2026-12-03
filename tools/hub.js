@@ -15,6 +15,7 @@ QUESTIONS.splice(0, QUESTIONS.length,
   'What do the latest research reports say about trust in repair shops?');
 
 const OUTLOOK_HERE = LANG === 'en';   // the built-in Outlook Study 2025 is in English only, so it is shown on the English side only
+let RAWSEC = {};   // section keys of every published report, both languages, in order
 let PAIR_REDIRECT = {};   // report in the other language -> its version in the viewer's language
 async function loadHub() {
   const [rep, econ, cities] = await Promise.all([
@@ -27,6 +28,7 @@ async function loadHub() {
   // Languages: each side of the hub shows only the reports in its own language. A report with no version in the viewer's
   // language is not shown at all. PAIR_REDIRECT sends a link to the other-language version to this language's version.
   { const byId = Object.fromEntries(REPORTS.map(r => [r.id, r])); PAIR_REDIRECT = {};
+    RAWSEC = Object.fromEntries(REPORTS.map(r => ['r:' + r.slug, (Array.isArray(r.sections) ? r.sections : []).filter(x => x && x.key).map(x => x.key)]));
     for (const r of REPORTS) { const p = r.pair_id && byId[r.pair_id];
       if ((r.lang || 'en') !== LANG && p && (p.lang || 'en') === LANG) PAIR_REDIRECT['r:' + r.slug] = 'r:' + p.slug; }
     // The built-in Outlook Study 2025 is English. A French report linked to it is its French version.

@@ -1518,7 +1518,10 @@ function tr(s) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'lang-btn'; b.setAttribute('data-noi18n', '');
   b.textContent = LANG === 'fr' ? 'EN' : 'FR'; b.lang = LANG === 'fr' ? 'en' : 'fr';
   b.setAttribute('aria-label', LANG === 'fr' ? 'Switch to English' : 'Passer au français');
-  b.addEventListener('click', () => { try { localStorage.setItem('hubLang', LANG === 'fr' ? 'en' : 'fr'); } catch (e) {} location.reload(); });
+  b.addEventListener('click', () => {
+    try { localStorage.setItem('hubLang', LANG === 'fr' ? 'en' : 'fr'); } catch (e) {}
+    try { if (typeof current === 'string') sessionStorage.setItem('hubLangFrom', current); } catch (e) {}   // reopen the same page in the other language
+    location.reload(); });
   const bar = document.querySelector('.mast-in'); const ask = document.getElementById('askTop');
   if (bar) bar.insertBefore(b, ask || null);
 })();
@@ -2283,7 +2286,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-03 15:31';
+const HUB_VERSION = '2026-12-03 15:52';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -2301,6 +2304,7 @@ QUESTIONS.splice(0, QUESTIONS.length,
   'What do the latest research reports say about trust in repair shops?');
 
 const OUTLOOK_HERE = LANG === 'en';   // the built-in Outlook Study 2025 is in English only, so it is shown on the English side only
+let RAWSEC = {};   // section keys of every published report, both languages, in order
 let PAIR_REDIRECT = {};   // report in the other language -> its version in the viewer's language
 async function loadHub() {
   const [rep, econ, cities] = await Promise.all([
@@ -2313,6 +2317,7 @@ async function loadHub() {
   // Languages: each side of the hub shows only the reports in its own language. A report with no version in the viewer's
   // language is not shown at all. PAIR_REDIRECT sends a link to the other-language version to this language's version.
   { const byId = Object.fromEntries(REPORTS.map(r => [r.id, r])); PAIR_REDIRECT = {};
+    RAWSEC = Object.fromEntries(REPORTS.map(r => ['r:' + r.slug, (Array.isArray(r.sections) ? r.sections : []).filter(x => x && x.key).map(x => x.key)]));
     for (const r of REPORTS) { const p = r.pair_id && byId[r.pair_id];
       if ((r.lang || 'en') !== LANG && p && (p.lang || 'en') === LANG) PAIR_REDIRECT['r:' + r.slug] = 'r:' + p.slug; }
     // The built-in Outlook Study 2025 is English. A French report linked to it is its French version.
@@ -4501,7 +4506,13 @@ async function loadApp(session) {
     setTimeout(() => URL.revokeObjectURL(url), 2000); return { status: 'saved' };
   } };
   document.querySelector('.wrap').classList.remove('gated'); document.body.classList.remove('is-gated'); $('#rail').hidden = false; $('.search').hidden = false;
-  { const start = PAIR_REDIRECT[INITIAL_HASH.split('~')[0]] || INITIAL_HASH; if (TOPICS.some(t => t.id === start)) current = start; }   // a link to the other-language version opens this language's version
+  { let from = INITIAL_HASH;
+    try { const s = sessionStorage.getItem('hubLangFrom'); sessionStorage.removeItem('hubLangFrom'); if (s && !from) from = s; } catch (e) {}   // set by the EN / FR switch
+    const [base, sec] = from.split('~'), to = PAIR_REDIRECT[base];
+    let start = to || from;
+    // same section of the other-language version, when both versions have the same number of sections
+    if (to && sec && RAWSEC[base] && RAWSEC[to] && RAWSEC[base].length === RAWSEC[to].length) { const k = RAWSEC[to][RAWSEC[base].indexOf(sec)]; if (k && TOPICS.some(t => t.id === `${to}~${k}`)) start = `${to}~${k}`; }
+    if (TOPICS.some(t => t.id === start)) current = start; }   // a link to the other-language version opens this language's version
   render();
   if (BYID[INITIAL_HASH]) jump(INITIAL_HASH);
   if (aiOn === null) aiCheck.then(on => { if (on) { SAMPLE = remoteSample(); $('#askTop').hidden = false; } }); // slow check: just show the button
