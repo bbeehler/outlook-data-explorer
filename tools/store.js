@@ -25,7 +25,7 @@ async function checkout(plan, key) {
   const { data: { session } } = await SB.auth.getSession();
   try {
     const r = await fetch(`${CFG.supabaseUrl}/functions/v1/hub-checkout`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CFG.supabaseKey },
-      body: JSON.stringify({ plan, key, email: session ? session.user.email : undefined }) });
+      body: JSON.stringify({ plan, key, email: session ? session.user.email : undefined, lang: LANG }) });
     const j = await r.json();
     if (j.url) { location.href = j.url; return; }
     toast(j.error && /STRIPE_SECRET_KEY/.test(j.error) ? 'Online purchases are being set up. Please try again soon.' : 'Checkout could not start. Please try again.');

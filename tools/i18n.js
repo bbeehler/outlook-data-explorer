@@ -6,6 +6,10 @@
 const LANG = (() => { try { const s = localStorage.getItem('hubLang'); if (s === 'fr' || s === 'en') return s; } catch (e) {} return 'en'; })();
 const LOCALE = LANG === 'fr' ? 'fr-CA' : 'en-CA';
 const FR = {
+ "Checking your sign-in…": "Vérification de votre connexion…", "Confirming your purchase…": "Confirmation de votre achat…",
+ "Thank you. Your purchase is ready.": "Merci. Votre achat est prêt.",
+ "Checkout was cancelled. You haven’t been charged.": "Le paiement a été annulé. Aucun montant ne vous a été facturé.",
+ "That sign-in link has expired or was already used. Request a new one.": "Ce lien de connexion a expiré ou a déjà été utilisé. Demandez-en un nouveau.",
  "Pop out": "Agrandir",
  "Return to the top of page": "Retour en haut de la page",
  "Home": "Accueil", "No reports in this language yet.": "Aucun rapport en français pour le moment.", "No reports are available in this language yet.": "Aucun rapport n’est offert en français pour le moment.",
@@ -546,6 +550,8 @@ const FR_RX = [
   [/^No figures match “(.*)”$/, m => `Aucune figure ne correspond à « ${m[1]} »`],
   [/^Ask the data: “(.*)”$/, m => `Interroger les données : « ${m[1]} »`],
   [/^Ask: (.*)$/, m => `Demander : ${m[1]}`],
+  [/^Thank you\. Your purchase is ready\. We’re emailing a sign-in code to (.*)\.$/, m => `Merci. Votre achat est prêt. Nous envoyons un code de connexion à ${m[1]}.`],
+  [/^Thank you\. Your payment went through and your access is being set up\. In a minute, sign in with (.*)\.$/, m => `Merci. Votre paiement a été accepté et votre accès est en cours de configuration. Dans une minute, connectez-vous avec ${m[1]}.`],
   [/^About: (.*)$/, m => `À propos de : ${m[1]}`],
   [/^Summarize the main findings of "(.*)" and connect them to the economic data where it helps\.$/, m => `Résumez les principaux constats de « ${m[1]} » et reliez-les aux données économiques lorsque c’est utile.`],
   [/^What stands out about (.*) for an auto care business, compared with Canada\? Use the city data and connect it to our research where it helps\.$/, m => `Qu’est-ce qui ressort à propos de ${m[1].replace(/ and /g, ' et ')} pour une entreprise d’entretien automobile, par rapport au Canada? Utilisez les données sur les villes et reliez-les à nos recherches lorsque c’est utile.`],
