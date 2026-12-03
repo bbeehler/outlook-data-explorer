@@ -18,7 +18,7 @@ const OUTLOOK_HERE = LANG === 'en';   // the built-in Outlook Study 2025 is in E
 let PAIR_REDIRECT = {};   // report in the other language -> its version in the viewer's language
 async function loadHub() {
   const [rep, econ, cities] = await Promise.all([
-    SB.from('hub_reports').select('id,slug,title,series,published_on,summary,key_findings,source_url,status,sections,lang,pair_id').eq('status', 'published').order('published_on', { ascending: false, nullsFirst: false }),
+    SB.from('hub_reports').select('id,slug,title,series,published_on,summary,key_findings,source_url,status,sections,lang,pair_id,pair_builtin').eq('status', 'published').order('published_on', { ascending: false, nullsFirst: false }),
     fetch('economy/data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
     fetch('cities/data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
   ]);
@@ -29,6 +29,10 @@ async function loadHub() {
   { const byId = Object.fromEntries(REPORTS.map(r => [r.id, r])); PAIR_REDIRECT = {};
     for (const r of REPORTS) { const p = r.pair_id && byId[r.pair_id];
       if ((r.lang || 'en') !== LANG && p && (p.lang || 'en') === LANG) PAIR_REDIRECT['r:' + r.slug] = 'r:' + p.slug; }
+    // The built-in Outlook Study 2025 is English. A French report linked to it is its French version.
+    const ofr = REPORTS.find(r => r.pair_builtin === 'outlook' && r.lang === 'fr');
+    if (ofr && LANG === 'fr') for (const id of ['outlook', ...BASE_TOPICS.map(t => t.id)]) PAIR_REDIRECT[id] = 'r:' + ofr.slug;
+    if (ofr && LANG === 'en') PAIR_REDIRECT['r:' + ofr.slug] = 'outlook';
     REPORTS = REPORTS.filter(r => (r.lang || 'en') === LANG); }
   ECON = econ;
   let figs = [];
@@ -521,7 +525,7 @@ function renderReportsAdmin(main) {
       if (date.value) row.published_on = date.value;
       const { data: rep, error } = await SB.from('hub_reports').insert(row).select('id').single();
       if (error) throw new Error(error.message);
-      if (lf.pair.value) { const lr = await SB.rpc('hub_link_reports', { a: rep.id, b: lf.pair.value }); if (lr.error) throw new Error(lr.error.message); }
+      if (lf.pair.value) { const lr = await linkReport(rep.id, lf.pair.value); if (lr.error) throw new Error(lr.error.message); }
       progress(prog, 'Uploading the report…', 0);
       if (f) {
         const path = `${rep.id}.pdf`;
@@ -590,6 +594,7 @@ function watchReport(id, prog) {
   tick();
 }
 // Language of a report and its linked version in the other language (add form and review page)
+const linkReport = (id, val) => val && val.startsWith('builtin:') ? SB.rpc('hub_link_builtin', { a: id, key: val.slice(8) }) : SB.rpc('hub_link_reports', { a: id, b: val || null });
 function langFields(cur) {
   const lang = h('select', { class: 'sel', 'aria-label': 'Language of this report' }, h('option', { value: 'en', selected: !cur || cur.lang !== 'fr' }, 'English'), h('option', { value: 'fr', selected: !!cur && cur.lang === 'fr' }, 'French'));
   const pair = h('select', { class: 'sel', 'aria-label': 'Version in the other language' });
@@ -598,17 +603,19 @@ function langFields(cur) {
     const other = lang.value === 'en' ? 'fr' : 'en', name = other === 'fr' ? 'French' : 'English';
     const opts = all.filter(x => (x.lang || 'en') === other && (!cur || x.id !== cur.id) && (!x.pair_id || (cur && x.pair_id === cur.id)));
     const keep = cur && cur.pair_id && opts.some(x => x.id === cur.pair_id) ? cur.pair_id : '';
+    const taken = all.some(x => x.pair_builtin === 'outlook' && (!cur || x.id !== cur.id));
     pair.replaceChildren(h('option', { value: '' }, `None: only available in ${lang.value === 'en' ? 'English' : 'French'}`),
+      ...(lang.value === 'fr' && !taken ? [h('option', { value: 'builtin:outlook', selected: !!cur && cur.pair_builtin === 'outlook' }, 'English version: Outlook Study 2025')] : []),
       ...opts.map(x => h('option', { value: x.id, selected: x.id === keep }, `${name} version: ${x.title || x.file_name || '(untitled)'}`)));
   };
   lang.addEventListener('change', fill);
-  SB.from('hub_reports').select('id,title,file_name,lang,pair_id').order('created_at', { ascending: false }).then(({ data }) => { all = data || []; fill(); });
+  SB.from('hub_reports').select('id,title,file_name,lang,pair_id,pair_builtin').order('created_at', { ascending: false }).then(({ data }) => { all = data || []; fill(); });
   fill();
   return { lang, pair };
 }
 async function listReports(box) {
   const [{ data: reps, error }, { data: figs }] = await Promise.all([
-    SB.from('hub_reports').select('id,slug,title,file_name,series,published_on,status,chunks_done,chunks_total,error,updated_at,lang,pair_id').order('created_at', { ascending: false }),
+    SB.from('hub_reports').select('id,slug,title,file_name,series,published_on,status,chunks_done,chunks_total,error,updated_at,lang,pair_id,pair_builtin').order('created_at', { ascending: false }),
     SB.from('hub_figures').select('report_id,hidden,confidence').limit(10000)]);
   if (error) { box.replaceChildren(h('h2', {}, 'All reports'), h('p', {}, 'Could not load the reports.')); return; }
   const count = {}; for (const f of figs || []) { const c = count[f.report_id] ||= { n: 0, check: 0, hidden: 0 }; c.n++; if (f.hidden) c.hidden++; else if (f.confidence !== 'high') c.check++; }
@@ -634,7 +641,7 @@ async function listReports(box) {
       await refreshHub(); listReports(box);
     } }, 'Delete');
     acts.append(del);
-    return h('tr', {}, h('th', { scope: 'row' }, r.title || r.file_name || '(untitled)', h('div', { class: 'gate-muted', style: 'font-size:12px;font-weight:500' }, r.lang === 'fr' ? 'French' : 'English', r.pair_id ? ` · linked to its ${r.lang === 'fr' ? 'English' : 'French'} version` : ' only'), r.error && r.status !== 'processing' ? h('div', { class: 'gate-err', style: 'font-size:12px;font-weight:500' }, r.error) : null, live),
+    return h('tr', {}, h('th', { scope: 'row' }, r.title || r.file_name || '(untitled)', h('div', { class: 'gate-muted', style: 'font-size:12px;font-weight:500' }, r.lang === 'fr' ? 'French' : 'English', r.pair_builtin === 'outlook' ? ' · linked to the English Outlook Study 2025' : r.pair_id ? ` · linked to its ${r.lang === 'fr' ? 'English' : 'French'} version` : ' only'), r.error && r.status !== 'processing' ? h('div', { class: 'gate-err', style: 'font-size:12px;font-weight:500' }, r.error) : null, live),
       h('td', {}, h('span', { class: 'badge b-' + r.status }, STATUS[r.status] || r.status), r.status === 'processing' ? ` ${r.chunks_done}/${r.chunks_total}` : ''),
       h('td', {}, `${c.n - c.hidden}`, c.check ? h('span', { class: 'gate-muted' }, ` (${c.check} to check)`) : ''),
       h('td', {}, new Date(r.updated_at).toLocaleDateString('en-CA')), h('td', {}, acts));
@@ -661,7 +668,8 @@ async function renderReview(main, id) {
     const upd = { lang: lf.lang.value, title: f.title.value.trim(), series: f.series.value.trim(), published_on: f.date.value || null, source_url: f.link.value.trim(), summary: f.summary.value.trim(), key_findings: f.kf.value.split('\n').map(s => s.trim()).filter(Boolean) };
     let { error } = await SB.from('hub_reports').update(upd).eq('id', id);
     const want = lf.pair.value || null;
-    if (!error && (want !== (r.pair_id || null) || upd.lang !== r.lang)) { error = (await SB.rpc('hub_link_reports', { a: id, b: want })).error; if (!error) { r.pair_id = want; r.lang = upd.lang; } }
+    const had = r.pair_builtin ? 'builtin:' + r.pair_builtin : (r.pair_id || null);
+    if (!error && (want !== had || upd.lang !== r.lang)) { error = (await linkReport(id, want)).error; if (!error) { const bi = want && want.startsWith('builtin:'); r.pair_builtin = bi ? want.slice(8) : null; r.pair_id = bi ? null : want; r.lang = upd.lang; } }
     msg.textContent = error ? 'Could not save: ' + error.message : 'Saved.';
     if (!error) await refreshHub();
   } }, 'Save details');
