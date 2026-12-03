@@ -129,8 +129,28 @@ const SECTION_ROLES = [['admin', 'Admin'], ['member', 'Member'], ['affiliate', '
 async function sectionAccessPanel() {
   const { data, error } = await SB.from('hub_sections').select('section,label,roles').order('label');
   if (error || !data || !data.length) return null;
-  return h('section', { class: 'panel' }, h('h2', {}, 'Section access'),
-    h('p', { class: 'gate-muted' }, 'Choose which roles can see each section. Super Admins always can. A change applies the next time a person loads the page.'),
+  const panel = h('section', { class: 'panel' });
+  const redraw = async () => { const p = await sectionAccessPanel(); if (p) panel.replaceWith(p); };
+  const setAll = async (s, roles, ask, done) => {
+    if (!confirm(ask)) return;
+    const res = await SB.from('hub_sections').update({ roles, updated_at: new Date().toISOString() }).eq('section', s.section);
+    if (res.error) { toast('Not saved'); return; }
+    toast(done); redraw();
+  };
+  const ALL = SECTION_ROLES.map(r => r[0]);
+  const launchRow = s => {
+    const on = (s.roles || []), live = ALL.every(r => on.includes(r));
+    const state = live ? 'Live for everyone with access' : on.length ? 'Open to some roles only' : 'Hidden: Super Admins only';
+    return h('div', { class: 'chips', style: 'align-items:center;margin:.5rem 0 1rem' },
+      h('strong', {}, s.label), h('span', { class: 'gate-muted', role: 'status' }, state),
+      live ? null : h('button', { type: 'button', class: 'btn-ask', onclick: () => setAll(s, ALL,
+        `Launch ${s.label} to everyone? Every Admin, Member, Affiliate, Advertiser and Report buyer will see it the next time they load the page.`, `${s.label} is live`) }, 'Launch to everyone'),
+      on.length ? h('button', { type: 'button', class: 'btn-ghost', onclick: () => setAll(s, [],
+        `Hide ${s.label} from everyone except Super Admins?`, `${s.label} is hidden`) }, 'Hide from everyone') : null);
+  };
+  panel.append(h('h2', {}, 'Section access'),
+    ...data.map(launchRow),
+    h('p', { class: 'gate-muted' }, 'Or choose role by role. Super Admins always can see every section. A change applies the next time a person loads the page.'),
     h('div', { class: 'tbl-wrap' }, h('table', {},
       h('thead', {}, h('tr', {}, ['Section', 'Super Admin', ...SECTION_ROLES.map(r => r[1])].map(c => h('th', { scope: 'col' }, c)))),
       h('tbody', {}, ...data.map(s => h('tr', {}, h('th', { scope: 'row' }, s.label),
@@ -138,8 +158,9 @@ async function sectionAccessPanel() {
         ...SECTION_ROLES.map(([id, name]) => h('td', {}, h('input', { type: 'checkbox', checked: (s.roles || []).includes(id), 'aria-label': `${name} can see ${s.label}`, onchange: async e => {
           const next = e.target.checked ? [...new Set([...(s.roles || []), id])] : (s.roles || []).filter(x => x !== id);
           const res = await SB.from('hub_sections').update({ roles: next, updated_at: new Date().toISOString() }).eq('section', s.section);
-          if (res.error) { e.target.checked = !e.target.checked; toast('Not saved'); } else { s.roles = next; toast('Saved'); }
-        } }))))))))); 
+          if (res.error) { e.target.checked = !e.target.checked; toast('Not saved'); } else { toast('Saved'); redraw(); }
+        } })))))))));
+  return panel;
 }
 
 /* ---------- access list (admins only) ---------- */

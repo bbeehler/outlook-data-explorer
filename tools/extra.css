@@ -529,3 +529,7 @@ details.howto { margin-top: 28px; }
 body.pop-open { overflow: hidden; }
 @media (max-width: 640px) { .pop-btn span { display: none; } .card.can-pop .card-h { padding-right: 56px; } .card.popped { top: 8px; bottom: 8px; width: calc(100vw - 16px); } }
 @media print { .pop-btn { display: none; } }
+
+/* secondary action beside a main button */
+.btn-ghost{font:inherit;font-weight:600;padding:.5rem .9rem;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.btn-ghost:hover{background:rgba(127,127,127,.12)}
