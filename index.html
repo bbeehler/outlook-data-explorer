@@ -775,7 +775,7 @@ body.pop-open { overflow: hidden; }
   .rmenu-list:not([open])~.rmenu-top{display:none}
 }
 /* floating back-to-top button */
-.to-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:13px;padding:10px 14px;border:0;background:var(--ink,#192b56);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.to-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:13px;padding:10px 14px;border:0;background:var(--chip-on);color:var(--chip-on-ink);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .to-top:hover{filter:brightness(1.15)}
 .to-top:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media print{.to-top{display:none}}
@@ -2334,7 +2334,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-04 20:02';
+const HUB_VERSION = '2026-12-04 20:06';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;

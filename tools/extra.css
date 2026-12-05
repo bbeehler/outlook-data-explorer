@@ -556,7 +556,7 @@ body.pop-open { overflow: hidden; }
   .rmenu-list:not([open])~.rmenu-top{display:none}
 }
 /* floating back-to-top button */
-.to-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:13px;padding:10px 14px;border:0;background:var(--ink,#192b56);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.to-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:13px;padding:10px 14px;border:0;background:var(--chip-on);color:var(--chip-on-ink);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .to-top:hover{filter:brightness(1.15)}
 .to-top:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media print{.to-top{display:none}}
