@@ -147,7 +147,22 @@ function render() {
   // "In this report": a menu on the right, shown only inside a report (not while searching). It stays in view while the page scrolls.
   { const wrap = document.querySelector('.wrap'); let side = $('#rmenu');
     const inReport = pick && !$('#q').value.trim();
-    if (!inReport) { if (side) side.remove(); wrap.classList.remove('has-rmenu'); }
+    // Economic indicators: the same right-hand menu, listing each chart on the page as a jump link
+    const onPage = !inReport && current === 'macro' && !$('#q').value.trim() ? DS.filter(d => d.topic === 'macro') : [];
+    if (onPage.length > 3) {
+      if (!side) { side = h('aside', { class: 'rmenu', id: 'rmenu', 'aria-labelledby': 'rmenuH' }); wrap.append(side); }
+      wrap.classList.add('has-rmenu');
+      const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      const jump = d => h('button', { type: 'button', title: d.title, onclick: () => { const el = document.getElementById('fig-' + d.id); if (!el) return; const dl = side.querySelector('.rmenu-list'); if (dl && innerWidth < 1280) dl.open = false;   // close first, so the page does not shift mid-scroll
+        requestAnimationFrame(() => { el.scrollIntoView({ behavior: smooth(), block: 'start' }); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }); } },
+        h('span', { class: 'rname', 'data-noi18n': '' }, d.title.replace(/, Canada$/, '')));
+      // a collapsible list: open beside the page on wide screens, closed above it on narrow ones so the charts are not pushed down
+      const list = h('details', { class: 'rmenu-list' }, h('summary', {}, h('h2', { class: 'rmenu-h', id: 'rmenuH' }, 'On this page')), ...onPage.map(jump));
+      list.open = innerWidth >= 1280;
+      side.replaceChildren(list,
+        h('button', { type: 'button', class: 'rmenu-top', onclick: () => window.scrollTo({ top: 0, behavior: smooth() }) }, h('span', { 'aria-hidden': 'true' }, '\u2191 '), 'Return to the top of page'));
+    }
+    else if (!inReport) { if (side) side.remove(); wrap.classList.remove('has-rmenu'); }
     else {
       if (!side) { side = h('aside', { class: 'rmenu', id: 'rmenu', 'aria-labelledby': 'rmenuH' }); wrap.append(side); }
       wrap.classList.add('has-rmenu');
@@ -990,3 +1005,13 @@ function ensureCanvas(cv) {
   if (box && !box.querySelector('.cv-fail')) box.append(h('p', { class: 'cv-fail' }, 'This chart could not be drawn on this device right now. Tap Table to see the numbers, or reload the page.'));
   return false;
 }
+
+// Back to top: a floating button that appears once the page has been scrolled, on every page and screen size
+(() => {
+  const b = h('button', { type: 'button', class: 'to-top', hidden: true, 'aria-label': 'Back to top', title: 'Back to top',
+    onclick: () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) },
+    h('span', { 'aria-hidden': 'true' }, '\u2191'), h('span', { class: 'to-top-t' }, 'Top'));
+  document.body.append(b);
+  const sync = () => { b.hidden = scrollY < 700; };
+  addEventListener('scroll', sync, { passive: true }); sync();
+})();

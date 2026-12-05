@@ -538,3 +538,25 @@ body.pop-open { overflow: hidden; }
 .rail .rail-sub{font-size:.9em;font-weight:500;padding-left:1.6rem;opacity:.85}
 .rail .rail-sub:hover{opacity:1}
 #howto{scroll-margin-top:5rem}
+
+/* jump links on Economic indicators: long chart titles wrap, and a focused chart shows no outline box */
+.rmenu .rname{white-space:normal;line-height:1.3}
+.card[tabindex='-1']:focus{outline:none}
+
+/* On this page: collapsible list, and the return link stays visible at the bottom of the menu */
+.rmenu-list{display:flex;flex-direction:column;gap:2px}
+.rmenu-list>summary{list-style:none;cursor:default}
+.rmenu-list>summary::-webkit-details-marker{display:none}
+.rmenu .rmenu-top{position:sticky;bottom:-8px;background:var(--surface)}
+@media (max-width:1279px){
+  .rmenu-list>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:4px 14px 4px 0}
+  .rmenu-list>summary .rmenu-h{padding-bottom:0}
+  .rmenu-list>summary::after{content:'+';font-weight:700;color:var(--accent)}
+  .rmenu-list[open]>summary::after{content:'\2212'}
+  .rmenu-list:not([open])~.rmenu-top{display:none}
+}
+/* floating back-to-top button */
+.to-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:13px;padding:10px 14px;border:0;background:var(--ink,#192b56);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.to-top:hover{filter:brightness(1.15)}
+.to-top:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media print{.to-top{display:none}}

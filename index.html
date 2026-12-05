@@ -758,6 +758,28 @@ body.pop-open { overflow: hidden; }
 .rail .rail-sub:hover{opacity:1}
 #howto{scroll-margin-top:5rem}
 
+/* jump links on Economic indicators: long chart titles wrap, and a focused chart shows no outline box */
+.rmenu .rname{white-space:normal;line-height:1.3}
+.card[tabindex='-1']:focus{outline:none}
+
+/* On this page: collapsible list, and the return link stays visible at the bottom of the menu */
+.rmenu-list{display:flex;flex-direction:column;gap:2px}
+.rmenu-list>summary{list-style:none;cursor:default}
+.rmenu-list>summary::-webkit-details-marker{display:none}
+.rmenu .rmenu-top{position:sticky;bottom:-8px;background:var(--surface)}
+@media (max-width:1279px){
+  .rmenu-list>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:4px 14px 4px 0}
+  .rmenu-list>summary .rmenu-h{padding-bottom:0}
+  .rmenu-list>summary::after{content:'+';font-weight:700;color:var(--accent)}
+  .rmenu-list[open]>summary::after{content:'\2212'}
+  .rmenu-list:not([open])~.rmenu-top{display:none}
+}
+/* floating back-to-top button */
+.to-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:13px;padding:10px 14px;border:0;background:var(--ink,#192b56);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.to-top:hover{filter:brightness(1.15)}
+.to-top:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media print{.to-top{display:none}}
+
 @media (max-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .topics, .lcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1015,6 +1037,9 @@ const FR = {
  "Welcome to the Research Hub": "Bienvenue au Carrefour de recherche",
  "All of AIA Canada’s research in one place: our consumer research reports and the 2025 Outlook Study, as interactive charts you can explore, copy and ask questions about. Economic, city and provincial vehicle data are under Macro data.": "Toutes les recherches d’AIA Canada au même endroit : nos rapports de recherche auprès des consommateurs, sous forme de graphiques interactifs à explorer, à copier et à interroger. Les données économiques, par ville et sur les véhicules par province se trouvent sous Données macroéconomiques.",
  "How to use the hub": "Comment utiliser le carrefour",
+ "On this page": "Sur cette page",
+ "Back to top": "Haut de la page",
+ "Top": "Haut",
  "Pick a report": "Choisissez un rapport",
  "Choose a report from the list below, or from the Report menu at the top of the menu (tap Menu on a phone). The menu then shows that report’s sections.": "Choisissez un rapport dans la liste ci-dessous ou dans le menu Rapport, en haut du menu (touchez Menu sur un téléphone). Le menu affiche ensuite les sections de ce rapport.",
  "Read it section by section": "Lisez-le section par section",
@@ -2307,7 +2332,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-04 19:57';
+const HUB_VERSION = '2026-12-04 20:02';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -2457,7 +2482,22 @@ function render() {
   // "In this report": a menu on the right, shown only inside a report (not while searching). It stays in view while the page scrolls.
   { const wrap = document.querySelector('.wrap'); let side = $('#rmenu');
     const inReport = pick && !$('#q').value.trim();
-    if (!inReport) { if (side) side.remove(); wrap.classList.remove('has-rmenu'); }
+    // Economic indicators: the same right-hand menu, listing each chart on the page as a jump link
+    const onPage = !inReport && current === 'macro' && !$('#q').value.trim() ? DS.filter(d => d.topic === 'macro') : [];
+    if (onPage.length > 3) {
+      if (!side) { side = h('aside', { class: 'rmenu', id: 'rmenu', 'aria-labelledby': 'rmenuH' }); wrap.append(side); }
+      wrap.classList.add('has-rmenu');
+      const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      const jump = d => h('button', { type: 'button', title: d.title, onclick: () => { const el = document.getElementById('fig-' + d.id); if (!el) return; const dl = side.querySelector('.rmenu-list'); if (dl && innerWidth < 1280) dl.open = false;   // close first, so the page does not shift mid-scroll
+        requestAnimationFrame(() => { el.scrollIntoView({ behavior: smooth(), block: 'start' }); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }); } },
+        h('span', { class: 'rname', 'data-noi18n': '' }, d.title.replace(/, Canada$/, '')));
+      // a collapsible list: open beside the page on wide screens, closed above it on narrow ones so the charts are not pushed down
+      const list = h('details', { class: 'rmenu-list' }, h('summary', {}, h('h2', { class: 'rmenu-h', id: 'rmenuH' }, 'On this page')), ...onPage.map(jump));
+      list.open = innerWidth >= 1280;
+      side.replaceChildren(list,
+        h('button', { type: 'button', class: 'rmenu-top', onclick: () => window.scrollTo({ top: 0, behavior: smooth() }) }, h('span', { 'aria-hidden': 'true' }, '\u2191 '), 'Return to the top of page'));
+    }
+    else if (!inReport) { if (side) side.remove(); wrap.classList.remove('has-rmenu'); }
     else {
       if (!side) { side = h('aside', { class: 'rmenu', id: 'rmenu', 'aria-labelledby': 'rmenuH' }); wrap.append(side); }
       wrap.classList.add('has-rmenu');
@@ -3300,6 +3340,16 @@ function ensureCanvas(cv) {
   if (box && !box.querySelector('.cv-fail')) box.append(h('p', { class: 'cv-fail' }, 'This chart could not be drawn on this device right now. Tap Table to see the numbers, or reload the page.'));
   return false;
 }
+
+// Back to top: a floating button that appears once the page has been scrolled, on every page and screen size
+(() => {
+  const b = h('button', { type: 'button', class: 'to-top', hidden: true, 'aria-label': 'Back to top', title: 'Back to top',
+    onclick: () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) },
+    h('span', { 'aria-hidden': 'true' }, '\u2191'), h('span', { class: 'to-top-t' }, 'Top'));
+  document.body.append(b);
+  const sync = () => { b.hidden = scrollY < 700; };
+  addEventListener('scroll', sync, { passive: true }); sync();
+})();
 
 /* ---------- Data Studio: raw data admins upload (CSV, Excel, survey crosstab exports; APIs later) that anyone with access builds reports from ---------- */
 // Catalogue rows live in hub_datasets; each dataset's parsed data is one JSON file in the private hub-data bucket.
