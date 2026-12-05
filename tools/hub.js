@@ -84,6 +84,21 @@ function closePop() {
   if (!el) return; el.classList.remove('popped'); const b = el.querySelector('.pop-btn'); if (b) { b.innerHTML = POP_ICON + '<span>' + tr('Pop out') + '</span>'; b.setAttribute('aria-pressed', 'false'); b.focus({ preventScroll: true }); }
   window.dispatchEvent(new Event('resize'));
 }
+// Under a chart: keep the two actions people use most in view (Add to Report Studio, Explain) and put the rest under "More".
+const MORE_ICON = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+function tidyActs(acts, ds) {
+  const all = [...acts.children], keep = all.filter(b => b.classList.contains('rs-add') || b.classList.contains('ai'));
+  const rest = all.filter(b => !keep.includes(b));
+  // a link straight to this chart
+  rest.push(h('button', { type: 'button', class: 'act', html: ICON.copy + tr('Copy link'), title: tr('Copies a link that opens the hub at this chart'), onclick: () => copyText(linkTo(ds.id), 'Link copied.') }));
+  if (!keep.length && rest.length <= 4) { acts.replaceChildren(...rest); return; }   // nothing to feature: show everything, as before
+  const menu = h('div', { class: 'more-menu', role: 'menu' }, rest);
+  for (const b of rest) { b.setAttribute('role', 'menuitem'); b.addEventListener('click', () => { det.open = false; }); }
+  const det = h('details', { class: 'more' }, h('summary', { class: 'act', 'aria-label': tr('More actions'), html: MORE_ICON + '<span>' + tr('More') + '</span>' }), menu);
+  acts.replaceChildren(...keep, det);
+}
+document.addEventListener('click', e => { for (const d of document.querySelectorAll('details.more[open]')) if (!d.contains(e.target)) d.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') for (const d of document.querySelectorAll('details.more[open]')) { d.open = false; const sm = d.querySelector('summary'); if (sm) sm.focus(); } });
 function popButton(el) {
   el.classList.add('can-pop');
   const on = el.classList.contains('popped');
@@ -136,14 +151,19 @@ function render() {
     h('div', { class: 'pub-h', id: 'pubdataH' }, h('span', { class: 'pub-tag' }, 'Macro data')),
     railButton({ ...TOPICS.find(t => t.id === 'macro'), name: 'Economic indicators' }, 'pub', DS.filter(d => d.topic === 'macro').length),
     CITIES ? railButton(TOPICS.find(t => t.id === 'cities'), 'pub') : null,
-    h('a', { class: 'raillink pub', href: 'provinces/' }, h('span', {}, 'Vehicles by province'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')),
-    h('a', { class: 'raillink pub', href: 'jobs/' }, h('span', {}, 'Auto care jobs'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')));
+    h('button', { type: 'button', class: 'pub', 'aria-current': String(current === 'provinces'), onclick: () => { closeNav(); go('provinces'); } }, h('span', { class: 'rname' }, 'Vehicles by province')),
+    h('button', { type: 'button', class: 'pub', 'aria-current': String(current === 'jobs'), onclick: () => { closeNav(); go('jobs'); } }, h('span', { class: 'rname' }, 'Auto care jobs')));
   // shortcut under Home: opens the "How to use the hub" guide at the bottom of the home page
   const howLink = h('button', { type: 'button', class: 'rail-sub', title: 'How to use the hub', onclick: () => {
     closeNav(); if (current !== TOPICS[0].id) go(TOPICS[0].id);
     setTimeout(() => { const d = document.getElementById('howto'); if (!d) return; d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true }); }, 60);
   } }, h('span', { class: 'rname' }, 'How to use the hub'));
-  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), howLink, h('div', { class: 'ours' }, ours), pub, studioRail() || '');
+  // My tools: the person's own workspace, in plain view (these are also in the account menu)
+  const toolBtns = [];
+  if (rsOn()) toolBtns.push(h('button', { type: 'button', 'aria-current': String(current === 'rstudio'), onclick: () => { closeNav(); RS.view = 'home'; go('rstudio'); } }, h('span', { class: 'rname' }, 'Report Studio'), RS.clips && RS.clips.length ? h('span', { class: 'count', 'data-noi18n': '' }, String(RS.clips.length)) : null));
+  if (SAMPLE) toolBtns.push(h('button', { type: 'button', onclick: () => { closeNav(); openDrawer(); } }, h('span', { class: 'rname' }, 'Ask the data')));
+  const tools = toolBtns.length ? h('div', { class: 'ours mytools' }, h('div', { class: 'ours-h' }, h('span', { class: 'ours-mark', 'aria-hidden': 'true' }), 'My tools'), toolBtns) : '';
+  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), howLink, h('div', { class: 'ours' }, ours), tools, pub, studioRail() || '');
   // "In this report": a menu on the right, shown only inside a report (not while searching). It stays in view while the page scrolls.
   { const wrap = document.querySelector('.wrap'); let side = $('#rmenu');
     const inReport = pick && !$('#q').value.trim();
@@ -159,7 +179,10 @@ function render() {
     const fill = (heading, items) => { const list = h('details', { class: 'rmenu-list' }, h('summary', {}, h('h2', { class: 'rmenu-h', id: 'rmenuH' }, heading)), ...items);
       list.open = innerWidth >= 1280;
       side.replaceChildren(list, h('button', { type: 'button', class: 'rmenu-top', onclick: () => window.scrollTo({ top: 0, behavior: smooth() }) }, h('span', { 'aria-hidden': 'true' }, '\u2191 '), 'Return to the top of page')); };
-    if (onPage.length > 3) { mount(); fill('On this page', onPage.map(d => jump(d))); }
+    if (onPage.length > 3) { mount();
+      // the same groups as the page, each group name jumping to its heading
+      fill('On this page', econGroups().flatMap(g => [h('button', { type: 'button', class: 'rmenu-g', onclick: () => { const el = document.getElementById('econ-' + g.id); if (!el) return; const dl = side.querySelector('.rmenu-list'); if (dl && innerWidth < 1280) dl.open = false; requestAnimationFrame(() => el.scrollIntoView({ behavior: smooth(), block: 'start' })); } }, h('span', { class: 'rname' }, g.name)),
+        ...g.figs.map(d => jump(d, 'rmenu-sub'))])); }
     else if (!inReport) { if (side) side.remove(); wrap.classList.remove('has-rmenu'); }
     else {
       mount();
@@ -182,6 +205,7 @@ function render() {
   if (current === 'access') return IS_ADMIN ? renderAccess(main) : renderHome(main);
   if (current === 'reports') return IS_ADMIN ? renderReportsAdmin(main) : renderHome(main);
   if (current === 'rstudio') return renderRStudio(main);
+  if (current === 'provinces' || current === 'jobs') return renderEmbedded(main, current);
   if (current === 'studio' || current.startsWith('studio:')) return renderStudio(main);
   const t = TOPICS.find(x => x.id === current);
   if (!t || current === 'home') { current = 'home'; return renderHome(main); }
@@ -256,6 +280,12 @@ function renderHome(main) {
     h('span', { class: 'ref' }, r.meta), h('b', {}, r.title),
     h('span', {}, (r.summary || '').length > 200 ? r.summary.slice(0, 197) + '\u2026' : r.summary),
     h('span', { class: 'rstats' }, [r.sections.length ? `${r.sections.length} section${r.sections.length === 1 ? '' : 's'}` : null, `${r.charts} charts`].filter(Boolean).join(' \u00b7 '), h('span', { class: 'ropen' }, 'Open \u2192'))))));
+  if (rsOn() || SAMPLE) {
+    const tcard = (ref, title, text, onclick) => h('button', { type: 'button', class: 'tcard toolcard', onclick }, h('span', { class: 'ref' }, ref), h('b', {}, title), h('span', {}, text), h('span', { class: 'rstats' }, h('span', { class: 'ropen' }, 'Open \u2192')));
+    main.append(h('h2', { class: 'sec-h', id: 'toolsH' }, 'Your tools'), h('div', { class: 'topics toollist' },
+      rsOn() ? tcard(RS.clips && RS.clips.length ? `${RS.clips.length} ${tr('collected')}` : tr('Build and download'), 'Report Studio', 'Collect charts and tables from anywhere in the hub and turn them into your own report, as a PDF or PowerPoint.', () => { RS.view = 'home'; go('rstudio'); }) : null,
+      SAMPLE ? tcard(tr('Plain-language questions'), 'Ask the data', 'Ask a question and get an answer drawn only from the hub\u2019s figures, with the chart behind each number named.', () => openDrawer()) : null));
+  }
   const store = storeSection(); if (store) main.append(store);
   // macro data, kept visibly apart from AIA Canada's research
   const pcard = (ref, title, text, onclick, href) => h(href ? 'a' : 'button', { class: 'tcard pcard', ...(href ? { href } : { type: 'button', onclick }) }, h('span', { class: 'ref' }, ref), h('b', {}, title), h('span', {}, text));
@@ -264,8 +294,8 @@ function renderHome(main) {
     h('div', { class: 'topics' },
       pcard(`Statistics Canada and Bank of Canada${ECON && ECON.built ? ' \u00b7 updated ' + fmtDay(ECON.built) : ''}`, 'Economic indicators', 'Prices, vehicle sales, jobs, wages and interest rates that shape demand for repair and parts.', () => go('macro')),
       CITIES ? pcard('Statistics Canada', 'Cities', 'Population, jobs, income, commuting and EV adoption for every metro area.', () => go('cities')) : null,
-      pcard('Statistics Canada and provincial governments', 'Vehicles by province \u2197', 'Vehicles on the road and new registrations in every province and territory, with makes and models for Ontario and Quebec.', null, 'provinces/'),
-      pcard('Job Bank, COPS and the 2021 Census', 'Auto care jobs \u2197', 'Workers, wages, job outlooks and projections to 2035 for collision, automotive service and parts installer trades, in every province and territory.', null, 'jobs/'))));
+      pcard('Statistics Canada and provincial governments', 'Vehicles by province', 'Vehicles on the road and new registrations in every province and territory, with makes and models for Ontario and Quebec.', () => go('provinces')),
+      pcard('Job Bank, COPS and the 2021 Census', 'Auto care jobs', 'Workers, wages, job outlooks and projections to 2035 for collision, automotive service and parts installer trades, in every province and territory.', () => go('jobs')))));
   const tiles = kpiTiles();
   if (tiles) main.append(h('h2', { class: 'sec-h' }, 'At a glance'), tiles);
   if (SAMPLE) {
@@ -328,6 +358,36 @@ function renderReportSection(main, t) {
     next ? h('button', { type: 'button', class: 'tcard nx', onclick: () => go(next.id) }, h('span', { class: 'ref' }, 'Next section \u2192'), h('b', {}, next.name)) : h('button', { type: 'button', class: 'tcard nx', onclick: () => go(t.parent) }, h('span', { class: 'ref' }, 'Done \u2192'), h('b', {}, 'Report overview'))));
   main.append(pageFoot());
 }
+// Economic indicators, grouped by what a shop owner would look for. Anything new that is not listed lands under "More indicators".
+const ECON_GROUPS = [
+  ['prices', 'Prices and costs', ['econ-cpi-repair', 'econ-cpi-ownership', 'econ-cad-usd']],
+  ['vehicles', 'Vehicles and fuel', ['econ-new-registrations', 'econ-zev-share', 'econ-fleet-electrified', 'econ-fuel-sales', 'econ-fuel-provinces', 'econ-fuel-monthly']],
+  ['business', 'The repair business: sales, jobs and pay', ['econ-parts-retail', 'econ-repair-gdp', 'econ-repair-jobs', 'econ-repair-earnings']],
+  ['households', 'Household finances and interest rates', ['econ-unemployment', 'econ-debt-service', 'econ-debt-interest', 'econ-debt-payments', 'econ-policy-rate']],
+];
+function econGroups() {
+  const figs = DS.filter(d => d.topic === 'macro'), used = new Set();
+  const out = ECON_GROUPS.map(([id, name, ids]) => ({ id, name, figs: ids.map(i => figs.find(d => d.id === i)).filter(Boolean) })).filter(g => g.figs.length);
+  for (const g of out) for (const d of g.figs) used.add(d.id);
+  const rest = figs.filter(d => !used.has(d.id));
+  if (rest.length) out.push({ id: 'more', name: 'More indicators', figs: rest });
+  return out;
+}
+/* Vehicles by province and Auto care jobs are their own pages (provinces/, jobs/). Inside the hub they are shown in place, under the hub's
+   menu and header: the page hides its own header when framed, tells the hub how tall it is, and asks the hub to scroll for its jump links. */
+const EMBED = { provinces: ['provinces/', 'Vehicles by province'], jobs: ['jobs/', 'Auto care jobs'] };
+function renderEmbedded(main, id) {
+  const [src, name] = EMBED[id];
+  const fr = h('iframe', { class: 'hubframe', id: 'hubframe', src, title: tr(name), loading: 'eager' });
+  main.append(h('p', { class: 'sr', role: 'status' }, name), fr);
+  if (LANG === 'fr') main.prepend(h('p', { class: 'gate-muted hubframe-note' }, 'This page is available in English only for now.'));
+}
+addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
+  const fr = document.getElementById('hubframe'); if (!fr || e.source !== fr.contentWindow) return;
+  if (typeof e.data.hubFrameHeight === 'number') fr.style.height = Math.max(400, Math.ceil(e.data.hubFrameHeight)) + 'px';
+  if (typeof e.data.hubFrameScroll === 'number') window.scrollTo({ top: fr.getBoundingClientRect().top + scrollY + e.data.hubFrameScroll - 84, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
 function renderEconomy(main) {
   main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow pubeyebrow' }, 'Macro data \u00b7 Economy'), h('h1', {}, 'The economic backdrop for auto care'),
     h('p', {}, 'Official figures on the prices, sales, jobs and rates that shape demand for repair and parts. Each chart links to research findings on the same topic.')));
@@ -336,7 +396,10 @@ function renderEconomy(main) {
   if (CITIES) main.append(h('div', { class: 'topics secs' }, h('button', { type: 'button', class: 'tcard', onclick: () => go('cities') },
     h('span', { class: 'ref' }, `${CITIES.cities.length} metro areas`), h('b', {}, 'Cities: compare metro areas'), h('span', {}, TOPICS.find(t => t.id === 'cities').blurb))));
   if (!figs.length) main.append(h('p', { class: 'empty' }, 'The economic data is being prepared. Check back shortly.'));
-  for (const ds of figs) main.append(card(ds));
+  for (const g of econGroups()) {
+    main.append(h('h2', { class: 'sec-h econ-h', id: 'econ-' + g.id }, g.name, h('span', { class: 'count', 'data-noi18n': '' }, ' ' + g.figs.length)));
+    for (const ds of g.figs) main.append(card(ds));
+  }
   main.append(pageFoot());
 }
 /* ---------- Cities: a profile of every census metropolitan area ---------- */
@@ -516,7 +579,25 @@ function catalogue() { return DS.map(d => `${d.id}: ${d.title} [${(t => t.label 
 
 /* ---------- admin: research report manager ---------- */
 let ADM = { view: 'list', id: null }, RSEQ = 0;
-function go(id) { if (id === 'reports') ADM = { view: 'list', id: null }; current = id; $('#q').value = ''; render(); window.scrollTo({ top: 0 }); store.set('aia-topic', id); }
+// pages that are not in the topic list but can be opened and linked to
+const EXTRA_PAGES = ['rstudio', 'provinces', 'jobs'];
+const knownPage = id => id === 'home' || EXTRA_PAGES.includes(id) || TOPICS.some(t => t.id === id);
+// the address bar follows the page, so a refresh keeps your place, Back works and a link can be shared
+function setHash(id, replace) {
+  const want = !id || id === 'home' ? '' : '#' + encodeURI(id);
+  if ((location.hash || '') === want) return;
+  try { history[replace ? 'replaceState' : 'pushState'](null, '', want || location.pathname + location.search); } catch (e) { /* some embedded browsers refuse; the page still works */ }
+}
+function go(id) { if (id === 'reports') ADM = { view: 'list', id: null }; current = id; $('#q').value = ''; render(); window.scrollTo({ top: 0 }); store.set('aia-topic', id); setHash(id); }
+addEventListener('popstate', () => {
+  if (document.body.classList.contains('is-gated')) return;
+  let id = ''; try { id = decodeURI((location.hash || '').slice(1)); } catch (e) { id = ''; }
+  if (/access_token=|error_description=/.test(id)) return;     // a sign-in link, not a page
+  if (id && typeof BYID !== 'undefined' && BYID[id]) { jump(id); return; }
+  current = knownPage(id) ? id : 'home'; if (current === 'rstudio') RS.view = 'home';
+  $('#q').value = ''; render(); window.scrollTo({ top: 0 });
+});
+const linkTo = id => location.origin + location.pathname + '#' + encodeURI(id);
 async function hubExtract(body) {
   const { data: { session } } = await SB.auth.getSession();
   const r = await fetch(`${CFG.supabaseUrl}/functions/v1/hub-extract`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CFG.supabaseKey, Authorization: `Bearer ${session ? session.access_token : ''}` }, body: JSON.stringify(body) });

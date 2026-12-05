@@ -1,7 +1,7 @@
 /* ---------- sign-in, data loading and access management (Supabase) ---------- */
 const SB = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 let IS_ADMIN = false, LOADED_FOR = null;
-const INITIAL_HASH = (location.hash || '').slice(1);
+const INITIAL_HASH = (() => { const raw = (location.hash || '').slice(1); try { return decodeURI(raw); } catch (e) { return raw; } })();
 
 function gate(kind, info = {}) {
   document.querySelector('.wrap').classList.add('gated');
@@ -88,7 +88,7 @@ async function loadApp(session) {
     let start = to || from;
     // same section of the other-language version, when both versions have the same number of sections
     if (to && sec && RAWSEC[base] && RAWSEC[to] && RAWSEC[base].length === RAWSEC[to].length) { const k = RAWSEC[to][RAWSEC[base].indexOf(sec)]; if (k && TOPICS.some(t => t.id === `${to}~${k}`)) start = `${to}~${k}`; }
-    if (TOPICS.some(t => t.id === start) || start === 'rstudio') current = start; }   // a link to the other-language version opens this language's version
+    if (knownPage(start)) { current = start; setHash(start, true); } }   // a link to the other-language version opens this language's version
   render();
   if (BYID[INITIAL_HASH]) jump(INITIAL_HASH);
   if (aiOn === null) aiCheck.then(on => { if (on) { SAMPLE = remoteSample(); $('#askTop').hidden = false; } }); // slow check: just show the button

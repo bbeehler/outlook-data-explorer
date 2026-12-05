@@ -164,6 +164,30 @@ tr.cur th, tr.cur td { background: var(--chip-on); color: var(--chip-on-ink); }
 .pick2 { gap: 10px 22px; }
 @media (max-width: 760px) { .pick2 label { width: 100%; } .pick2 .sel { width: 100%; min-width: 0; } }
 </style>
+<!-- hub-embed: when this page is shown inside the Research Hub it drops its own header and lets the hub handle size and scrolling -->
+<style>
+html.embed .mast { display: none; }
+html.embed, html.embed body { background: transparent; }
+html.embed body { min-height: 0; }
+html.embed .jump { position: static; }
+</style>
+<script>
+(function () {
+  var framed = false; try { framed = window.self !== window.top && window.top.location.origin === location.origin; } catch (e) { framed = false; }
+  if (!framed) return;
+  var root = document.documentElement; root.classList.add('embed');
+  try { var t = window.top.document.documentElement.getAttribute('data-theme'); if (t) root.setAttribute('data-theme', t); } catch (e) {}
+  var last = 0, tell = function () { var hgt = Math.ceil(document.documentElement.getBoundingClientRect().height); if (Math.abs(hgt - last) > 1) { last = hgt; window.top.postMessage({ hubFrameHeight: hgt }, location.origin); } };
+  addEventListener('load', tell); addEventListener('resize', tell);
+  if (window.ResizeObserver) new ResizeObserver(tell).observe(document.documentElement); else setInterval(tell, 800);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var href = a.getAttribute('href');
+    if (href.charAt(0) === '#') { var el = document.getElementById(href.slice(1)); if (el) { e.preventDefault(); window.top.postMessage({ hubFrameScroll: el.getBoundingClientRect().top + (window.scrollY || 0) }, location.origin); } return; }
+    if (href === '../' || href === '..') { e.preventDefault(); window.top.location.hash = ''; window.top.location.reload(); }
+  });
+})();
+</script>
 </head>
 <body>
 <div class="edge" aria-hidden="true"></div>

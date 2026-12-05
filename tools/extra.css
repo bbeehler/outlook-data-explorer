@@ -678,3 +678,24 @@ textarea.rs-in{resize:vertical;line-height:1.5}
 .rs-auto{margin:0}
 @media (max-width:640px){.rs-toolbar{top:calc(env(safe-area-inset-top,0px) + 58px)}.rs-toolbar .rs-actions{margin-left:0;width:100%}.rs-toolbar .rs-actions>*{flex:1 1 auto;justify-content:center}}
 .rs-steps li .rs-step-n{color:#fff;font-size:14px;line-height:1}
+
+/* ---------- chart actions: More menu ---------- */
+details.more{position:relative;display:inline-block}
+details.more>summary{list-style:none;cursor:pointer}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary svg{fill:currentColor;stroke:none}
+.more-menu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:30;min-width:190px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px}
+.more-menu .act{border:0;justify-content:flex-start;padding:9px 10px;font-size:13.5px;width:100%;box-sizing:border-box}
+.more-menu .act:hover{background:var(--chip)}
+/* ---------- My tools ---------- */
+.rail .mytools{margin-top:4px}
+.rail .mytools .count{font-size:12px;font-family:var(--font-data);background:var(--chip-on);color:var(--chip-on-ink);padding:1px 7px;border-radius:999px}
+.toolcard{border-top:3px solid var(--chip-on)}
+/* ---------- Economic indicators: group headings ---------- */
+.econ-h{margin-top:14px}
+.econ-h .count{font-size:14px;color:var(--muted);font-family:var(--font-data);font-weight:400}
+.rmenu .rmenu-g{font-weight:700;color:var(--ink);font-size:13.5px;margin-top:6px}
+/* ---------- pages shown inside the hub ---------- */
+.hubframe{width:100%;border:0;display:block;min-height:70vh;background:transparent;color-scheme:normal}
+.hubframe-note{margin:0 0 8px}
+@media (max-width:640px){.acts{position:relative}details.more{position:static}.more-menu{left:0;right:0;min-width:0}}
