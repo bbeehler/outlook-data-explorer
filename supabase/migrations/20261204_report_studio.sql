@@ -33,16 +33,16 @@ create policy "Own custom reports" on public.hub_studio_reports for all to authe
 revoke all on public.hub_studio_clips, public.hub_studio_reports from anon, public;
 grant select, insert, update, delete on public.hub_studio_clips, public.hub_studio_reports to authenticated;
 
--- keep one person from filling the tables: 300 collected charts and 100 reports each
+-- keep one person from filling the tables: 50 collected charts and 10 reports each
 create or replace function private.studio_cap() returns trigger language plpgsql security definer set search_path = '' as $$
 declare n int;
 begin
   if tg_table_name = 'hub_studio_clips' then
     select count(*) into n from public.hub_studio_clips where email = new.email;
-    if n >= 300 then raise exception 'You have reached the limit of 300 collected charts. Remove some to add more.'; end if;
+    if n >= 50 then raise exception 'You have reached the limit of 50 collected charts. Remove some to add more.'; end if;
   else
     select count(*) into n from public.hub_studio_reports where email = new.email;
-    if n >= 100 then raise exception 'You have reached the limit of 100 reports. Delete one to add another.'; end if;
+    if n >= 10 then raise exception 'You have reached the limit of 10 reports. Delete one to add another.'; end if;
   end if;
   return new;
 end $$;

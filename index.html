@@ -828,6 +828,13 @@ textarea.rs-in{resize:vertical;line-height:1.5}
 .rs-addpage .chips{align-items:flex-end}
 @media (max-width:1279px){.rs-cliplist{max-height:340px;overflow-y:auto}}
 
+/* Report Studio: drag a page by its handle */
+.rs-grip{cursor:grab;user-select:none;-webkit-user-select:none;font-size:16px;line-height:1;padding:5px 9px;touch-action:none}
+.rs-grip:active{cursor:grabbing}
+.rs-dragging{opacity:.45}
+.rs-drop-before{box-shadow:0 -4px 0 0 var(--accent)}
+.rs-drop-after{box-shadow:0 4px 0 0 var(--accent)}
+
 @media (max-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .topics, .lcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1086,17 +1093,18 @@ const FR = {
  "All of AIA Canada’s research in one place: our consumer research reports and the 2025 Outlook Study, as interactive charts you can explore, copy and ask questions about. Economic, city and provincial vehicle data are under Macro data.": "Toutes les recherches d’AIA Canada au même endroit : nos rapports de recherche auprès des consommateurs, sous forme de graphiques interactifs à explorer, à copier et à interroger. Les données économiques, par ville et sur les véhicules par province se trouvent sous Données macroéconomiques.",
  "How to use the hub": "Comment utiliser le carrefour",
  "On this page": "Sur cette page",
+ "Drag to reorder": "Glisser pour réordonner",
  "Source: ": "Source : ",
  "Report Studio": "Studio de rapports",
  "Add to Report Studio": "Ajouter au Studio de rapports",
  "Saves this chart, as shown, to your Report Studio": "Enregistre ce graphique, tel qu’affiché, dans votre Studio de rapports",
  "Added to Report Studio. Open it from your account menu.": "Ajouté au Studio de rapports. Ouvrez-le à partir du menu de votre compte.",
- "Your Report Studio is full (300 charts). Remove some to add more.": "Votre Studio de rapports est plein (300 graphiques). Retirez-en pour en ajouter d’autres.",
+ "Your Report Studio is full (50 charts). Remove some to add more.": "Votre Studio de rapports est plein (50 graphiques). Retirez-en pour en ajouter d’autres.",
  "The chart could not be added. Try again.": "Le graphique n’a pas pu être ajouté. Réessayez.",
  "Saving…": "Enregistrement…",
  "All changes saved": "Toutes les modifications sont enregistrées",
  "Not saved. Check your connection.": "Non enregistré. Vérifiez votre connexion.",
- "You have 100 reports, the most allowed. Delete one to add another.": "Vous avez 100 rapports, le maximum permis. Supprimez-en un pour en ajouter un autre.",
+ "You have 10 reports, the most allowed. Delete one to add another.": "Vous avez 10 rapports, le maximum permis. Supprimez-en un pour en ajouter un autre.",
  "The report could not be created. Try again.": "Le rapport n’a pas pu être créé. Réessayez.",
  "Collect charts from anywhere in the hub with Add to Report Studio, then arrange them into your own report with headings, captions and notes.": "Rassemblez des graphiques de partout dans le carrefour avec Ajouter au Studio de rapports, puis organisez-les dans votre propre rapport avec des titres, des légendes et des notes.",
  "Sign in to use Report Studio.": "Connectez-vous pour utiliser le Studio de rapports.",
@@ -2441,7 +2449,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-04 20:38';
+const HUB_VERSION = '2026-12-04 20:42';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -4369,7 +4377,7 @@ function clipButton(acts, ds) {
     await rsLoad();
     const res = await SB.from('hub_studio_clips').insert({ snap: rsSnap(ds) }).select('id,snap,created_at').single();
     b.disabled = false;
-    if (res.error) return toast(/limit of 300/.test(res.error.message || '') ? 'Your Report Studio is full (300 charts). Remove some to add more.' : 'The chart could not be added. Try again.');
+    if (res.error) return toast(/limit of 50/.test(res.error.message || '') ? 'Your Report Studio is full (50 charts). Remove some to add more.' : 'The chart could not be added. Try again.');
     RS.clips.unshift(res.data); renderProfile();
     toast('Added to Report Studio. Open it from your account menu.');
   } });
@@ -4394,7 +4402,7 @@ addEventListener('beforeunload', () => { if (RS.state === 'Saving…') rsSave();
 
 async function rsNewReport(firstPage) {
   const res = await SB.from('hub_studio_reports').insert({ title: tr('Untitled report'), pages: firstPage ? [firstPage] : [] }).select('id,title,subtitle,pages,updated_at').single();
-  if (res.error) { toast(/limit of 100/.test(res.error.message || '') ? 'You have 100 reports, the most allowed. Delete one to add another.' : 'The report could not be created. Try again.'); return null; }
+  if (res.error) { toast(/limit of 10 /.test(res.error.message || '') ? 'You have 10 reports, the most allowed. Delete one to add another.' : 'The report could not be created. Try again.'); return null; }
   RS.reports.unshift(res.data); RS.cur = res.data.id; store.set('aia-rs-report', RS.cur);
   return res.data;
 }
@@ -4434,7 +4442,7 @@ function renderRStudio(main) {
 
 // left: everything the person has collected
 function rsCollected(rep) {
-  const box = h('section', { class: 'panel rs-clips', 'aria-labelledby': 'rsClipsH' }, h('h2', { id: 'rsClipsH' }, 'Collected charts ', h('span', { class: 'count', 'data-noi18n': '' }, String(RS.clips.length))));
+  const box = h('section', { class: 'panel rs-clips', 'aria-labelledby': 'rsClipsH' }, h('h2', { id: 'rsClipsH' }, 'Collected charts ', h('span', { class: 'count', 'data-noi18n': '' }, RS.clips.length + ' / 50')));
   if (!RS.clips.length) {
     box.append(h('p', { class: 'gate-muted' }, 'Nothing collected yet. Open any report or Economic indicators and choose Add to Report Studio under a chart.'));
     return box;
@@ -4513,11 +4521,26 @@ function rsEditor(rep) {
           p.layout = to; p.items = p.items.filter(Boolean).slice(0, keep); rsDirty(); render();
         } }, RS_LAYOUTS.map(([v, n]) => h('option', { value: v, selected: p.layout === v }, n)))),
       h('div', { class: 'chips rs-tools' },
+        h('span', { class: 'act rs-grip', draggable: 'true', role: 'img', 'aria-label': tr('Drag to reorder'), title: tr('Drag to reorder'),
+          ondragstart: e => { RS.drag = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); try { e.dataTransfer.setDragImage(sec, 24, 24); } catch (x) { /* older browsers */ } requestAnimationFrame(() => sec.classList.add('rs-dragging')); },
+          ondragend: () => { RS.drag = null; for (const el of document.querySelectorAll('.rs-dragging,.rs-drop-before,.rs-drop-after')) el.classList.remove('rs-dragging', 'rs-drop-before', 'rs-drop-after'); } }, '\u283F'),
         h('button', { type: 'button', class: 'act rs-up', disabled: i === 0, 'aria-label': tr('Move page up'), title: tr('Move page up'), onclick: () => move(i, -1) }, '↑'),
         h('button', { type: 'button', class: 'act rs-down', disabled: i === rep.pages.length - 1, 'aria-label': tr('Move page down'), title: tr('Move page down'), onclick: () => move(i, 1) }, '↓'),
         h('button', { type: 'button', class: 'act', onclick: () => { if (!confirm('Delete this page? Its charts stay in your collection.')) return; rep.pages.splice(i, 1); rsDirty(); render(); } }, 'Delete page')));
     const sec = h('section', { class: 'panel rs-page rs-' + p.layout, id: 'rsp-' + p.id }, head,
       txt(p.layout === 'divider' ? 'Section title' : 'Page heading', 'heading', p, { big: p.layout === 'divider' }));
+    // drop target: the top half of a page drops before it, the bottom half after it
+    const side = e => { const r = sec.getBoundingClientRect(); return e.clientY < r.top + r.height / 2 ? 'before' : 'after'; };
+    sec.addEventListener('dragover', e => { if (RS.drag == null) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+      for (const el of document.querySelectorAll('.rs-drop-before,.rs-drop-after')) if (el !== sec) el.classList.remove('rs-drop-before', 'rs-drop-after');
+      const sd = side(e); sec.classList.toggle('rs-drop-before', sd === 'before' && RS.drag !== i); sec.classList.toggle('rs-drop-after', sd === 'after' && RS.drag !== i); });
+    sec.addEventListener('dragleave', e => { if (!sec.contains(e.relatedTarget)) sec.classList.remove('rs-drop-before', 'rs-drop-after'); });
+    sec.addEventListener('drop', e => { if (RS.drag == null) return; e.preventDefault();
+      const from = RS.drag; let to = side(e) === 'before' ? i : i + 1; RS.drag = null;
+      if (from < to) to--;
+      if (to === from) { sec.classList.remove('rs-drop-before', 'rs-drop-after'); return; }
+      const [pg] = rep.pages.splice(from, 1); rep.pages.splice(to, 0, pg); rsDirty(); render();
+      requestAnimationFrame(() => { const el = document.getElementById('rsp-' + pg.id); if (el) el.scrollIntoView({ block: 'nearest' }); }); });
     const slot = k => {
       const it = p.items[k];
       if (!it) {

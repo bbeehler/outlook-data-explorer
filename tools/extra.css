@@ -608,3 +608,10 @@ textarea.rs-in{resize:vertical;line-height:1.5}
 .rs-divider{border-left:4px solid var(--accent)}
 .rs-addpage .chips{align-items:flex-end}
 @media (max-width:1279px){.rs-cliplist{max-height:340px;overflow-y:auto}}
+
+/* Report Studio: drag a page by its handle */
+.rs-grip{cursor:grab;user-select:none;-webkit-user-select:none;font-size:16px;line-height:1;padding:5px 9px;touch-action:none}
+.rs-grip:active{cursor:grabbing}
+.rs-dragging{opacity:.45}
+.rs-drop-before{box-shadow:0 -4px 0 0 var(--accent)}
+.rs-drop-after{box-shadow:0 4px 0 0 var(--accent)}

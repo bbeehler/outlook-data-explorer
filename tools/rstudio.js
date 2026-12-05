@@ -45,7 +45,7 @@ function clipButton(acts, ds) {
     await rsLoad();
     const res = await SB.from('hub_studio_clips').insert({ snap: rsSnap(ds) }).select('id,snap,created_at').single();
     b.disabled = false;
-    if (res.error) return toast(/limit of 300/.test(res.error.message || '') ? 'Your Report Studio is full (300 charts). Remove some to add more.' : 'The chart could not be added. Try again.');
+    if (res.error) return toast(/limit of 50/.test(res.error.message || '') ? 'Your Report Studio is full (50 charts). Remove some to add more.' : 'The chart could not be added. Try again.');
     RS.clips.unshift(res.data); renderProfile();
     toast('Added to Report Studio. Open it from your account menu.');
   } });
@@ -70,7 +70,7 @@ addEventListener('beforeunload', () => { if (RS.state === 'Saving…') rsSave();
 
 async function rsNewReport(firstPage) {
   const res = await SB.from('hub_studio_reports').insert({ title: tr('Untitled report'), pages: firstPage ? [firstPage] : [] }).select('id,title,subtitle,pages,updated_at').single();
-  if (res.error) { toast(/limit of 100/.test(res.error.message || '') ? 'You have 100 reports, the most allowed. Delete one to add another.' : 'The report could not be created. Try again.'); return null; }
+  if (res.error) { toast(/limit of 10 /.test(res.error.message || '') ? 'You have 10 reports, the most allowed. Delete one to add another.' : 'The report could not be created. Try again.'); return null; }
   RS.reports.unshift(res.data); RS.cur = res.data.id; store.set('aia-rs-report', RS.cur);
   return res.data;
 }
@@ -110,7 +110,7 @@ function renderRStudio(main) {
 
 // left: everything the person has collected
 function rsCollected(rep) {
-  const box = h('section', { class: 'panel rs-clips', 'aria-labelledby': 'rsClipsH' }, h('h2', { id: 'rsClipsH' }, 'Collected charts ', h('span', { class: 'count', 'data-noi18n': '' }, String(RS.clips.length))));
+  const box = h('section', { class: 'panel rs-clips', 'aria-labelledby': 'rsClipsH' }, h('h2', { id: 'rsClipsH' }, 'Collected charts ', h('span', { class: 'count', 'data-noi18n': '' }, RS.clips.length + ' / 50')));
   if (!RS.clips.length) {
     box.append(h('p', { class: 'gate-muted' }, 'Nothing collected yet. Open any report or Economic indicators and choose Add to Report Studio under a chart.'));
     return box;
@@ -189,11 +189,26 @@ function rsEditor(rep) {
           p.layout = to; p.items = p.items.filter(Boolean).slice(0, keep); rsDirty(); render();
         } }, RS_LAYOUTS.map(([v, n]) => h('option', { value: v, selected: p.layout === v }, n)))),
       h('div', { class: 'chips rs-tools' },
+        h('span', { class: 'act rs-grip', draggable: 'true', role: 'img', 'aria-label': tr('Drag to reorder'), title: tr('Drag to reorder'),
+          ondragstart: e => { RS.drag = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); try { e.dataTransfer.setDragImage(sec, 24, 24); } catch (x) { /* older browsers */ } requestAnimationFrame(() => sec.classList.add('rs-dragging')); },
+          ondragend: () => { RS.drag = null; for (const el of document.querySelectorAll('.rs-dragging,.rs-drop-before,.rs-drop-after')) el.classList.remove('rs-dragging', 'rs-drop-before', 'rs-drop-after'); } }, '\u283F'),
         h('button', { type: 'button', class: 'act rs-up', disabled: i === 0, 'aria-label': tr('Move page up'), title: tr('Move page up'), onclick: () => move(i, -1) }, '↑'),
         h('button', { type: 'button', class: 'act rs-down', disabled: i === rep.pages.length - 1, 'aria-label': tr('Move page down'), title: tr('Move page down'), onclick: () => move(i, 1) }, '↓'),
         h('button', { type: 'button', class: 'act', onclick: () => { if (!confirm('Delete this page? Its charts stay in your collection.')) return; rep.pages.splice(i, 1); rsDirty(); render(); } }, 'Delete page')));
     const sec = h('section', { class: 'panel rs-page rs-' + p.layout, id: 'rsp-' + p.id }, head,
       txt(p.layout === 'divider' ? 'Section title' : 'Page heading', 'heading', p, { big: p.layout === 'divider' }));
+    // drop target: the top half of a page drops before it, the bottom half after it
+    const side = e => { const r = sec.getBoundingClientRect(); return e.clientY < r.top + r.height / 2 ? 'before' : 'after'; };
+    sec.addEventListener('dragover', e => { if (RS.drag == null) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+      for (const el of document.querySelectorAll('.rs-drop-before,.rs-drop-after')) if (el !== sec) el.classList.remove('rs-drop-before', 'rs-drop-after');
+      const sd = side(e); sec.classList.toggle('rs-drop-before', sd === 'before' && RS.drag !== i); sec.classList.toggle('rs-drop-after', sd === 'after' && RS.drag !== i); });
+    sec.addEventListener('dragleave', e => { if (!sec.contains(e.relatedTarget)) sec.classList.remove('rs-drop-before', 'rs-drop-after'); });
+    sec.addEventListener('drop', e => { if (RS.drag == null) return; e.preventDefault();
+      const from = RS.drag; let to = side(e) === 'before' ? i : i + 1; RS.drag = null;
+      if (from < to) to--;
+      if (to === from) { sec.classList.remove('rs-drop-before', 'rs-drop-after'); return; }
+      const [pg] = rep.pages.splice(from, 1); rep.pages.splice(to, 0, pg); rsDirty(); render();
+      requestAnimationFrame(() => { const el = document.getElementById('rsp-' + pg.id); if (el) el.scrollIntoView({ block: 'nearest' }); }); });
     const slot = k => {
       const it = p.items[k];
       if (!it) {
