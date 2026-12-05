@@ -160,6 +160,33 @@ def main():
                    ["ev", "vehicles-on-road", "maintenance"], f"{SC}, Table 23-10-0308-01 (Vehicle registrations, by type of vehicle and fuel type)",
                    "Vehicles weighing 4,536 kg or less registered in the year.", chart="bar")
 
+    FUEL = f"{SC}, Table 23-10-0066-01 (Sales of fuel used for road motor vehicles, annual)"
+
+    def fuel_sales():
+        s = OrderedDict((n, OrderedDict((k, v) for k, v in statcan(23100066, [1, m], 21).items())) for n, m in [
+            ("Gasoline (net sales)", 1), ("Diesel (net sales)", 3)])
+        cats, series = align(s, lambda d: d[:4])
+        return fig("econ-fuel-sales", "Gasoline and diesel sold for road vehicles, Canada", cats, series, "litres",
+                   ["fuel-prices", "vehicles-on-road", "ev"], FUEL,
+                   "Litres sold in the year on which road taxes were paid. Net sales leave out fuel used off the road, such as in farming, forestry, construction and mining.")
+
+    def fuel_provinces():
+        provs = [("Newfoundland and Labrador", 2), ("Prince Edward Island", 3), ("Nova Scotia", 4), ("New Brunswick", 5), ("Quebec", 6), ("Ontario", 7),
+                 ("Manitoba", 8), ("Saskatchewan", 9), ("Alberta", 10), ("British Columbia", 11)]
+        data = [(n, statcan(23100066, [g, 1], 2)) for n, g in provs]
+        years = sorted(set().union(*[d.keys() for _, d in data]))[-2:]
+        series = [{"name": y[:4], "vals": [d.get(y) for _, d in data]} for y in years]
+        return fig("econ-fuel-provinces", "Gasoline sold for road vehicles, by province", [n for n, _ in data], series, "litres",
+                   ["fuel-prices", "vehicles-on-road"], FUEL, "Net sales of gasoline in the year, in litres. The territories are not shown.", chart="bar")
+
+    def fuel_monthly():
+        s = OrderedDict((n, OrderedDict((k, v * 1000) for k, v in statcan(25100081, [1, 10, m, 1], 100).items())) for n, m in [
+            ("Motor gasoline", 18), ("Distillate fuel oil (diesel and light heating oil)", 22)])
+        cats, series = align(s, month_label, since)
+        return fig("econ-fuel-monthly", "Gasoline and diesel supplied each month, Canada", cats, series, "litres",
+                   ["fuel-prices", "vehicles-on-road", "ev"], f"{SC}, Table 25-10-0081-01 (Petroleum products by supply and disposition, monthly)",
+                   "Products supplied to the Canadian market, a measure of how much fuel was used, converted from cubic metres to litres. Unadjusted for seasonality: compare the same month across years.")
+
     def parts_sales():
         s = OrderedDict([("Auto parts, accessories and tire retailers", OrderedDict((k, v / 1e6) for k, v in statcan(20100056, [1, 7, 1, 2], 100).items()))])
         cats, series = align(s, month_label, since)
@@ -229,7 +256,7 @@ def main():
         return fig("econ-cad-usd", "Canadian dollar in US cents", cats, series, "index", ["parts", "repair-prices"],
                    "Bank of Canada, Valet API (series FXUSDCAD, monthly average)", "Most replacement parts are priced in US dollars, so a weaker Canadian dollar tends to raise parts costs.")
 
-    for fn in [cpi_repair, cpi_ownership, zev_share, new_regs, fleet_fuel, parts_sales, repair_jobs, repair_pay, repair_gdp, unemployment, debt_service, debt_interest, debt_payments, rates, fx]:
+    for fn in [cpi_repair, cpi_ownership, zev_share, new_regs, fleet_fuel, fuel_sales, fuel_provinces, fuel_monthly, parts_sales, repair_jobs, repair_pay, repair_gdp, unemployment, debt_service, debt_interest, debt_payments, rates, fx]:
         safe(fn)
     if errors and OUT.exists():  # a table that failed this time keeps its last good figure instead of disappearing
         have = {f["id"] for f in figs}

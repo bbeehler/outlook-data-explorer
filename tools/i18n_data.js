@@ -4,6 +4,13 @@
    Report content read from a PDF is not touched (it is already in the report's own language). */
 const FRD = {
   'Economy': 'Économie', 'Cities': 'Villes',
+  'Gasoline and diesel sold for road vehicles, Canada': 'Essence et diesel vendus pour les véhicules routiers, Canada',
+  'Gasoline sold for road vehicles, by province': 'Essence vendue pour les véhicules routiers, par province',
+  'Gasoline and diesel supplied each month, Canada': 'Essence et diesel fournis chaque mois, Canada',
+  'Gasoline (net sales)': 'Essence (ventes nettes)', 'Diesel (net sales)': 'Diesel (ventes nettes)', 'Motor gasoline': 'Essence à moteur',
+  'Distillate fuel oil (diesel and light heating oil)': 'Mazout léger (diesel et mazout de chauffage léger)',
+  'Newfoundland and Labrador': 'Terre-Neuve-et-Labrador', 'Prince Edward Island': 'Île-du-Prince-Édouard', 'Nova Scotia': 'Nouvelle-Écosse', 'New Brunswick': 'Nouveau-Brunswick',
+  'Quebec': 'Québec', 'British Columbia': 'Colombie-Britannique',
   'Vehicle repair and parts prices vs. overall inflation, Canada': 'Prix des réparations et des pièces de véhicules par rapport à l’inflation générale, Canada',
   'Cost of owning a vehicle: price change by item, Canada': 'Coût de possession d’un véhicule : variation des prix par poste, Canada',
   'Electric and hybrid share of new vehicle registrations, Canada': 'Part des véhicules électriques et hybrides dans les nouvelles immatriculations, Canada',
@@ -45,6 +52,11 @@ const FRD = {
 };
 // sentences and fragments inside notes, sources and takeaways (longest first)
 const FRD_PARTS = [
+  ['Litres sold in the year on which road taxes were paid. Net sales leave out fuel used off the road, such as in farming, forestry, construction and mining.', 'Litres vendus au cours de l’année sur lesquels des taxes routières ont été payées. Les ventes nettes excluent le carburant utilisé hors route, par exemple en agriculture, en foresterie, en construction et dans les mines.'],
+  ['Products supplied to the Canadian market, a measure of how much fuel was used, converted from cubic metres to litres.', 'Produits fournis au marché canadien, une mesure de la quantité de carburant utilisée, convertis de mètres cubes en litres.'],
+  ['Net sales of gasoline in the year, in litres. The territories are not shown.', 'Ventes nettes d’essence au cours de l’année, en litres. Les territoires ne sont pas présentés.'],
+  ['Sales of fuel used for road motor vehicles, annual', 'Ventes de carburants destinés aux véhicules automobiles routiers, données annuelles'],
+  ['Petroleum products by supply and disposition, monthly', 'Produits pétroliers selon l’approvisionnement et l’utilisation, données mensuelles'],
   ['Obligated payments of principal and interest as a share of household disposable income, seasonally adjusted. The more income goes to debt payments, the less is left for discretionary spending, including deferrable vehicle maintenance.', 'Paiements obligatoires de capital et d’intérêts en proportion du revenu disponible des ménages, désaisonnalisés. Plus le revenu sert à rembourser la dette, moins il en reste pour les dépenses discrétionnaires, y compris l’entretien de véhicule qui peut être reporté.'],
   ['Interest-only debt service ratios, seasonally adjusted. Consumer debt includes car loans, credit cards and lines of credit.', 'Ratios du service de la dette, intérêts seulement, désaisonnalisés. La dette à la consommation comprend les prêts automobiles, les cartes de crédit et les marges de crédit.'],
   ['Most replacement parts are priced in US dollars, so a weaker Canadian dollar tends to raise parts costs.', 'La plupart des pièces de rechange sont vendues en dollars américains; un dollar canadien plus faible tend donc à faire augmenter le coût des pièces.'],
