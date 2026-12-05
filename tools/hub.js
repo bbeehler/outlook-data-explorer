@@ -72,7 +72,8 @@ async function loadHub() {
     { id: 'macro', name: 'Economic indicators', group: 'economy', blurb: 'Prices, vehicle sales, jobs, wages and interest rates from Statistics Canada and the Bank of Canada, updated twice a month.' },
     { id: 'cities', name: 'Cities', label: 'Economy: Cities', group: 'economy-sec', blurb: 'Population, age, jobs, income, how people get to work and EV adoption for every census metropolitan area, from Statistics Canada.' },
     { id: 'reports', name: 'Research reports', group: 'admin', blurb: '' },
-    { id: 'access', name: 'Manage access', group: 'admin', blurb: '' });
+    { id: 'access', name: 'Manage access', group: 'admin', blurb: '' },
+    { id: 'sponsors', name: 'Sponsors', group: 'admin', blurb: '' });
   try { await loadStudio(); studioPrefetch(); } catch { STUDIO.list = []; }
 }
 
@@ -204,6 +205,7 @@ function render() {
   if (q) return renderSearch(main, q);
   if (current === 'access') return IS_ADMIN ? renderAccess(main) : renderHome(main);
   if (current === 'reports') return IS_ADMIN ? renderReportsAdmin(main) : renderHome(main);
+  if (current === 'sponsors') return IS_ADMIN ? renderSponsorsAdmin(main) : renderHome(main);
   if (current === 'rstudio') return renderRStudio(main);
   if (current === 'provinces' || current === 'jobs') return renderEmbedded(main, current);
   if (current === 'studio' || current.startsWith('studio:')) return renderStudio(main);

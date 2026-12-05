@@ -177,6 +177,7 @@ function renderLanding(box, info = {}) {
     q('Are taxes included?', 'No. Prices are in Canadian dollars, before tax. GST or HST for your province is added at checkout, based on your billing address.'),
     q('Is payment secure?', 'Payments are handled by Stripe. AIA Canada never sees or stores your card details.'),
     h('p', { class: 'gate-muted' }, `Questions? Contact ${CFG.contactEmail}.`)));
+  box.append(landingSponsors());   // Our Sponsors, just above the footer
   box.append(siteFooter());
 }
 // Footer in the style of aiacanada.com: who we are, how to reach us, where to go next
