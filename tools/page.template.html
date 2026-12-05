@@ -308,6 +308,7 @@ function toast(msg) { const t = h('div', { class: 'toast', role: 'status' }, msg
 
 function compact(n) {
   const a = Math.abs(n);
+  if (a >= 1e9) return (n / 1e9).toFixed(a >= 1e10 ? 1 : 2).replace(/\.0+$/, '') + (typeof LANG !== 'undefined' && LANG === 'fr' ? ' Md' : 'B');
   if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e7 ? 1 : 2).replace(/\.0+$/, '') + 'M';
   if (a >= 1e4) return Math.round(n / 1e3) + 'K';
   if (a >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
@@ -324,6 +325,7 @@ function fmt(v, unit, mode = 'short') {
     case 'index': return Math.abs(v) >= 5 ? v.toFixed(1) : v.toFixed(2);
     case "'000": return v.toFixed(1) + 'K';
     case "'000 vehicles": return full ? Math.round(v * 1000).toLocaleString('en-CA') : compact(v * 1000);
+    case 'litres': if (!full) return compact(v); return Math.abs(v) >= 1e9 ? (v / 1e9).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (LANG === 'fr' ? ' milliards de L' : ' billion L') : Math.round(v / 1e6).toLocaleString('en-CA') + (LANG === 'fr' ? ' millions de L' : ' million L');
     case 'per 1,000': return v.toFixed(1);
     case 'years': case 'minutes': return v.toFixed(1);
     case 'per vehicle per year': return v.toFixed(3);
