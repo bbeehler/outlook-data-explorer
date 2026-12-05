@@ -619,3 +619,7 @@ textarea.rs-in{resize:vertical;line-height:1.5}
 /* Report Studio: collected tables */
 .rs-kind{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);padding:1px 6px;color:var(--ink-2)}
 .rs-tablefig .tbl-wrap{margin:8px 16px 0;max-height:520px;overflow:auto}
+
+/* Report Studio export */
+.rs-export{padding-top:4px;border-top:1px solid var(--line);margin-top:2px;padding-top:12px}
+.rs-veil{position:fixed;inset:0;z-index:200;background:#192b56;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}

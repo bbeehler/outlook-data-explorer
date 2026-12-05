@@ -20,7 +20,7 @@ const rsShows = ds => !ds || ['cards', 'defs'].includes(ds.kind) ? null : (st(ds
 function rsSnap(ds) {
   const R = resolve(ds), s = st(ds);
   const opt = ds.kind === 'cube' && ds.cube && ds.cube.dims ? (s.opt[ds.cube.dims[0]] || '') : '';
-  return { fid: ds.id, title: ds.title + (opt ? ' · ' + opt : ''), ref: ds.ref || '', unit: ds.unit || '', chart: ds.chart || 'bar', orient: ds.orient || '',
+  return { fid: ds.id, src: sourceOf(ds), title: ds.title + (opt ? ' · ' + opt : ''), ref: ds.ref || '', unit: ds.unit || '', chart: ds.chart || 'bar', orient: ds.orient || '',
     source: ds.source || '', note: ds.note || '', cats: R.cats, series: R.series.map(x => ({ name: x.name, vals: x.vals, color: x.color, ...(x.colors ? { colors: x.colors } : {}) })),
     lang: LANG, at: (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date()) };   // the viewer's own date
 }
@@ -33,7 +33,7 @@ function rsTableSnap(ds) {
   if (s.tsort) { const [ci, dir] = s.tsort; rr.sort((a, b) => { const x = a[ci], y = b[ci]; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir; }); }
   const total = rr.length; rr = rr.slice(0, RS_TABLE_ROWS);
   const opt = ds.kind === 'cube' && ds.cube && ds.cube.dims ? (s.opt[ds.cube.dims[0]] || '') : ds.kind === 'rank' ? String(s.rankYear || '') : '';
-  return { kind: 'table', fid: ds.id, title: ds.title + (opt ? ' \u00b7 ' + opt : ''), ref: ds.ref || '', unit: ds.unit || '', source: ds.source || '', note: ds.note || '',
+  return { kind: 'table', fid: ds.id, src: sourceOf(ds), title: ds.title + (opt ? ' \u00b7 ' + opt : ''), ref: ds.ref || '', unit: ds.unit || '', source: ds.source || '', note: ds.note || '',
     head: t.head.map(c => c == null ? '' : String(c)), rows: rr.map(r => r.map((v, i) => i === 0 || typeof v !== 'number' ? (v == null ? '' : String(v)) : fmt(v, u, 'full'))),
     num: (rr[0] || []).map((v, i) => i > 0 && typeof v === 'number'), total, lang: LANG, at: (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date()) };
 }
@@ -193,7 +193,10 @@ function rsEditor(rep) {
         if (res.error) return toast('The report could not be deleted. Try again.');
         RS.reports = RS.reports.filter(x => x.id !== rep.id); RS.cur = (RS.reports[0] || {}).id || null; RS.state = ''; render();
       } }, 'Delete report') : null),
-    rep ? h('p', { class: 'gate-muted rs-state' }, h('span', { id: 'rsState', role: 'status' }, tr(RS.state || 'All changes saved')), h('span', {}, ' · '), h('span', {}, 'PDF and PowerPoint export are coming next.')) : null);
+    rep ? h('div', { class: 'chips rs-export' },
+      h('button', { type: 'button', class: 'btn-ask', onclick: () => rsExport('pdf') }, 'Download PDF'),
+      h('button', { type: 'button', class: 'btn-ask', onclick: () => rsExport('pptx') }, 'Download PowerPoint')) : null,
+    rep ? h('p', { class: 'gate-muted rs-state' }, h('span', { id: 'rsState', role: 'status' }, tr(RS.state || 'All changes saved')), h('span', {}, ' \u00b7 '), h('span', {}, 'Downloads include each source, who the report was prepared for and AIA Canada\u2019s terms of use.')) : null);
   box.append(bar);
   if (!rep) {
     box.append(h('div', { class: 'panel' }, h('h2', {}, 'Start your first report'),
