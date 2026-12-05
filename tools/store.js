@@ -125,7 +125,6 @@ function renderLanding(box, info = {}) {
       feat('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 12v6M9 15l3 3 3-3"/>', 'The full reports as PDFs', 'Download the designed report to share with your team, your board or your lender.'),
       feat('<path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/>', 'Context you can trust', 'Research linked to Statistics Canada and provincial data on prices, jobs and the vehicles on the road, by province and city.'))));
 
-  box.append(landingSponsors());   // Thank you to our sponsors, just above the Join AIA Canada band
   // 4. Campaign band
   box.append(h('section', { class: 'lp-band' },
     h('div', { class: 'lp-band-in' },
@@ -134,6 +133,7 @@ function renderLanding(box, info = {}) {
       h('p', {}, h('span', { id: 'lpVehicles' }, 'AIA Canada members keep Canada’s vehicles on the road.'), ' Membership puts every report in the Research Hub in your hands, free, along with the advocacy, events, training and industry connections that keep your business moving.'),
       h('div', { class: 'lp-ctas' }, h('a', { class: 'btn-ask', href: JOIN_URL }, 'Join AIA Canada'), h('a', { class: 'lp-cta-ghost lp-on-dark', href: AFFILIATE_URL }, 'Or become an affiliate →')))));
 
+  box.append(landingSponsors());   // Thank you to our sponsors, between the Join AIA Canada band and the pricing tables
   // 5. Pricing
   box.append(h('section', { class: 'lp-sec', id: 'plans' },
     h('div', { class: 'lp-sec-head' }, h('span', { class: 'lp-kicker' }, 'Pricing'), h('h2', {}, 'Choose how you get access'), h('p', { class: 'lp-sub' }, 'Members and affiliates get the whole hub free. Everyone else can buy the report they need.')),

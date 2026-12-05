@@ -34,7 +34,7 @@ function placeSponsors() {
 }
 { const drawPage = render;                                   // every page render ends by placing the strip
   render = function () { const out = drawPage.apply(this, arguments); try { placeSponsors(); } catch (e) { /* never break a page over the strip */ } return out; }; }
-// signed out: a slot on the landing page, just above the Join AIA Canada band
+// signed out: a slot on the landing page, between the Join AIA Canada band and the pricing tables
 function landingSponsors() {
   const slot = h('div', { class: 'lp-sponsors' });
   spLoad().then(() => { const strip = sponsorStrip(); if (strip) slot.replaceChildren(strip); });
@@ -97,7 +97,7 @@ function spForm(cur, done) {
 }
 async function renderSponsorsAdmin(main) {
   main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, 'Admin'), h('h1', {}, 'Sponsors'),
-    h('p', {}, 'Logos added here appear under “Thank you to our sponsors”: above the Join AIA Canada block for visitors who are not signed in, and at the bottom of every page for people who are.')));
+    h('p', {}, 'Logos added here appear under “Thank you to our sponsors”: between the Join AIA Canada block and the pricing tables for visitors who are not signed in, and at the bottom of every page for people who are.')));
   const body = h('div', { class: 'sp-admin' }, h('p', { class: 'gate-muted', role: 'status' }, 'Loading…'));
   main.append(body);
   const [, st] = await Promise.all([spLoad(true), SB.rpc('hub_sponsor_stats')]);
