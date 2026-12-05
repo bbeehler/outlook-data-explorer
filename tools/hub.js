@@ -149,28 +149,29 @@ function render() {
     const inReport = pick && !$('#q').value.trim();
     // Economic indicators: the same right-hand menu, listing each chart on the page as a jump link
     const onPage = !inReport && current === 'macro' && !$('#q').value.trim() ? DS.filter(d => d.topic === 'macro') : [];
-    if (onPage.length > 3) {
-      if (!side) { side = h('aside', { class: 'rmenu', id: 'rmenu', 'aria-labelledby': 'rmenuH' }); wrap.append(side); }
-      wrap.classList.add('has-rmenu');
-      const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      const jump = d => h('button', { type: 'button', title: d.title, onclick: () => { const el = document.getElementById('fig-' + d.id); if (!el) return; const dl = side.querySelector('.rmenu-list'); if (dl && innerWidth < 1280) dl.open = false;   // close first, so the page does not shift mid-scroll
-        requestAnimationFrame(() => { el.scrollIntoView({ behavior: smooth(), block: 'start' }); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }); } },
-        h('span', { class: 'rname', 'data-noi18n': '' }, d.title.replace(/, Canada$/, '')));
-      // a collapsible list: open beside the page on wide screens, closed above it on narrow ones so the charts are not pushed down
-      const list = h('details', { class: 'rmenu-list' }, h('summary', {}, h('h2', { class: 'rmenu-h', id: 'rmenuH' }, 'On this page')), ...onPage.map(jump));
+    const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const mount = () => { if (!side) { side = h('aside', { class: 'rmenu', id: 'rmenu', 'aria-labelledby': 'rmenuH' }); wrap.append(side); } wrap.classList.add('has-rmenu'); };
+    // a jump link to one chart on the page
+    const jump = (d, cls) => h('button', { type: 'button', class: cls || null, title: d.title, onclick: () => { const el = document.getElementById('fig-' + d.id); if (!el) return; const dl = side.querySelector('.rmenu-list'); if (dl && innerWidth < 1280) dl.open = false;   // close first, so the page does not shift mid-scroll
+      requestAnimationFrame(() => { el.scrollIntoView({ behavior: smooth(), block: 'start' }); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }); } },
+      h('span', { class: 'rname', 'data-noi18n': '' }, d.title.replace(/, Canada$/, '')));
+    // a collapsible list: open beside the page on wide screens, closed above it on narrow ones so the charts are not pushed down
+    const fill = (heading, items) => { const list = h('details', { class: 'rmenu-list' }, h('summary', {}, h('h2', { class: 'rmenu-h', id: 'rmenuH' }, heading)), ...items);
       list.open = innerWidth >= 1280;
-      side.replaceChildren(list,
-        h('button', { type: 'button', class: 'rmenu-top', onclick: () => window.scrollTo({ top: 0, behavior: smooth() }) }, h('span', { 'aria-hidden': 'true' }, '\u2191 '), 'Return to the top of page'));
-    }
+      side.replaceChildren(list, h('button', { type: 'button', class: 'rmenu-top', onclick: () => window.scrollTo({ top: 0, behavior: smooth() }) }, h('span', { 'aria-hidden': 'true' }, '\u2191 '), 'Return to the top of page')); };
+    if (onPage.length > 3) { mount(); fill('On this page', onPage.map(d => jump(d))); }
     else if (!inReport) { if (side) side.remove(); wrap.classList.remove('has-rmenu'); }
     else {
-      if (!side) { side = h('aside', { class: 'rmenu', id: 'rmenu', 'aria-labelledby': 'rmenuH' }); wrap.append(side); }
-      wrap.classList.add('has-rmenu');
+      mount();
       const item = (t, name, n) => h('button', { type: 'button', 'aria-current': String(current === t.id), onclick: () => go(t.id) }, h('span', { class: 'rname' }, name), n ? h('span', { class: 'count' }, n) : null);
-      side.replaceChildren(h('h2', { class: 'rmenu-h', id: 'rmenuH' }, 'In this report'),
-        item(TOPICS.find(t => t.id === pick.overview), 'Report overview', pick.charts),
-        ...pick.sections.map(t => item(t, t.name, t.id === 'defs' ? 0 : DS.filter(d => d.topic === t.id).length)),
-        h('button', { type: 'button', class: 'rmenu-top', onclick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, h('span', { 'aria-hidden': 'true' }, '\u2191 '), 'Return to the top of page'));
+      const items = [item(TOPICS.find(t => t.id === pick.overview), 'Report overview', pick.charts)];
+      for (const t of pick.sections) {
+        const charts = t.id === 'defs' ? [] : DS.filter(d => d.topic === t.id);
+        items.push(item(t, t.name, charts.length));
+        // inside the section being read, list its charts as jump links (only when there are enough to be worth it)
+        if (current === t.id && charts.length >= 4) items.push(h('div', { class: 'rmenu-subs', role: 'group', 'aria-label': 'Charts in this section' }, ...charts.map(d => jump(d, 'rmenu-sub'))));
+      }
+      fill('In this report', items);
     } }
   renderProfile();
   const main = $('#main');

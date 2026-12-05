@@ -562,3 +562,10 @@ body.pop-open { overflow: hidden; }
 @media print{.to-top{display:none}}
 /* wide screens with the right-hand menu already have its own return link in view */
 @media (min-width:1280px){body:has(.wrap.has-rmenu) .to-top{display:none}}
+
+/* charts of the section being read, nested under it in the right-hand menu */
+.rmenu-subs{display:flex;flex-direction:column;margin:0 0 6px 14px;border-left:1px solid var(--line)}
+.rmenu .rmenu-sub{font-size:13px;padding:6px 12px 6px 10px;border-left:0;color:var(--muted)}
+.rmenu .rmenu-sub:hover{color:var(--ink)}
+.rmenu .rmenu-sub .rname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rmenu-list button{width:100%;box-sizing:border-box}
