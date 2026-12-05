@@ -138,7 +138,12 @@ function render() {
     CITIES ? railButton(TOPICS.find(t => t.id === 'cities'), 'pub') : null,
     h('a', { class: 'raillink pub', href: 'provinces/' }, h('span', {}, 'Vehicles by province'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')),
     h('a', { class: 'raillink pub', href: 'jobs/' }, h('span', {}, 'Auto care jobs'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')));
-  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), h('div', { class: 'ours' }, ours), pub, studioRail() || '');
+  // shortcut under Home: opens the "How to use the hub" guide at the bottom of the home page
+  const howLink = h('button', { type: 'button', class: 'rail-sub', title: 'How to use the hub', onclick: () => {
+    closeNav(); if (current !== TOPICS[0].id) go(TOPICS[0].id);
+    setTimeout(() => { const d = document.getElementById('howto'); if (!d) return; d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true }); }, 60);
+  } }, h('span', { class: 'rname' }, 'How to use the hub'));
+  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), howLink, h('div', { class: 'ours' }, ours), pub, studioRail() || '');
   // "In this report": a menu on the right, shown only inside a report (not while searching). It stays in view while the page scrolls.
   { const wrap = document.querySelector('.wrap'); let side = $('#rmenu');
     const inReport = pick && !$('#q').value.trim();
@@ -218,7 +223,7 @@ function renderHome(main) {
   const step = (n, title, text) => h('li', { class: 'howto-step' }, h('span', { class: 'howto-n', 'aria-hidden': 'true' }, n), h('div', {}, h('b', {}, title), h('span', {}, text)));
   // first visit: the how-to is open; after that it stays closed. It sits at the bottom of the page, under the reports.
   let firstVisit = true; try { firstVisit = !localStorage.getItem('aia-howto-seen'); localStorage.setItem('aia-howto-seen', '1'); } catch (e) {}
-  const howtoBox = h('details', { class: 'panel howto', open: firstVisit && innerWidth > 760 }, h('summary', {}, h('h2', {}, 'How to use the hub')),
+  const howtoBox = h('details', { class: 'panel howto', id: 'howto', open: firstVisit && innerWidth > 760 }, h('summary', {}, h('h2', {}, 'How to use the hub')),
     h('ol', { class: 'howto-list' },
       step('1', 'Pick a report', 'Choose a report from the list on this page or from the menu (tap Menu on a phone). The menu then shows that report\u2019s sections.'),
       step('2', 'Read it section by section', 'Each report opens with its summary and key findings, then one page per section. Use Next section at the bottom of each page to keep going.'),

@@ -753,6 +753,11 @@ body.pop-open { overflow: hidden; }
 .btn-ghost{font:inherit;font-weight:600;padding:.5rem .9rem;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .btn-ghost:hover{background:rgba(127,127,127,.12)}
 
+/* shortcut link under Home in the left menu */
+.rail .rail-sub{font-size:.9em;font-weight:500;padding-left:1.6rem;opacity:.85}
+.rail .rail-sub:hover{opacity:1}
+#howto{scroll-margin-top:5rem}
+
 @media (max-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .topics, .lcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2286,7 +2291,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-04 19:38';
+const HUB_VERSION = '2026-12-04 19:45';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -2427,7 +2432,12 @@ function render() {
     CITIES ? railButton(TOPICS.find(t => t.id === 'cities'), 'pub') : null,
     h('a', { class: 'raillink pub', href: 'provinces/' }, h('span', {}, 'Vehicles by province'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')),
     h('a', { class: 'raillink pub', href: 'jobs/' }, h('span', {}, 'Auto care jobs'), h('span', { class: 'count', 'aria-hidden': 'true' }, '\u2197')));
-  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), h('div', { class: 'ours' }, ours), pub, studioRail() || '');
+  // shortcut under Home: opens the "How to use the hub" guide at the bottom of the home page
+  const howLink = h('button', { type: 'button', class: 'rail-sub', title: 'How to use the hub', onclick: () => {
+    closeNav(); if (current !== TOPICS[0].id) go(TOPICS[0].id);
+    setTimeout(() => { const d = document.getElementById('howto'); if (!d) return; d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true }); }, 60);
+  } }, h('span', { class: 'rname' }, 'How to use the hub'));
+  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), howLink, h('div', { class: 'ours' }, ours), pub, studioRail() || '');
   // "In this report": a menu on the right, shown only inside a report (not while searching). It stays in view while the page scrolls.
   { const wrap = document.querySelector('.wrap'); let side = $('#rmenu');
     const inReport = pick && !$('#q').value.trim();
@@ -2507,7 +2517,7 @@ function renderHome(main) {
   const step = (n, title, text) => h('li', { class: 'howto-step' }, h('span', { class: 'howto-n', 'aria-hidden': 'true' }, n), h('div', {}, h('b', {}, title), h('span', {}, text)));
   // first visit: the how-to is open; after that it stays closed. It sits at the bottom of the page, under the reports.
   let firstVisit = true; try { firstVisit = !localStorage.getItem('aia-howto-seen'); localStorage.setItem('aia-howto-seen', '1'); } catch (e) {}
-  const howtoBox = h('details', { class: 'panel howto', open: firstVisit && innerWidth > 760 }, h('summary', {}, h('h2', {}, 'How to use the hub')),
+  const howtoBox = h('details', { class: 'panel howto', id: 'howto', open: firstVisit && innerWidth > 760 }, h('summary', {}, h('h2', {}, 'How to use the hub')),
     h('ol', { class: 'howto-list' },
       step('1', 'Pick a report', 'Choose a report from the list on this page or from the menu (tap Menu on a phone). The menu then shows that report\u2019s sections.'),
       step('2', 'Read it section by section', 'Each report opens with its summary and key findings, then one page per section. Use Next section at the bottom of each page to keep going.'),
