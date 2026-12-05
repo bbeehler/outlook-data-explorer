@@ -169,6 +169,7 @@ const FR = {
  "How to use the hub": "Comment utiliser le carrefour",
  "On this page": "Sur cette page",
  "Our Sponsors": "Nos commanditaires",
+ "Thank you to our sponsors": "Merci à nos commanditaires",
  "Sponsors": "Commanditaires",
  "More": "Plus",
  "More actions": "Plus d’actions",

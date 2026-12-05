@@ -20,7 +20,7 @@ function sponsorStrip() {
   const live = (SP.list || []).filter(s => s.active);
   if (!live.length) return null;
   return h('section', { class: 'sponsors', 'aria-labelledby': 'sponsorsH' },
-    h('h2', { id: 'sponsorsH' }, 'Our Sponsors'),
+    h('h2', { id: 'sponsorsH' }, 'Thank you to our sponsors'),
     h('ul', { class: 'sp-grid' }, live.map(s => h('li', {},
       h('a', { class: 'sp-tile', href: s.url, target: '_blank', rel: 'noopener sponsored', 'data-noi18n': '', onclick: () => spTrack(s), onauxclick: e => { if (e.button === 1) spTrack(s); } },
         h('img', { src: spUrl(s.logo_path), alt: LANG === 'fr' && s.alt_fr ? s.alt_fr : s.alt, loading: 'lazy', decoding: 'async' }))))));
@@ -34,7 +34,7 @@ function placeSponsors() {
 }
 { const drawPage = render;                                   // every page render ends by placing the strip
   render = function () { const out = drawPage.apply(this, arguments); try { placeSponsors(); } catch (e) { /* never break a page over the strip */ } return out; }; }
-// signed out: a slot on the landing page, just above the footer
+// signed out: a slot on the landing page, just above the Join AIA Canada band
 function landingSponsors() {
   const slot = h('div', { class: 'lp-sponsors' });
   spLoad().then(() => { const strip = sponsorStrip(); if (strip) slot.replaceChildren(strip); });
@@ -97,7 +97,7 @@ function spForm(cur, done) {
 }
 async function renderSponsorsAdmin(main) {
   main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, 'Admin'), h('h1', {}, 'Sponsors'),
-    h('p', {}, 'Logos added here appear under “Our Sponsors”: above the footer for visitors who are not signed in, and at the bottom of every page for people who are.')));
+    h('p', {}, 'Logos added here appear under “Thank you to our sponsors”: above the Join AIA Canada block for visitors who are not signed in, and at the bottom of every page for people who are.')));
   const body = h('div', { class: 'sp-admin' }, h('p', { class: 'gate-muted', role: 'status' }, 'Loading…'));
   main.append(body);
   const [, st] = await Promise.all([spLoad(true), SB.rpc('hub_sponsor_stats')]);
@@ -116,7 +116,7 @@ async function renderSponsorsAdmin(main) {
   const move = async (i, d) => { const a = SP.list[i], b = SP.list[i + d]; if (!a || !b) return; const sa = a.sort, sb = b.sort === sa ? sa + d : b.sort;
     await Promise.all([SB.from('hub_sponsors').update({ sort: sb }).eq('id', a.id), SB.from('hub_sponsors').update({ sort: sa }).eq('id', b.id)]); await spLoad(true); redraw(); };
   listBox.append(h('h2', { id: 'spListH' }, 'Sponsors ', h('span', { class: 'count', 'data-noi18n': '' }, String(SP.list.length))));
-  if (!SP.list.length) listBox.append(h('p', { class: 'gate-muted' }, 'No sponsors yet. Add the first one below. The “Our Sponsors” area stays hidden until there is at least one.'));
+  if (!SP.list.length) listBox.append(h('p', { class: 'gate-muted' }, 'No sponsors yet. Add the first one below. The “Thank you to our sponsors” area stays hidden until there is at least one.'));
   else listBox.append(h('ul', { class: 'sp-list' }, SP.list.map((s, i) => { const c = stats.by[s.id] || {};
     return h('li', { class: s.active ? null : 'off' },
       h('div', { class: 'sp-tile sp-thumb' }, h('img', { src: spUrl(s.logo_path), alt: '' })),

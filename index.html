@@ -1210,6 +1210,7 @@ const FR = {
  "How to use the hub": "Comment utiliser le carrefour",
  "On this page": "Sur cette page",
  "Our Sponsors": "Nos commanditaires",
+ "Thank you to our sponsors": "Merci à nos commanditaires",
  "Sponsors": "Commanditaires",
  "More": "Plus",
  "More actions": "Plus d’actions",
@@ -2649,7 +2650,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-04 21:54';
+const HUB_VERSION = '2026-12-05 15:05';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -5201,7 +5202,7 @@ function sponsorStrip() {
   const live = (SP.list || []).filter(s => s.active);
   if (!live.length) return null;
   return h('section', { class: 'sponsors', 'aria-labelledby': 'sponsorsH' },
-    h('h2', { id: 'sponsorsH' }, 'Our Sponsors'),
+    h('h2', { id: 'sponsorsH' }, 'Thank you to our sponsors'),
     h('ul', { class: 'sp-grid' }, live.map(s => h('li', {},
       h('a', { class: 'sp-tile', href: s.url, target: '_blank', rel: 'noopener sponsored', 'data-noi18n': '', onclick: () => spTrack(s), onauxclick: e => { if (e.button === 1) spTrack(s); } },
         h('img', { src: spUrl(s.logo_path), alt: LANG === 'fr' && s.alt_fr ? s.alt_fr : s.alt, loading: 'lazy', decoding: 'async' }))))));
@@ -5215,7 +5216,7 @@ function placeSponsors() {
 }
 { const drawPage = render;                                   // every page render ends by placing the strip
   render = function () { const out = drawPage.apply(this, arguments); try { placeSponsors(); } catch (e) { /* never break a page over the strip */ } return out; }; }
-// signed out: a slot on the landing page, just above the footer
+// signed out: a slot on the landing page, just above the Join AIA Canada band
 function landingSponsors() {
   const slot = h('div', { class: 'lp-sponsors' });
   spLoad().then(() => { const strip = sponsorStrip(); if (strip) slot.replaceChildren(strip); });
@@ -5278,7 +5279,7 @@ function spForm(cur, done) {
 }
 async function renderSponsorsAdmin(main) {
   main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, 'Admin'), h('h1', {}, 'Sponsors'),
-    h('p', {}, 'Logos added here appear under “Our Sponsors”: above the footer for visitors who are not signed in, and at the bottom of every page for people who are.')));
+    h('p', {}, 'Logos added here appear under “Thank you to our sponsors”: above the Join AIA Canada block for visitors who are not signed in, and at the bottom of every page for people who are.')));
   const body = h('div', { class: 'sp-admin' }, h('p', { class: 'gate-muted', role: 'status' }, 'Loading…'));
   main.append(body);
   const [, st] = await Promise.all([spLoad(true), SB.rpc('hub_sponsor_stats')]);
@@ -5297,7 +5298,7 @@ async function renderSponsorsAdmin(main) {
   const move = async (i, d) => { const a = SP.list[i], b = SP.list[i + d]; if (!a || !b) return; const sa = a.sort, sb = b.sort === sa ? sa + d : b.sort;
     await Promise.all([SB.from('hub_sponsors').update({ sort: sb }).eq('id', a.id), SB.from('hub_sponsors').update({ sort: sa }).eq('id', b.id)]); await spLoad(true); redraw(); };
   listBox.append(h('h2', { id: 'spListH' }, 'Sponsors ', h('span', { class: 'count', 'data-noi18n': '' }, String(SP.list.length))));
-  if (!SP.list.length) listBox.append(h('p', { class: 'gate-muted' }, 'No sponsors yet. Add the first one below. The “Our Sponsors” area stays hidden until there is at least one.'));
+  if (!SP.list.length) listBox.append(h('p', { class: 'gate-muted' }, 'No sponsors yet. Add the first one below. The “Thank you to our sponsors” area stays hidden until there is at least one.'));
   else listBox.append(h('ul', { class: 'sp-list' }, SP.list.map((s, i) => { const c = stats.by[s.id] || {};
     return h('li', { class: s.active ? null : 'off' },
       h('div', { class: 'sp-tile sp-thumb' }, h('img', { src: spUrl(s.logo_path), alt: '' })),
@@ -5449,6 +5450,7 @@ function renderLanding(box, info = {}) {
       feat('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 12v6M9 15l3 3 3-3"/>', 'The full reports as PDFs', 'Download the designed report to share with your team, your board or your lender.'),
       feat('<path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/>', 'Context you can trust', 'Research linked to Statistics Canada and provincial data on prices, jobs and the vehicles on the road, by province and city.'))));
 
+  box.append(landingSponsors());   // Thank you to our sponsors, just above the Join AIA Canada band
   // 4. Campaign band
   box.append(h('section', { class: 'lp-band' },
     h('div', { class: 'lp-band-in' },
@@ -5501,7 +5503,6 @@ function renderLanding(box, info = {}) {
     q('Are taxes included?', 'No. Prices are in Canadian dollars, before tax. GST or HST for your province is added at checkout, based on your billing address.'),
     q('Is payment secure?', 'Payments are handled by Stripe. AIA Canada never sees or stores your card details.'),
     h('p', { class: 'gate-muted' }, `Questions? Contact ${CFG.contactEmail}.`)));
-  box.append(landingSponsors());   // Our Sponsors, just above the footer
   box.append(siteFooter());
 }
 // Footer in the style of aiacanada.com: who we are, how to reach us, where to go next
