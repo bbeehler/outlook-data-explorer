@@ -168,6 +168,8 @@ const FR = {
  "All of AIA Canada’s research in one place: our consumer research reports and the 2025 Outlook Study, as interactive charts you can explore, copy and ask questions about. Economic, city and provincial vehicle data are under Macro data.": "Toutes les recherches d’AIA Canada au même endroit : nos rapports de recherche auprès des consommateurs, sous forme de graphiques interactifs à explorer, à copier et à interroger. Les données économiques, par ville et sur les véhicules par province se trouvent sous Données macroéconomiques.",
  "How to use the hub": "Comment utiliser le carrefour",
  "On this page": "Sur cette page",
+ "Build your own report": "Créez votre propre rapport",
+ "Under any chart, choose Add to Report Studio (switch to Table first to collect a table). Then open Report Studio from your account menu (top right), place what you collected on pages with your own headings and notes, and download the report as a PDF or PowerPoint.": "Sous n’importe quel graphique, choisissez Ajouter au Studio de rapports (affichez d’abord le mode Tableau pour rassembler un tableau). Ouvrez ensuite le Studio de rapports à partir du menu de votre compte (en haut à droite), placez ce que vous avez rassemblé sur des pages avec vos propres titres et notes, puis téléchargez le rapport en PDF ou en PowerPoint.",
  "Build your own report from the hub’s charts and tables, then download it as a PDF or PowerPoint.": "Créez votre propre rapport à partir des graphiques et tableaux du carrefour, puis téléchargez-le en PDF ou en PowerPoint.",
  "Collect": "Rassembler",
  "Build": "Créer",

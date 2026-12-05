@@ -247,7 +247,8 @@ function renderHome(main) {
       step('3', 'Explore any chart', 'Switch between Chart and Table, tap a legend label to show or hide it, and use Copy data or CSV to take the numbers into Excel or a presentation.'),
       step('4', 'Follow the connections', 'Under each chart, Related data links to findings and economic figures on the same topic, so you can see the bigger picture.'),
       step('5', 'Ask a question', SAMPLE ? 'Open your account menu (top right), choose Ask the data and ask in plain language. Answers use only the hub\u2019s data and name the chart behind each number.' : 'Use the search box to find charts on any topic across every report.'),
-      step('6', 'Search everything', 'Type a topic such as repair prices, EV owners or technicians in the search box to find matching charts in every report.')));
+      step('6', 'Search everything', 'Type a topic such as repair prices, EV owners or technicians in the search box to find matching charts in every report.'),
+      rsOn() ? step('7', 'Build your own report', 'Under any chart, choose Add to Report Studio (switch to Table first to collect a table). Then open Report Studio from your account menu (top right), place what you collected on pages with your own headings and notes, and download the report as a PDF or PowerPoint.') : null));
   // reports
   main.append(h('h2', { class: 'sec-h', id: 'reportsH' }, `Reports in the hub (${list.length})`));
   if (!list.length) main.append(h('p', { class: 'empty' }, 'No reports are available in this language yet.'));
