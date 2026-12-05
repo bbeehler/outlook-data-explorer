@@ -951,6 +951,21 @@ a.sp-tile:focus-visible{outline:3px solid var(--focus,var(--accent));outline-off
 .sp-removed{list-style:none;margin:0;padding:0}.sp-removed li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
 .sp-preview .sponsors{order:0;border-top:0;margin:0;padding:6px 0}
 
+/* ---------- Help and demos ---------- */
+.help-grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.help-card{background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.help-card.big{max-width:900px}
+.help-v{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#1b2a57;border-bottom:1px solid var(--line)}
+.help-b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.help-b h3{margin:0;font-size:17px;font-weight:800;line-height:1.25}
+.help-card.big .help-b h3{font-size:20px}
+.help-len{font-size:13px;color:var(--muted)}
+.help-steps summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--accent-ink);padding:4px 0;width:max-content}
+.help-steps summary:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+.help-steps ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink-2)}
+.rail-sub[aria-current="true"]{font-weight:800;color:var(--ink)}
+@media print{.help-v{display:none}}
+
 @media (max-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .topics, .lcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1209,6 +1224,7 @@ const FR = {
  "All of AIA Canada’s research in one place: our consumer research reports and the 2025 Outlook Study, as interactive charts you can explore, copy and ask questions about. Economic, city and provincial vehicle data are under Macro data.": "Toutes les recherches d’AIA Canada au même endroit : nos rapports de recherche auprès des consommateurs, sous forme de graphiques interactifs à explorer, à copier et à interroger. Les données économiques, par ville et sur les véhicules par province se trouvent sous Données macroéconomiques.",
  "How to use the hub": "Comment utiliser le carrefour",
  "On this page": "Sur cette page",
+ "Help and demos": "Aide et démonstrations",
  "Our Sponsors": "Nos commanditaires",
  "Thank you to our sponsors": "Merci à nos commanditaires",
  "Sponsors": "Commanditaires",
@@ -2650,7 +2666,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-05 15:10';
+const HUB_VERSION = '2026-12-05 17:53';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -2812,12 +2828,13 @@ function render() {
     closeNav(); if (current !== TOPICS[0].id) go(TOPICS[0].id);
     setTimeout(() => { const d = document.getElementById('howto'); if (!d) return; d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true }); }, 60);
   } }, h('span', { class: 'rname' }, 'How to use the hub'));
+  const helpLink = h('button', { type: 'button', class: 'rail-sub', 'aria-current': String(current === 'help'), onclick: () => { closeNav(); go('help'); } }, h('span', { class: 'rname' }, 'Help and demos'));
   // My tools: the person's own workspace, in plain view (these are also in the account menu)
   const toolBtns = [];
   if (rsOn()) toolBtns.push(h('button', { type: 'button', 'aria-current': String(current === 'rstudio'), onclick: () => { closeNav(); RS.view = 'home'; go('rstudio'); } }, h('span', { class: 'rname' }, 'Report Studio'), RS.clips && RS.clips.length ? h('span', { class: 'count', 'data-noi18n': '' }, String(RS.clips.length)) : null));
   if (SAMPLE) toolBtns.push(h('button', { type: 'button', onclick: () => { closeNav(); openDrawer(); } }, h('span', { class: 'rname' }, 'Ask the data')));
   const tools = toolBtns.length ? h('div', { class: 'ours mytools' }, h('div', { class: 'ours-h' }, h('span', { class: 'ours-mark', 'aria-hidden': 'true' }), 'My tools'), toolBtns) : '';
-  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), howLink, h('div', { class: 'ours' }, ours), tools, pub, studioRail() || '');
+  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), howLink, helpLink, h('div', { class: 'ours' }, ours), tools, pub, studioRail() || '');
   // "In this report": a menu on the right, shown only inside a report (not while searching). It stays in view while the page scrolls.
   { const wrap = document.querySelector('.wrap'); let side = $('#rmenu');
     const inReport = pick && !$('#q').value.trim();
@@ -2859,6 +2876,7 @@ function render() {
   if (current === 'access') return IS_ADMIN ? renderAccess(main) : renderHome(main);
   if (current === 'reports') return IS_ADMIN ? renderReportsAdmin(main) : renderHome(main);
   if (current === 'sponsors') return IS_ADMIN ? renderSponsorsAdmin(main) : renderHome(main);
+  if (current === 'help') return renderHelp(main);
   if (current === 'rstudio') return renderRStudio(main);
   if (current === 'provinces' || current === 'jobs') return renderEmbedded(main, current);
   if (current === 'studio' || current.startsWith('studio:')) return renderStudio(main);
@@ -3235,7 +3253,7 @@ function catalogue() { return DS.map(d => `${d.id}: ${d.title} [${(t => t.label 
 /* ---------- admin: research report manager ---------- */
 let ADM = { view: 'list', id: null }, RSEQ = 0;
 // pages that are not in the topic list but can be opened and linked to
-const EXTRA_PAGES = ['rstudio', 'provinces', 'jobs'];
+const EXTRA_PAGES = ['rstudio', 'provinces', 'jobs', 'help'];
 const knownPage = id => id === 'home' || EXTRA_PAGES.includes(id) || TOPICS.some(t => t.id === id);
 // the address bar follows the page, so a refresh keeps your place, Back works and a link can be shared
 function setHash(id, replace) {
@@ -5321,6 +5339,258 @@ async function renderSponsorsAdmin(main) {
     h('ul', { class: 'sp-removed' }, stats.removed.map(r => h('li', {}, h('span', { 'data-noi18n': '' }, r.name), h('b', { 'data-noi18n': '' }, n(r.total)))))));
   const strip = sponsorStrip();
   body.append(h('section', { class: 'panel sp-preview' }, h('h2', {}, 'How it looks'), strip || h('p', { class: 'gate-muted' }, 'Nothing is showing yet.')));
+}
+
+// Generated with the demo clips: titles, lengths in seconds and the on-screen steps of each clip.
+const HELP_VER = '202612051753';
+const HELP_CLIPS = [
+ {
+  "id": "overview",
+  "en": {
+   "t": "A quick tour of the Research Hub",
+   "s": 64,
+   "steps": [
+    "All of AIA Canada’s research in one place.",
+    "Read each report as interactive charts, section by section.",
+    "See the numbers behind any chart, copy them or download them.",
+    "Ask a question and get an answer drawn only from the hub’s data, with its sources.",
+    "Follow the economy: prices, vehicles, jobs and interest rates.",
+    "Collect charts in Report Studio, build your own report and download it as a PDF or PowerPoint."
+   ]
+  },
+  "fr": {
+   "t": "Tour d’horizon du Carrefour de recherche",
+   "s": 69,
+   "steps": [
+    "Toute la recherche d’AIA Canada au même endroit.",
+    "Consultez chaque rapport sous forme de graphiques interactifs, section par section.",
+    "Voyez les chiffres derrière chaque graphique, copiez-les ou téléchargez-les.",
+    "Posez une question et obtenez une réponse tirée uniquement des données du carrefour, avec ses sources.",
+    "Suivez l’économie : prix, véhicules, emplois et taux d’intérêt.",
+    "Recueillez des graphiques dans le Studio de rapports, créez votre propre rapport et téléchargez-le en PDF ou en PowerPoint."
+   ]
+  }
+ },
+ {
+  "id": "signin",
+  "en": {
+   "t": "Sign in with an emailed code",
+   "s": 41,
+   "steps": [
+    "Go to research.aiacanada.com and find the sign-in box.",
+    "Enter your work email, or the email you used to buy a report.",
+    "We email you a sign-in code. There is no password to remember.",
+    "Enter the code and you are in. Use the same email every time.",
+    "To sign out, open the menu under your email."
+   ]
+  },
+  "fr": {
+   "t": "Se connecter avec un code reçu par courriel",
+   "s": 45,
+   "steps": [
+    "Rendez-vous à research.aiacanada.com et repérez la zone de connexion.",
+    "Entrez votre courriel professionnel, ou celui utilisé pour acheter un rapport.",
+    "Nous vous envoyons un code de connexion par courriel. Aucun mot de passe à retenir.",
+    "Entrez le code et vous y êtes. Utilisez toujours le même courriel.",
+    "Pour vous déconnecter, ouvrez le menu sous votre courriel."
+   ]
+  }
+ },
+ {
+  "id": "reports",
+  "en": {
+   "t": "Find and read a report",
+   "s": 47,
+   "steps": [
+    "Every AIA Canada research report in the hub is on the home page.",
+    "Open a report to see its summary and its sections.",
+    "Each section groups the charts on one topic.",
+    "The menu on the right lists every chart in the section. Click one to jump straight to it.",
+    "The same menu takes you to any other section of the report.",
+    "To switch to another report, use the report list in the left menu."
+   ]
+  },
+  "fr": {
+   "t": "Trouver et lire un rapport",
+   "s": 52,
+   "steps": [
+    "Tous les rapports de recherche d’AIA Canada offerts dans le carrefour se trouvent sur la page d’accueil.",
+    "Ouvrez un rapport pour voir son résumé et ses sections.",
+    "Chaque section regroupe les graphiques sur un même sujet.",
+    "Le menu de droite présente tous les graphiques de la section. Cliquez sur un titre pour y accéder directement.",
+    "Le même menu vous mène à toute autre section du rapport.",
+    "Pour passer à un autre rapport, utilisez la liste des rapports dans le menu de gauche."
+   ]
+  }
+ },
+ {
+  "id": "charts",
+  "en": {
+   "t": "Work with a chart",
+   "s": 52,
+   "steps": [
+    "Every chart starts with a one-line summary of what it shows.",
+    "Click an item in the legend to hide or show that series.",
+    "Switch to Table to see the exact numbers.",
+    "Under More, copy the data, download a CSV file, or copy a link that opens the hub at this chart.",
+    "Explain describes the chart in plain language.",
+    "Related data links the chart to economic figures on the same topic.",
+    "Pop out opens the chart larger, on its own."
+   ]
+  },
+  "fr": {
+   "t": "Travailler avec un graphique",
+   "s": 56,
+   "steps": [
+    "Chaque graphique commence par un résumé d’une ligne de ce qu’il montre.",
+    "Cliquez sur un élément de la légende pour masquer ou afficher une série.",
+    "Passez à Tableau pour voir les chiffres exacts.",
+    "Sous Plus, copiez les données, téléchargez un fichier CSV ou copiez un lien qui ouvre le carrefour à ce graphique.",
+    "Expliquer décrit le graphique en langage clair.",
+    "Données connexes relie le graphique aux données économiques sur le même sujet.",
+    "Agrandir ouvre le graphique seul, en plus grand."
+   ]
+  }
+ },
+ {
+  "id": "data",
+  "en": {
+   "t": "Economic and market data",
+   "s": 67,
+   "steps": [
+    "Economic indicators bring in Statistics Canada and Bank of Canada figures, updated twice a month.",
+    "They are grouped by topic. Use the menu on the right to jump to any chart.",
+    "Cities compares metro areas on population, jobs, income and electric vehicle adoption.",
+    "Vehicles by province shows the vehicles on the road in each province.",
+    "Auto care jobs covers workers, wages and the job outlook for the trades."
+   ]
+  },
+  "fr": {
+   "t": "Données économiques et de marché",
+   "s": 74,
+   "steps": [
+    "Les indicateurs économiques regroupent des données de Statistique Canada et de la Banque du Canada, mises à jour deux fois par mois.",
+    "Ils sont regroupés par sujet. Utilisez le menu de droite pour accéder à un graphique.",
+    "Villes compare les régions métropolitaines : population, emplois, revenus et adoption des véhicules électriques.",
+    "Véhicules par province présente les véhicules en circulation dans chaque province.",
+    "Emplois en entretien automobile porte sur les travailleurs, les salaires et les perspectives d’emploi dans les métiers."
+   ]
+  }
+ },
+ {
+  "id": "ask",
+  "en": {
+   "t": "Ask the data",
+   "s": 45,
+   "steps": [
+    "Ask a question in plain language.",
+    "Answers come only from the figures in the hub, and each one names its source.",
+    "It reports what the data shows. It does not give advice or recommendations.",
+    "You can ask up to 30 questions an hour. Check important numbers in the chart before you quote them.",
+    "New chat starts over. Close returns you to the page."
+   ]
+  },
+  "fr": {
+   "t": "Interroger les données",
+   "s": 48,
+   "steps": [
+    "Posez une question en langage clair.",
+    "Les réponses proviennent uniquement des données du carrefour, et chacune indique sa source.",
+    "L’outil présente ce que montrent les données. Il ne donne ni conseils ni recommandations.",
+    "Vous pouvez poser jusqu’à 30 questions par heure. Vérifiez les chiffres importants dans le graphique avant de les citer.",
+    "Nouvelle conversation recommence à zéro. Fermer vous ramène à la page."
+   ]
+  }
+ },
+ {
+  "id": "studio",
+  "en": {
+   "t": "Build your own report in Report Studio",
+   "s": 66,
+   "steps": [
+    "On any chart, choose Add to Report Studio.",
+    "Collect as many as 50 charts and tables.",
+    "Report Studio keeps your collection and your reports.",
+    "Give your report a title.",
+    "Add items from your collection. Each one goes on its own page.",
+    "Add headings, captions and text, choose a page layout, and drag pages to reorder them.",
+    "Save your work. You can keep up to 20 reports.",
+    "When it is ready, download it as a PDF or a PowerPoint file.",
+    "Your reports stay here until you delete them."
+   ]
+  },
+  "fr": {
+   "t": "Créer votre propre rapport dans le Studio de rapports",
+   "s": 74,
+   "steps": [
+    "Sur un graphique, choisissez Ajouter au Studio de rapports.",
+    "Vous pouvez recueillir jusqu’à 50 graphiques et tableaux.",
+    "Le Studio de rapports conserve votre collection et vos rapports.",
+    "Donnez un titre à votre rapport.",
+    "Ajoutez des éléments de votre collection. Chacun est placé sur sa propre page.",
+    "Ajoutez des titres, des légendes et du texte, choisissez une mise en page et faites glisser les pages pour les réordonner.",
+    "Enregistrez votre travail. Vous pouvez conserver jusqu’à 20 rapports.",
+    "Quand il est prêt, téléchargez-le en format PDF ou PowerPoint.",
+    "Vos rapports restent ici jusqu’à ce que vous les supprimiez."
+   ]
+  }
+ },
+ {
+  "id": "language",
+  "en": {
+   "t": "English and French",
+   "s": 37,
+   "steps": [
+    "The hub works in English and French. Switch with the button at the top right.",
+    "When a report exists in both languages, you stay on the same page in the other language.",
+    "Menus, charts and Ask the data all follow the language you choose.",
+    "Switch back at any time. The hub remembers your choice."
+   ]
+  },
+  "fr": {
+   "t": "Français et anglais",
+   "s": 41,
+   "steps": [
+    "Le carrefour fonctionne en français et en anglais. Changez de langue avec le bouton en haut à droite.",
+    "Quand un rapport existe dans les deux langues, vous restez sur la même page dans l’autre langue.",
+    "Les menus, les graphiques et l’outil Interroger les données suivent la langue choisie.",
+    "Revenez à l’autre langue en tout temps. Le carrefour retient votre choix."
+   ]
+  }
+ }
+];
+
+/* ---------- Help: short demo videos, one per feature ----------
+   The clips are filmed from the hub itself (tools/demo in the build notes) with captions burned in, so they work with the sound off.
+   Each card also lists the same steps as text, for people who cannot or would rather not watch a video.
+   HELP_CLIPS (titles, steps, lengths) is generated with the clips: see tools/help_data.js. */
+const HELP_T = {
+  en: { eyebrow: 'Help', h1: 'Help and demos', lead: 'Short videos that show how each part of the Research Hub works. They have captions and no sound, so you can watch them anywhere.',
+    start: 'Start here', more: 'One feature at a time', steps: 'Read the steps', len: s => (s < 60 ? `${s} seconds` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`),
+    video: t => `Demo video: ${t}`, contact: 'Still stuck? Email', nav: 'Help and demos', en_only: '' },
+  fr: { eyebrow: 'Aide', h1: 'Aide et démonstrations', lead: 'De courtes vidéos qui montrent le fonctionnement de chaque partie du Carrefour de recherche. Elles sont sous-titrées et sans son : vous pouvez les regarder n’importe où.',
+    start: 'Commencez ici', more: 'Une fonction à la fois', steps: 'Lire les étapes', len: s => (s < 60 ? `${s} secondes` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`),
+    video: t => `Vidéo de démonstration : ${t}`, contact: 'Encore une question? Écrivez à', nav: 'Aide et démonstrations' },
+};
+const helpT = () => HELP_T[LANG === 'fr' ? 'fr' : 'en'];
+function helpCard(c, big) {
+  const T = helpT(), L = LANG === 'fr' ? 'fr' : 'en', d = c[L];
+  const src = `assets/help/${c.id}-${L}.mp4?v=${HELP_VER}`;
+  const v = h('video', { class: 'help-v', controls: '', preload: 'none', playsinline: '', muted: '', poster: `assets/help/${c.id}-${L}.jpg?v=${HELP_VER}`, 'aria-label': T.video(d.t), width: '1920', height: '1080' }, h('source', { src, type: 'video/mp4' }));
+  v.addEventListener('play', () => { document.querySelectorAll('video.help-v').forEach(o => { if (o !== v) o.pause(); }); });   // one at a time
+  return h('article', { class: 'help-card' + (big ? ' big' : ''), id: 'help-' + c.id, 'data-noi18n': '' },
+    v,
+    h('div', { class: 'help-b' },
+      h('h3', {}, d.t), h('span', { class: 'help-len' }, T.len(d.s)),
+      h('details', { class: 'help-steps' }, h('summary', {}, T.steps), h('ol', {}, d.steps.map(s => h('li', {}, s))))));
+}
+function renderHelp(main) {
+  const T = helpT();
+  main.append(h('div', { class: 'topic-head', 'data-noi18n': '' }, h('span', { class: 'eyebrow' }, T.eyebrow), h('h1', {}, T.h1), h('p', {}, T.lead)));
+  const first = HELP_CLIPS.find(c => c.id === 'overview'), rest = HELP_CLIPS.filter(c => c.id !== 'overview');
+  if (first) main.append(h('h2', { class: 'sec-h', 'data-noi18n': '' }, T.start), helpCard(first, true));
+  main.append(h('h2', { class: 'sec-h', 'data-noi18n': '' }, T.more), h('div', { class: 'help-grid' }, rest.map(c => helpCard(c))));
+  main.append(h('p', { class: 'gate-muted', 'data-noi18n': '' }, T.contact + ' ', h('a', { href: 'mailto:' + CFG.contactEmail }, CFG.contactEmail), '.'));
 }
 
 /* ---------- public landing page and store (replaces aiacanada.com/reports) ----------

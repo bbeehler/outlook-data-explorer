@@ -731,3 +731,18 @@ a.sp-tile:focus-visible{outline:3px solid var(--focus,var(--accent));outline-off
 .sp-prev span{color:#8a94a8;font-size:13px}
 .sp-removed{list-style:none;margin:0;padding:0}.sp-removed li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
 .sp-preview .sponsors{order:0;border-top:0;margin:0;padding:6px 0}
+
+/* ---------- Help and demos ---------- */
+.help-grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.help-card{background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.help-card.big{max-width:900px}
+.help-v{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#1b2a57;border-bottom:1px solid var(--line)}
+.help-b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.help-b h3{margin:0;font-size:17px;font-weight:800;line-height:1.25}
+.help-card.big .help-b h3{font-size:20px}
+.help-len{font-size:13px;color:var(--muted)}
+.help-steps summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--accent-ink);padding:4px 0;width:max-content}
+.help-steps summary:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+.help-steps ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink-2)}
+.rail-sub[aria-current="true"]{font-weight:800;color:var(--ink)}
+@media print{.help-v{display:none}}

@@ -159,12 +159,13 @@ function render() {
     closeNav(); if (current !== TOPICS[0].id) go(TOPICS[0].id);
     setTimeout(() => { const d = document.getElementById('howto'); if (!d) return; d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true }); }, 60);
   } }, h('span', { class: 'rname' }, 'How to use the hub'));
+  const helpLink = h('button', { type: 'button', class: 'rail-sub', 'aria-current': String(current === 'help'), onclick: () => { closeNav(); go('help'); } }, h('span', { class: 'rname' }, 'Help and demos'));
   // My tools: the person's own workspace, in plain view (these are also in the account menu)
   const toolBtns = [];
   if (rsOn()) toolBtns.push(h('button', { type: 'button', 'aria-current': String(current === 'rstudio'), onclick: () => { closeNav(); RS.view = 'home'; go('rstudio'); } }, h('span', { class: 'rname' }, 'Report Studio'), RS.clips && RS.clips.length ? h('span', { class: 'count', 'data-noi18n': '' }, String(RS.clips.length)) : null));
   if (SAMPLE) toolBtns.push(h('button', { type: 'button', onclick: () => { closeNav(); openDrawer(); } }, h('span', { class: 'rname' }, 'Ask the data')));
   const tools = toolBtns.length ? h('div', { class: 'ours mytools' }, h('div', { class: 'ours-h' }, h('span', { class: 'ours-mark', 'aria-hidden': 'true' }), 'My tools'), toolBtns) : '';
-  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), howLink, h('div', { class: 'ours' }, ours), tools, pub, studioRail() || '');
+  rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), howLink, helpLink, h('div', { class: 'ours' }, ours), tools, pub, studioRail() || '');
   // "In this report": a menu on the right, shown only inside a report (not while searching). It stays in view while the page scrolls.
   { const wrap = document.querySelector('.wrap'); let side = $('#rmenu');
     const inReport = pick && !$('#q').value.trim();
@@ -206,6 +207,7 @@ function render() {
   if (current === 'access') return IS_ADMIN ? renderAccess(main) : renderHome(main);
   if (current === 'reports') return IS_ADMIN ? renderReportsAdmin(main) : renderHome(main);
   if (current === 'sponsors') return IS_ADMIN ? renderSponsorsAdmin(main) : renderHome(main);
+  if (current === 'help') return renderHelp(main);
   if (current === 'rstudio') return renderRStudio(main);
   if (current === 'provinces' || current === 'jobs') return renderEmbedded(main, current);
   if (current === 'studio' || current.startsWith('studio:')) return renderStudio(main);
@@ -582,7 +584,7 @@ function catalogue() { return DS.map(d => `${d.id}: ${d.title} [${(t => t.label 
 /* ---------- admin: research report manager ---------- */
 let ADM = { view: 'list', id: null }, RSEQ = 0;
 // pages that are not in the topic list but can be opened and linked to
-const EXTRA_PAGES = ['rstudio', 'provinces', 'jobs'];
+const EXTRA_PAGES = ['rstudio', 'provinces', 'jobs', 'help'];
 const knownPage = id => id === 'home' || EXTRA_PAGES.includes(id) || TOPICS.some(t => t.id === id);
 // the address bar follows the page, so a refresh keeps your place, Back works and a link can be shared
 function setHash(id, replace) {
