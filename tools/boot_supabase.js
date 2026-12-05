@@ -88,7 +88,7 @@ async function loadApp(session) {
     let start = to || from;
     // same section of the other-language version, when both versions have the same number of sections
     if (to && sec && RAWSEC[base] && RAWSEC[to] && RAWSEC[base].length === RAWSEC[to].length) { const k = RAWSEC[to][RAWSEC[base].indexOf(sec)]; if (k && TOPICS.some(t => t.id === `${to}~${k}`)) start = `${to}~${k}`; }
-    if (TOPICS.some(t => t.id === start)) current = start; }   // a link to the other-language version opens this language's version
+    if (TOPICS.some(t => t.id === start) || start === 'rstudio') current = start; }   // a link to the other-language version opens this language's version
   render();
   if (BYID[INITIAL_HASH]) jump(INITIAL_HASH);
   if (aiOn === null) aiCheck.then(on => { if (on) { SAMPLE = remoteSample(); $('#askTop').hidden = false; } }); // slow check: just show the button

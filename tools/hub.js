@@ -181,6 +181,7 @@ function render() {
   if (q) return renderSearch(main, q);
   if (current === 'access') return IS_ADMIN ? renderAccess(main) : renderHome(main);
   if (current === 'reports') return IS_ADMIN ? renderReportsAdmin(main) : renderHome(main);
+  if (current === 'rstudio') return renderRStudio(main);
   if (current === 'studio' || current.startsWith('studio:')) return renderStudio(main);
   const t = TOPICS.find(x => x.id === current);
   if (!t || current === 'home') { current = 'home'; return renderHome(main); }
@@ -906,6 +907,9 @@ function renderProfile() {
   const acct = [];
   // Ask the data lives in the account menu (the top-bar button stays in the page, hidden, as the on/off flag)
   if (SAMPLE) acct.push(h('button', { type: 'button', class: 'pm-item pm-ask', role: 'menuitem', onclick: () => { closeProfile(); closeNav(); openDrawer(); } }, 'Ask the data'));
+  if (rsOn()) { if (!RS.clips && !RS.loading) rsLoad();
+    acct.push(h('button', { type: 'button', class: 'pm-item pm-rs', role: 'menuitem', 'aria-current': String(current === 'rstudio'), onclick: () => { closeProfile(); closeNav(); go('rstudio'); } },
+      h('span', {}, 'Report Studio'), RS.clips && RS.clips.length ? h('span', { class: 'count', 'data-noi18n': '' }, String(RS.clips.length)) : null)); }
   if (ACCESS && ACCESS.receipts) acct.push(h('button', { type: 'button', class: 'pm-item', role: 'menuitem', onclick: () => { closeProfile(); openPortal(); } }, 'Receipts'));
   if (!fullAccess()) acct.push(h('button', { type: 'button', class: 'pm-item', role: 'menuitem', onclick: () => { closeProfile(); closeNav(); go('home'); setTimeout(() => { const st = $('#store'); if (st) st.scrollIntoView({ behavior: 'smooth' }); }, 80); } }, 'Get more reports'));
   adm.replaceChildren(...acct, ...(IS_ADMIN ? [h('div', { class: 'pm-label pm-sec' }, 'Admin'),
