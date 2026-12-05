@@ -858,7 +858,7 @@ const FR = {
  "Home": "Accueil", "No reports in this language yet.": "Aucun rapport en français pour le moment.", "No reports are available in this language yet.": "Aucun rapport n’est offert en français pour le moment.",
  "Choose a report from the list on this page or from the menu (tap Menu on a phone). The menu then shows that report’s sections.": "Choisissez un rapport dans la liste de cette page ou dans le menu (touchez Menu sur un téléphone). Le menu affiche ensuite les sections de ce rapport.",
  "% of respondents": "% des répondants", "Text": "Texte", "Date": "Date",
- "Explain what this figure shows in plain language for an auto care business owner. Three short bullets, then one line on what it could mean for their business.": "Expliquez en langage courant ce que montre cette figure pour un propriétaire d’entreprise d’entretien automobile. Trois courtes puces, puis une ligne sur ce que cela peut signifier pour son entreprise.",
+ "Explain what this figure shows in plain language for an auto care business owner. Three short bullets.": "Expliquez en langage courant ce que montre cette figure pour un propriétaire d’entreprise d’entretien automobile. Trois courtes puces.",
  "Thinking…": "Réflexion en cours…",
  "Looking up figures…": "Recherche des figures…",
  "Stopped.": "Arrêté.",
@@ -2022,13 +2022,13 @@ function paintCard(el, ds) {
     if (DOWNLOADS) acts.append(h('button', { type: 'button', class: 'act', html: ICON.dl + 'CSV', onclick: () => saveCsv(ds) }));
   }
   acts.append(h('button', { type: 'button', class: 'act', html: ICON.copy + 'Copy for AI', title: 'Copies this figure and a starter prompt, to paste into any AI assistant', onclick: () => copyText(aiPack(ds), 'Copied with a starter prompt. Paste into Claude or another assistant.') }));
-  if (SAMPLE) acts.append(h('button', { type: 'button', class: 'act ai', html: ICON.ai + 'Explain', onclick: () => openDrawer({ ds, ask: 'Explain what this figure shows in plain language for an auto care business owner. Three short bullets, then one line on what it could mean for their business.' }) }));
+  if (SAMPLE) acts.append(h('button', { type: 'button', class: 'act ai', html: ICON.ai + 'Explain', onclick: () => openDrawer({ ds, ask: 'Explain what this figure shows in plain language for an auto care business owner. Three short bullets.' }) }));
   const rel = relatedFor(ds); if (rel) el.append(rel);
   el.append(h('div', { class: 'foot' }, src, acts));
   if (chartable) popButton(el);
 }
 function aiPack(ds) {
-  return `You are helping me understand data from the AIA Canada Outlook Study 2025 (Canada's auto care sector). Using only the data below, tell me in plain language: (1) the main takeaway, (2) the biggest change or difference, and (3) what it could mean for an auto care business. Quote numbers exactly and say if something cannot be answered from this data.\n\n${textFor(ds, st(ds).opt[(ds.cube || {}).dims?.[0]])}`;
+  return `You are helping me understand data from the AIA Canada Outlook Study 2025 (Canada's auto care sector). Using only the data below, tell me in plain language: (1) the main takeaway and (2) the biggest change or difference. Report what the data shows only: no advice, recommendations or interpretation. Quote numbers exactly and say if something cannot be answered from this data.\n\n${textFor(ds, st(ds).opt[(ds.cube || {}).dims?.[0]])}`;
 }
 async function saveCsv(ds) {
   try { const r = await DOWNLOADS.save({ filename: `aia-outlook-${ds.id}.csv`, data: csvOf(ds) }); if (r.status === 'saved') toast('CSV saved.'); }
@@ -2286,7 +2286,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-03 15:52';
+const HUB_VERSION = '2026-12-04 19:38';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -2761,7 +2761,7 @@ function relatedFor(ds) {
     hits.map(([d]) => h('button', { type: 'button', class: 'rel', onclick: () => { $('#q').value = ''; jump(d.id); } }, h('span', { class: 'ref' }, label(d)), d.title)));
 }
 function aiPack(ds) {
-  return `You are helping me understand data from the AIA Canada Research Hub (source: ${ds.source}). Using only the data below, tell me in plain language: (1) the main takeaway, (2) the biggest change or difference, and (3) what it could mean for an auto care business. Quote numbers exactly and say if something cannot be answered from this data.\n\n${textFor(ds, st(ds).opt[(ds.cube || {}).dims?.[0]])}`;
+  return `You are helping me understand data from the AIA Canada Research Hub (source: ${ds.source}). Using only the data below, tell me in plain language: (1) the main takeaway and (2) the biggest change or difference. Report what the data shows only: no advice, recommendations or interpretation. Quote numbers exactly and say if something cannot be answered from this data.\n\n${textFor(ds, st(ds).opt[(ds.cube || {}).dims?.[0]])}`;
 }
 function score(ds, q) {
   const words = q.toLowerCase().split(/\W+/).filter(w => w.length > 1);

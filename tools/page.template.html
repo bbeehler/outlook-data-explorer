@@ -657,11 +657,11 @@ function paintCard(el, ds) {
     if (DOWNLOADS) acts.append(h('button', { type: 'button', class: 'act', html: ICON.dl + 'CSV', onclick: () => saveCsv(ds) }));
   }
   acts.append(h('button', { type: 'button', class: 'act', html: ICON.copy + 'Copy for AI', title: 'Copies this figure and a starter prompt, to paste into any AI assistant', onclick: () => copyText(aiPack(ds), 'Copied with a starter prompt. Paste into Claude or another assistant.') }));
-  if (SAMPLE) acts.append(h('button', { type: 'button', class: 'act ai', html: ICON.ai + 'Explain', onclick: () => openDrawer({ ds, ask: 'Explain what this figure shows in plain language for an auto care business owner. Three short bullets, then one line on what it could mean for their business.' }) }));
+  if (SAMPLE) acts.append(h('button', { type: 'button', class: 'act ai', html: ICON.ai + 'Explain', onclick: () => openDrawer({ ds, ask: 'Explain what this figure shows in plain language for an auto care business owner. Three short bullets.' }) }));
   el.append(h('div', { class: 'foot' }, src, acts));
 }
 function aiPack(ds) {
-  return `You are helping me understand data from the AIA Canada Outlook Study 2025 (Canada's auto care sector). Using only the data below, tell me in plain language: (1) the main takeaway, (2) the biggest change or difference, and (3) what it could mean for an auto care business. Quote numbers exactly and say if something cannot be answered from this data.\n\n${textFor(ds, st(ds).opt[(ds.cube || {}).dims?.[0]])}`;
+  return `You are helping me understand data from the AIA Canada Outlook Study 2025 (Canada's auto care sector). Using only the data below, tell me in plain language: (1) the main takeaway and (2) the biggest change or difference. Report what the data shows only: no advice, recommendations or interpretation. Quote numbers exactly and say if something cannot be answered from this data.\n\n${textFor(ds, st(ds).opt[(ds.cube || {}).dims?.[0]])}`;
 }
 async function saveCsv(ds) {
   try { const r = await DOWNLOADS.save({ filename: `aia-outlook-${ds.id}.csv`, data: csvOf(ds) }); if (r.status === 'saved') toast('CSV saved.'); }
@@ -814,6 +814,7 @@ Rules:
 - If the data cannot answer the question, say so in one sentence and name the closest figure that might help.
 - Values with unit "per cent" are stored as fractions: 0.117 means 11.7 per cent.
 - Write in plain Canadian English for busy business owners. Lead with the answer. Keep it short: two to five sentences, or up to five bullets. Use "per cent" in sentences. Do not use the abbreviations AIA or AIAC; write AIA Canada.
+- Report what the data shows only. Do not give advice, tips, recommendations, suggested solutions or interpretation, and do not say what the data could mean for a business.
 - Do not give investment advice.`;
 let chat = [], ctl = null, busy = false, pinned = null;
 
