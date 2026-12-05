@@ -908,7 +908,7 @@ function renderProfile() {
   // Ask the data lives in the account menu (the top-bar button stays in the page, hidden, as the on/off flag)
   if (SAMPLE) acct.push(h('button', { type: 'button', class: 'pm-item pm-ask', role: 'menuitem', onclick: () => { closeProfile(); closeNav(); openDrawer(); } }, 'Ask the data'));
   if (rsOn()) { if (!RS.clips && !RS.loading) rsLoad();
-    acct.push(h('button', { type: 'button', class: 'pm-item pm-rs', role: 'menuitem', 'aria-current': String(current === 'rstudio'), onclick: () => { closeProfile(); closeNav(); go('rstudio'); } },
+    acct.push(h('button', { type: 'button', class: 'pm-item pm-rs', role: 'menuitem', 'aria-current': String(current === 'rstudio'), onclick: () => { closeProfile(); closeNav(); RS.view = 'home'; go('rstudio'); } },
       h('span', {}, 'Report Studio'), RS.clips && RS.clips.length ? h('span', { class: 'count', 'data-noi18n': '' }, String(RS.clips.length)) : null)); }
   if (ACCESS && ACCESS.receipts) acct.push(h('button', { type: 'button', class: 'pm-item', role: 'menuitem', onclick: () => { closeProfile(); openPortal(); } }, 'Receipts'));
   if (!fullAccess()) acct.push(h('button', { type: 'button', class: 'pm-item', role: 'menuitem', onclick: () => { closeProfile(); closeNav(); go('home'); setTimeout(() => { const st = $('#store'); if (st) st.scrollIntoView({ behavior: 'smooth' }); }, 80); } }, 'Get more reports'));

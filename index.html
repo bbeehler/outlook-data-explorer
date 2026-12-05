@@ -853,6 +853,51 @@ textarea.rs-in{resize:vertical;line-height:1.5}
 .rs-rep-t b{font-size:14.5px;overflow-wrap:anywhere}
 .rs-rep-t span{font-size:12px;color:var(--muted)}
 
+/* ---------- Report Studio, two-screen layout ---------- */
+.rs-steps{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.rs-steps li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);padding:14px 16px}
+.rs-step-n{flex:none;width:28px;height:28px;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800;font-size:14px}
+.rs-steps li div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rs-steps li b{font-size:15px}.rs-steps li span{font-size:13.5px;color:var(--ink-2);line-height:1.4}
+.rs-sec{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.rs-sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rs-sec-h h2{margin:0;font-size:20px}
+.rs-sec-h .count,.rs-clips h2 .count{font-size:13px;color:var(--muted);font-family:var(--font-data);font-weight:400}
+.rs-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rs-card{gap:12px;justify-content:space-between}
+.rs-card-main{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rs-card-main b{font-size:16px;line-height:1.3;overflow-wrap:anywhere;color:var(--ink)}
+.rs-card-main:hover b{text-decoration:underline}
+.rs-card-main:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:3px}
+.rs-card-main span{font-size:12.5px;color:var(--muted)}
+.rs-none{gap:4px}.rs-none p{margin:0}
+.act.rs-primary{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on);font-weight:700}
+.rs-toolbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);padding:10px 14px;margin-bottom:16px}
+.rs-toolbar .rs-state{margin:0;flex:1 1 140px;min-width:0}
+.rs-toolbar .rs-actions{margin-left:auto;align-items:center}
+.rs-toolbar .btn-ask{padding:8px 14px}
+.rs-toolbar #rsSaveBtn,.rs-back{padding:8px 12px;font-size:14px;font-weight:600}
+.rs-grid{grid-template-columns:minmax(0,1fr)}
+@media (min-width:1280px){.rs-grid{grid-template-columns:minmax(0,1fr) 290px}.rs-clips{top:calc(env(safe-area-inset-top,0px) + 150px);max-height:calc(100vh - 170px)}}
+@media (max-width:1279px){.rs-grid>.rs-clips{order:-1}}
+.rs-clips>summary{list-style:none;cursor:default}
+.rs-clips>summary::-webkit-details-marker{display:none}
+.rs-clips>summary h2{margin:0;font-size:17px}
+@media (max-width:1279px){.rs-clips>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center}.rs-clips>summary::after{content:'+';font-weight:700;color:var(--accent);font-size:18px}.rs-clips[open]>summary::after{content:'\2212'}}
+.rs-cliplist li{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.rs-cliplist li .act{flex:none}
+.rs-hint{border:1px dashed var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.rs-hint span{color:var(--ink-2);font-size:14px}
+.rs-addpage h2{margin:0;font-size:17px}
+.rs-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.rs-tile{font:inherit;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:13px;font-weight:600;text-align:center}
+.rs-tile:hover{border-color:var(--chip-on);background:var(--chip)}
+.rs-tile svg{width:56px;height:40px;fill:none;stroke:var(--ink-2);stroke-width:1.6}
+.rs-tile svg .fill{fill:var(--ink-2)}.rs-tile svg .inv{stroke:var(--surface);stroke-width:2.4}
+.rs-auto{margin:0}
+@media (max-width:640px){.rs-toolbar{top:calc(env(safe-area-inset-top,0px) + 58px)}.rs-toolbar .rs-actions{margin-left:0;width:100%}.rs-toolbar .rs-actions>*{flex:1 1 auto;justify-content:center}}
+.rs-steps li .rs-step-n{color:#fff;font-size:14px;line-height:1}
+
 @media (max-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .topics, .lcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1111,6 +1156,36 @@ const FR = {
  "All of AIA Canada’s research in one place: our consumer research reports and the 2025 Outlook Study, as interactive charts you can explore, copy and ask questions about. Economic, city and provincial vehicle data are under Macro data.": "Toutes les recherches d’AIA Canada au même endroit : nos rapports de recherche auprès des consommateurs, sous forme de graphiques interactifs à explorer, à copier et à interroger. Les données économiques, par ville et sur les véhicules par province se trouvent sous Données macroéconomiques.",
  "How to use the hub": "Comment utiliser le carrefour",
  "On this page": "Sur cette page",
+ "Build your own report from the hub’s charts and tables, then download it as a PDF or PowerPoint.": "Créez votre propre rapport à partir des graphiques et tableaux du carrefour, puis téléchargez-le en PDF ou en PowerPoint.",
+ "Collect": "Rassembler",
+ "Build": "Créer",
+ "Download": "Télécharger",
+ "Under any chart or table in the hub, choose Add to Report Studio.": "Sous n’importe quel graphique ou tableau du carrefour, choisissez Ajouter au Studio de rapports.",
+ "Start a report and place what you collected on pages, with your own headings and notes.": "Commencez un rapport et placez ce que vous avez rassemblé sur des pages, avec vos propres titres et notes.",
+ "Save the finished report as a PDF or a PowerPoint.": "Enregistrez le rapport terminé en PDF ou en PowerPoint.",
+ "You have no reports yet.": "Vous n’avez encore aucun rapport.",
+ "Choose New report to start building with the charts you have collected.": "Choisissez Nouveau rapport pour commencer avec les graphiques que vous avez rassemblés.",
+ "Collect a chart or two first, then choose New report.": "Rassemblez d’abord un ou deux graphiques, puis choisissez Nouveau rapport.",
+ "Copy made.": "Copie créée.",
+ "My collection ": "Ma collection ",
+ "My collection": "Ma collection",
+ "Nothing collected yet.": "Rien n’a encore été rassemblé.",
+ "Open any report or Economic indicators and choose Add to Report Studio under a chart. Switch a chart to Table first to collect it as a table.": "Ouvrez un rapport ou les Indicateurs économiques et choisissez Ajouter au Studio de rapports sous un graphique. Affichez d’abord le graphique en mode Tableau pour le rassembler sous forme de tableau.",
+ "Charts and tables you have collected. Each is kept as it looked on the day you added it. Open a report to place them on pages.": "Les graphiques et tableaux que vous avez rassemblés. Chacun est conservé tel qu’il était le jour de l’ajout. Ouvrez un rapport pour les placer sur des pages.",
+ "Remove this from your collection? Reports that already use it keep their copy.": "Retirer cet élément de votre collection? Les rapports qui l’utilisent déjà conservent leur copie.",
+ "It could not be removed. Try again.": "L’élément n’a pas pu être retiré. Réessayez.",
+ "Save": "Enregistrer",
+ "Add from my collection ": "Ajouter depuis ma collection ",
+ "Add from my collection": "Ajouter depuis ma collection",
+ "Nothing collected yet. Go to any report or Economic indicators and choose Add to Report Studio under a chart, then come back.": "Rien n’a encore été rassemblé. Allez dans un rapport ou dans les Indicateurs économiques, choisissez Ajouter au Studio de rapports sous un graphique, puis revenez.",
+ "Add puts it on a new page at the end of this report.": "Ajouter le place sur une nouvelle page à la fin de ce rapport.",
+ "Cover page": "Page couverture",
+ "This report has no pages yet.": "Ce rapport n’a pas encore de pages.",
+ "Choose Add beside something in your collection, or pick a page layout below.": "Choisissez Ajouter à côté d’un élément de votre collection, ou une mise en page ci-dessous.",
+ "Pick a page layout below, or collect some charts first.": "Choisissez une mise en page ci-dessous, ou rassemblez d’abord des graphiques.",
+ "Which table goes here?": "Quel tableau va ici?",
+ "Which chart goes here?": "Quel graphique va ici?",
+ "A last page with every source and AIA Canada’s terms of use is added automatically when you download.": "Une dernière page indiquant chaque source et les conditions d’utilisation d’AIA Canada est ajoutée automatiquement au téléchargement.",
  "My reports ": "Mes rapports ",
  "Report saved.": "Rapport enregistré.",
  "The report could not be saved. Check your connection and try again.": "Le rapport n’a pas pu être enregistré. Vérifiez votre connexion et réessayez.",
@@ -2498,7 +2573,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-04 21:13';
+const HUB_VERSION = '2026-12-04 21:21';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -3409,7 +3484,7 @@ function renderProfile() {
   // Ask the data lives in the account menu (the top-bar button stays in the page, hidden, as the on/off flag)
   if (SAMPLE) acct.push(h('button', { type: 'button', class: 'pm-item pm-ask', role: 'menuitem', onclick: () => { closeProfile(); closeNav(); openDrawer(); } }, 'Ask the data'));
   if (rsOn()) { if (!RS.clips && !RS.loading) rsLoad();
-    acct.push(h('button', { type: 'button', class: 'pm-item pm-rs', role: 'menuitem', 'aria-current': String(current === 'rstudio'), onclick: () => { closeProfile(); closeNav(); go('rstudio'); } },
+    acct.push(h('button', { type: 'button', class: 'pm-item pm-rs', role: 'menuitem', 'aria-current': String(current === 'rstudio'), onclick: () => { closeProfile(); closeNav(); RS.view = 'home'; go('rstudio'); } },
       h('span', {}, 'Report Studio'), RS.clips && RS.clips.length ? h('span', { class: 'count', 'data-noi18n': '' }, String(RS.clips.length)) : null)); }
   if (ACCESS && ACCESS.receipts) acct.push(h('button', { type: 'button', class: 'pm-item', role: 'menuitem', onclick: () => { closeProfile(); openPortal(); } }, 'Receipts'));
   if (!fullAccess()) acct.push(h('button', { type: 'button', class: 'pm-item', role: 'menuitem', onclick: () => { closeProfile(); closeNav(); go('home'); setTimeout(() => { const st = $('#store'); if (st) st.scrollIntoView({ behavior: 'smooth' }); }, 80); } }, 'Get more reports'));
@@ -4511,97 +4586,124 @@ function rsTable(snap) {
 }
 const rsFigure = snap => rsKind(snap) === 'table' ? rsTable(snap) : rsChart(snap);
 
-/* ----- the page ----- */
+/* ----- the screens -----
+   Two screens, so there is only ever one job in front of the person:
+   "home"  lists their reports and everything they have collected;
+   "edit"  is one report: a toolbar (back, save, download), its pages down the middle, and their collection beside it to add from. */
+const RS_TILE = {   // small pictures of each page layout
+  chart: '<rect x="3" y="4" width="34" height="20"/>', two: '<rect x="3" y="4" width="16" height="20"/><rect x="21" y="4" width="16" height="20"/>',
+  'chart-text': '<rect x="3" y="4" width="20" height="20"/><path d="M26 7h11M26 12h11M26 17h8"/>', table: '<rect x="3" y="4" width="34" height="20"/><path d="M3 10h34M3 16h34M15 4v20M26 4v20"/>',
+  text: '<path d="M4 7h32M4 12h32M4 17h32M4 22h20"/>', divider: '<rect x="3" y="4" width="34" height="20" class="fill"/><path d="M8 14h16" class="inv"/>' };
+const rsTileIcon = k => `<svg viewBox="0 0 40 28" aria-hidden="true">${RS_TILE[k]}</svg>`;
+const rsOpenReport = async id => { if (RS.state === 'Saving…') await rsSave(); RS.cur = id; store.set('aia-rs-report', id); RS.view = 'edit'; RS.state = ''; RS.savedAt = null; render(); window.scrollTo({ top: 0 }); };
+const rsGoHome = async () => { if (RS.state === 'Saving…') await rsSave(); RS.view = 'home'; render(); window.scrollTo({ top: 0 }); };
+async function rsDuplicate(rep) {
+  if (RS.state === 'Saving…') await rsSave();
+  const res = await SB.from('hub_studio_reports').insert({ title: ((rep.title || tr('Untitled report')) + ' (' + tr('copy') + ')').slice(0, 200), subtitle: rep.subtitle || '', pages: rep.pages }).select('id,title,subtitle,pages,updated_at').single();
+  if (res.error) return toast(/limit of 20 /.test(res.error.message || '') ? 'You have 20 reports, the most allowed. Delete one to add another.' : 'The report could not be copied. Try again.');
+  RS.reports.unshift(res.data); render(); toast('Copy made.');
+}
+async function rsDelete(rep) {
+  if (!confirm('Delete this report? This cannot be undone. Your collected charts are kept.')) return;
+  if (RS.dirty === rep.id) { clearTimeout(RS.saveT); RS.dirty = null; }
+  const res = await SB.from('hub_studio_reports').delete().eq('id', rep.id);
+  if (res.error) return toast('The report could not be deleted. Try again.');
+  RS.reports = RS.reports.filter(x => x.id !== rep.id); if (RS.cur === rep.id) RS.cur = null; RS.view = 'home'; RS.state = ''; render();
+}
+async function rsRemoveClip(c) {
+  if (!confirm('Remove this from your collection? Reports that already use it keep their copy.')) return;
+  const res = await SB.from('hub_studio_clips').delete().eq('id', c.id);
+  if (res.error) return toast('It could not be removed. Try again.');
+  RS.clips = RS.clips.filter(x => x.id !== c.id); renderProfile(); render();
+}
+
 function renderRStudio(main) {
-  main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, 'Your account'), h('h1', {}, 'Report Studio'),
-    h('p', {}, 'Collect charts from anywhere in the hub with Add to Report Studio, then arrange them into your own report with headings, captions and notes.')));
-  if (!rsOn()) { main.append(h('p', { class: 'gate-muted' }, 'Sign in to use Report Studio.')); return; }
+  if (!rsOn()) { main.append(h('div', { class: 'topic-head' }, h('h1', {}, 'Report Studio'), h('p', { class: 'gate-muted' }, 'Sign in to use Report Studio.'))); return; }
   if (!RS.clips || RS.forEmail !== rsEmail()) {
-    main.append(h('p', { class: 'gate-muted', role: 'status' }, 'Loading your Report Studio…'));
+    main.append(h('div', { class: 'topic-head' }, h('h1', {}, 'Report Studio'), h('p', { class: 'gate-muted', role: 'status' }, 'Loading your Report Studio…')));
     rsLoad().then(() => { if (current === 'rstudio') render(); });
     return;
   }
+  const rep = RS.view === 'edit' ? rsReport() : null;
+  if (rep) rsEditScreen(main, rep); else { RS.view = 'home'; rsHomeScreen(main); }
+}
+
+/* ----- home: my reports, and what I have collected ----- */
+function rsHomeScreen(main) {
+  main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, 'Your account'), h('h1', {}, 'Report Studio'),
+    h('p', {}, 'Build your own report from the hub’s charts and tables, then download it as a PDF or PowerPoint.')));
   if (RS.failed) main.append(h('p', { class: 'gate-muted', role: 'alert' }, 'Your Report Studio could not be loaded. Check your connection and reload the page.'));
-  const rep = rsReport();
-  const grid = h('div', { class: 'rs-grid' });
-  main.append(grid);
-  grid.append(rsCollected(rep), rsEditor(rep));
-}
+  const step = (n, t, d) => h('li', {}, h('span', { class: 'rs-step-n', 'aria-hidden': 'true' }, n), h('div', {}, h('b', {}, t), h('span', {}, d)));
+  // the three steps: always on wide screens; on a phone only until the person has a report, so their reports come first
+  if (!(RS.reports.length && innerWidth < 700)) main.append(h('ol', { class: 'rs-steps' },
+    step('1', 'Collect', 'Under any chart or table in the hub, choose Add to Report Studio.'),
+    step('2', 'Build', 'Start a report and place what you collected on pages, with your own headings and notes.'),
+    step('3', 'Download', 'Save the finished report as a PDF or a PowerPoint.')));
 
-// left: everything the person has collected
-function rsCollected(rep) {
-  const box = h('section', { class: 'panel rs-clips', 'aria-labelledby': 'rsClipsH' }, h('h2', { id: 'rsClipsH' }, 'Collected charts ', h('span', { class: 'count', 'data-noi18n': '' }, RS.clips.length + ' / 50')));
-  if (!RS.clips.length) {
-    box.append(h('p', { class: 'gate-muted' }, 'Nothing collected yet. Open any report or Economic indicators and choose Add to Report Studio under a chart.'));
-    return box;
-  }
-  box.append(h('p', { class: 'gate-muted' }, 'Each chart or table is saved as it looked when you added it.'));
-  const list = h('ul', { class: 'rs-cliplist' });
-  for (const c of RS.clips) {
-    list.append(h('li', {},
-      h('div', { class: 'rs-clip-t' }, rsKind(c.snap) === 'table' ? h('span', { class: 'rs-kind' }, 'Table') : null, h('b', { 'data-noi18n': '' }, c.snap.title), h('span', { 'data-noi18n': '' }, [c.snap.ref, c.snap.at].filter(Boolean).join(' · '))),
-      h('div', { class: 'chips' },
-        h('button', { type: 'button', class: 'act', onclick: async () => {
-          let r = rsReport();
-          const lay = rsKind(c.snap) === 'table' ? 'table' : 'chart';   // a table gets a page to itself
-          if (!r) { r = await rsNewReport(rsPage(lay, c)); if (!r) return; }
-          else { r.pages.push(rsPage(lay, c)); rsDirty(); }
-          render(); toast('Added as a new page at the end of the report.');
-        } }, 'Add to report'),
-        h('button', { type: 'button', class: 'act', 'aria-label': tr('Remove') + ': ' + c.snap.title, onclick: async () => {
-          if (!confirm('Remove this chart from your collection? Reports that already use it keep their copy.')) return;
-          const res = await SB.from('hub_studio_clips').delete().eq('id', c.id);
-          if (res.error) return toast('The chart could not be removed. Try again.');
-          RS.clips = RS.clips.filter(x => x.id !== c.id); renderProfile(); render();
-        } }, 'Remove'))));
-  }
-  box.append(list);
-  return box;
-}
-
-// right: the report being built
-function rsEditor(rep) {
-  const box = h('section', { class: 'rs-editor', 'aria-label': 'Report' });
-  // every saved report, always in view: which one is open, how big it is and when it was last saved
-  const open = async id => { if (id === RS.cur) return; if (RS.state === 'Saving\u2026') await rsSave(); RS.cur = id; store.set('aia-rs-report', RS.cur); RS.state = ''; RS.savedAt = null; render(); };
-  const list = RS.reports.length ? h('ul', { class: 'rs-replist' }, RS.reports.map(r => h('li', { class: r.id === RS.cur ? 'on' : null },
-    h('div', { class: 'rs-rep-t' }, h('b', { 'data-noi18n': '', 'data-rs-title': r.id }, r.title || tr('Untitled report')), h('span', { 'data-noi18n': '', 'data-rs-meta': r.id }, rsMeta(r))),
-    r.id === RS.cur ? h('span', { class: 'rs-tag' }, 'Open') : h('button', { type: 'button', class: 'act', 'aria-label': tr('Open') + ': ' + (r.title || tr('Untitled report')), onclick: () => open(r.id) }, 'Open')))) : null;
-  const bar = h('div', { class: 'panel rs-bar' },
-    h('h2', { id: 'rsRepsH' }, 'My reports ', h('span', { class: 'count', 'data-noi18n': '' }, RS.reports.length + ' / 20')),
-    list,
+  // my reports
+  const newBtn = h('button', { type: 'button', class: 'btn-ask', id: 'rsNew', onclick: async () => { const r = await rsNewReport(); if (!r) return; await rsOpenReport(r.id); const f = $('#rsTitle'); if (f) { f.focus(); f.select(); } } }, 'New report');
+  const reps = h('section', { class: 'rs-sec', 'aria-labelledby': 'rsRepsH' },
+    h('div', { class: 'rs-sec-h' }, h('h2', { id: 'rsRepsH' }, 'My reports ', h('span', { class: 'count', 'data-noi18n': '' }, RS.reports.length + ' / 20')), newBtn));
+  if (!RS.reports.length) reps.append(h('div', { class: 'panel rs-none' }, h('p', {}, 'You have no reports yet.'), h('p', { class: 'gate-muted' }, RS.clips.length ? 'Choose New report to start building with the charts you have collected.' : 'Collect a chart or two first, then choose New report.')));
+  else reps.append(h('ul', { class: 'rs-cards' }, RS.reports.map(r => h('li', { class: 'panel rs-card' },
+    h('button', { type: 'button', class: 'rs-card-main', onclick: () => rsOpenReport(r.id) },
+      h('b', { 'data-noi18n': '' }, r.title || tr('Untitled report')), h('span', { 'data-noi18n': '' }, rsMeta(r))),
     h('div', { class: 'chips' },
-      rep ? h('button', { type: 'button', class: 'btn-ask', id: 'rsSaveBtn', onclick: async e => { const b = e.currentTarget; b.disabled = true; rsStatus('Saving\u2026'); const ok = await rsSave(); b.disabled = false; toast(ok ? 'Report saved.' : 'The report could not be saved. Check your connection and try again.'); } }, 'Save report') : null,
-      h('button', { type: 'button', class: rep ? 'act' : 'btn-ask', onclick: async () => { if (RS.state === 'Saving\u2026') await rsSave(); if (await rsNewReport()) { RS.state = ''; RS.savedAt = null; render(); const f = $('#rsTitle'); if (f) { f.focus(); f.select(); } } } }, 'New report'),
-      rep ? h('button', { type: 'button', class: 'act', onclick: async () => {
-        await rsSave();
-        const res = await SB.from('hub_studio_reports').insert({ title: ((rep.title || tr('Untitled report')) + ' (' + tr('copy') + ')').slice(0, 200), subtitle: rep.subtitle || '', pages: rep.pages }).select('id,title,subtitle,pages,updated_at').single();
-        if (res.error) return toast(/limit of 20 /.test(res.error.message || '') ? 'You have 20 reports, the most allowed. Delete one to add another.' : 'The report could not be copied. Try again.');
-        RS.reports.unshift(res.data); RS.cur = res.data.id; store.set('aia-rs-report', RS.cur); render(); toast('Copy made. You are now editing the copy.');
-      } }, 'Duplicate') : null,
-      rep ? h('button', { type: 'button', class: 'act', onclick: async () => {
-        if (!confirm('Delete this report? This cannot be undone. Your collected charts are kept.')) return;
-        clearTimeout(RS.saveT); RS.dirty = null;
-        const res = await SB.from('hub_studio_reports').delete().eq('id', rep.id);
-        if (res.error) return toast('The report could not be deleted. Try again.');
-        RS.reports = RS.reports.filter(x => x.id !== rep.id); RS.cur = (RS.reports[0] || {}).id || null; RS.state = ''; RS.savedAt = null; render();
-      } }, 'Delete report') : null),
-    rep ? h('div', { class: 'chips rs-export' },
-      h('button', { type: 'button', class: 'btn-ask', onclick: () => rsExport('pdf') }, 'Download PDF'),
-      h('button', { type: 'button', class: 'btn-ask', onclick: () => rsExport('pptx') }, 'Download PowerPoint')) : null,
-    rep ? h('p', { class: 'gate-muted rs-state' }, h('span', { id: 'rsState', role: 'status' }, tr(RS.state || 'All changes saved') + ((RS.state || 'All changes saved') === 'All changes saved' ? ' \u00b7 ' + rsClock(RS.savedAt || rep.updated_at) : '')), h('span', {}, ' \u00b7 '), h('span', {}, 'Downloads include each source, who the report was prepared for and AIA Canada\u2019s terms of use.')) : null);
-  box.append(bar);
-  if (!rep) {
-    box.append(h('div', { class: 'panel' }, h('h2', {}, 'Start your first report'),
-      h('p', { class: 'gate-muted' }, 'Choose New report, or pick Add to report beside a collected chart.')));
-    return box;
+      h('button', { type: 'button', class: 'act rs-primary', 'aria-label': tr('Open') + ': ' + (r.title || tr('Untitled report')), onclick: () => rsOpenReport(r.id) }, 'Open'),
+      h('button', { type: 'button', class: 'act', onclick: () => rsDuplicate(r) }, 'Duplicate'),
+      h('button', { type: 'button', class: 'act', onclick: () => rsDelete(r) }, 'Delete'))))));
+  main.append(reps);
+
+  // my collection
+  const col = h('section', { class: 'rs-sec', 'aria-labelledby': 'rsClipsH' },
+    h('div', { class: 'rs-sec-h' }, h('h2', { id: 'rsClipsH' }, 'My collection ', h('span', { class: 'count', 'data-noi18n': '' }, RS.clips.length + ' / 50'))));
+  if (!RS.clips.length) col.append(h('div', { class: 'panel rs-none' }, h('p', {}, 'Nothing collected yet.'), h('p', { class: 'gate-muted' }, 'Open any report or Economic indicators and choose Add to Report Studio under a chart. Switch a chart to Table first to collect it as a table.')));
+  else {
+    col.append(h('p', { class: 'gate-muted' }, 'Charts and tables you have collected. Each is kept as it looked on the day you added it. Open a report to place them on pages.'));
+    col.append(h('ul', { class: 'rs-cards' }, RS.clips.map(c => h('li', { class: 'panel rs-card rs-clipcard' },
+      h('div', { class: 'rs-clip-t' }, h('span', { class: 'rs-kind' }, rsKind(c.snap) === 'table' ? 'Table' : 'Chart'), h('b', { 'data-noi18n': '' }, c.snap.title), h('span', { 'data-noi18n': '' }, [c.snap.ref, c.snap.at].filter(Boolean).join(' · '))),
+      h('div', { class: 'chips' }, h('button', { type: 'button', class: 'act', 'aria-label': tr('Remove') + ': ' + c.snap.title, onclick: () => rsRemoveClip(c) }, 'Remove'))))));
   }
-  // cover
+  main.append(col);
+}
+
+/* ----- edit: one report ----- */
+function rsEditScreen(main, rep) {
+  const scrollTo = id => requestAnimationFrame(() => { const el = document.getElementById('rsp-' + id); if (el) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  // toolbar: where am I, is it saved, and the three things I can do with the whole report
+  main.append(h('div', { class: 'rs-toolbar' },
+    h('button', { type: 'button', class: 'act rs-back', onclick: rsGoHome }, h('span', { 'aria-hidden': 'true' }, '← '), 'All reports'),
+    h('span', { class: 'rs-state gate-muted', id: 'rsState', role: 'status' }, tr(RS.state || 'All changes saved') + ((RS.state || 'All changes saved') === 'All changes saved' ? ' · ' + rsClock(RS.savedAt || rep.updated_at) : '')),
+    h('div', { class: 'chips rs-actions' },
+      h('button', { type: 'button', class: 'act', id: 'rsSaveBtn', onclick: async e => { const b = e.currentTarget; b.disabled = true; rsStatus('Saving…'); const ok = await rsSave(); b.disabled = false; toast(ok ? 'Report saved.' : 'The report could not be saved. Check your connection and try again.'); } }, 'Save'),
+      h('button', { type: 'button', class: 'btn-ask', id: 'rsPdf', onclick: () => rsExport('pdf') }, 'Download PDF'),
+      h('button', { type: 'button', class: 'btn-ask', id: 'rsPpt', onclick: () => rsExport('pptx') }, 'Download PowerPoint'))));
+
   const txt = (label, key, obj, opts = {}) => h('label', { class: 'fl' }, h('span', {}, label),
     h(opts.area ? 'textarea' : 'input', { 'data-noi18n': opts.area ? '' : null, class: 'sel rs-in' + (opts.big ? ' rs-big' : ''), id: opts.id || null, ...(opts.area ? { rows: opts.rows || 4 } : { type: 'text' }), maxlength: opts.max || 200, placeholder: opts.ph || '', value: obj[key] || '',
-      oninput: e => { obj[key] = e.target.value; rsDirty(); if (key === 'title' && obj === rep) { const o = document.querySelector(`[data-rs-title="${rep.id}"]`); if (o) o.textContent = obj[key] || tr('Untitled report'); } } }, opts.area ? (obj[key] || '') : null));
-  box.append(h('section', { class: 'panel rs-page rs-cover' }, h('div', { class: 'rs-page-h' }, h('span', { class: 'rs-tag' }, 'Cover')),
+      oninput: e => { obj[key] = e.target.value; rsDirty(); } }, opts.area ? (obj[key] || '') : null));
+  const addPage = (layout, clip) => { const p = rsPage(layout, clip); rep.pages.push(p); rsDirty(); render(); scrollTo(p.id); return p; };
+
+  const grid = h('div', { class: 'rs-grid' });
+  main.append(grid);
+  const box = h('section', { class: 'rs-editor', 'aria-label': 'Report' });
+
+  // beside the pages: the collection, to add from
+  const side = h('details', { class: 'panel rs-clips', open: innerWidth >= 1280 || !rep.pages.length },
+    h('summary', {}, h('h2', { id: 'rsClipsH' }, 'Add from my collection ', h('span', { class: 'count', 'data-noi18n': '' }, String(RS.clips.length)))));
+  if (!RS.clips.length) side.append(h('p', { class: 'gate-muted' }, 'Nothing collected yet. Go to any report or Economic indicators and choose Add to Report Studio under a chart, then come back.'));
+  else {
+    side.append(h('p', { class: 'gate-muted' }, 'Add puts it on a new page at the end of this report.'));
+    side.append(h('ul', { class: 'rs-cliplist' }, RS.clips.map(c => h('li', {},
+      h('div', { class: 'rs-clip-t' }, h('span', { class: 'rs-kind' }, rsKind(c.snap) === 'table' ? 'Table' : 'Chart'), h('b', { 'data-noi18n': '' }, c.snap.title)),
+      h('button', { type: 'button', class: 'act rs-primary', 'aria-label': tr('Add') + ': ' + c.snap.title, onclick: () => { addPage(rsKind(c.snap) === 'table' ? 'table' : 'chart', c); toast('Added as a new page at the end of the report.'); } }, 'Add')))));
+  }
+  grid.append(box, side);
+
+  // cover
+  box.append(h('section', { class: 'panel rs-page rs-cover' }, h('div', { class: 'rs-page-h' }, h('span', { class: 'rs-tag' }, 'Cover page')),
     txt('Report title', 'title', rep, { big: true, id: 'rsTitle' }), txt('Subtitle', 'subtitle', rep, { max: 300, ph: tr('Optional') })));
+  if (!rep.pages.length) box.append(h('div', { class: 'rs-hint' }, h('b', {}, 'This report has no pages yet.'), h('span', {}, RS.clips.length ? 'Choose Add beside something in your collection, or pick a page layout below.' : 'Pick a page layout below, or collect some charts first.')));
 
   // pages
   const move = (i, d) => { const j = i + d; if (j < 0 || j >= rep.pages.length) return; const [p] = rep.pages.splice(i, 1); rep.pages.splice(j, 0, p); rsDirty(); render(); requestAnimationFrame(() => { const el = document.getElementById('rsp-' + p.id); if (el) { el.scrollIntoView({ block: 'center' }); const b = el.querySelector(d < 0 ? '.rs-up' : '.rs-down'); if (b && !b.disabled) b.focus({ preventScroll: true }); } }); };
@@ -4609,9 +4711,9 @@ function rsEditor(rep) {
     p.items = p.items || [];
     const slots = RS_SLOTS[p.layout] ?? 1;
     const head = h('div', { class: 'rs-page-h' },
-      h('span', { class: 'rs-tag' }, h('span', {}, 'Page'), h('span', { 'data-noi18n': '' }, ' ' + (i + 1))),
+      h('span', { class: 'rs-tag' }, h('span', {}, 'Page'), h('span', { 'data-noi18n': '' }, ' ' + (i + 2))),
       h('label', { class: 'fl rs-layout' }, h('span', { class: 'sr' }, 'Layout'),
-        h('select', { class: 'sel', 'aria-label': tr('Layout') + ', ' + tr('Page') + ' ' + (i + 1), onchange: e => {
+        h('select', { class: 'sel', 'aria-label': tr('Layout') + ', ' + tr('Page') + ' ' + (i + 2), onchange: e => {
           const to = e.target.value, keep = RS_SLOTS[to], have = p.items.filter(Boolean), fits = have.filter(it => rsKind(it.snap) === rsWants(to)).slice(0, keep);
           if (fits.length < have.length && !confirm('This layout cannot hold everything on this page. What does not fit will be taken off the page (it stays in your collection). Continue?')) { e.target.value = p.layout; return; }
           p.layout = to; p.items = fits; rsDirty(); render();
@@ -4619,20 +4721,20 @@ function rsEditor(rep) {
       h('div', { class: 'chips rs-tools' },
         h('span', { class: 'act rs-grip', draggable: 'true', role: 'img', 'aria-label': tr('Drag to reorder'), title: tr('Drag to reorder'),
           ondragstart: e => { RS.drag = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); try { e.dataTransfer.setDragImage(sec, 24, 24); } catch (x) { /* older browsers */ } requestAnimationFrame(() => sec.classList.add('rs-dragging')); },
-          ondragend: () => { RS.drag = null; for (const el of document.querySelectorAll('.rs-dragging,.rs-drop-before,.rs-drop-after')) el.classList.remove('rs-dragging', 'rs-drop-before', 'rs-drop-after'); } }, '\u283F'),
+          ondragend: () => { RS.drag = null; for (const el of document.querySelectorAll('.rs-dragging,.rs-drop-before,.rs-drop-after')) el.classList.remove('rs-dragging', 'rs-drop-before', 'rs-drop-after'); } }, '⠿'),
         h('button', { type: 'button', class: 'act rs-up', disabled: i === 0, 'aria-label': tr('Move page up'), title: tr('Move page up'), onclick: () => move(i, -1) }, '↑'),
         h('button', { type: 'button', class: 'act rs-down', disabled: i === rep.pages.length - 1, 'aria-label': tr('Move page down'), title: tr('Move page down'), onclick: () => move(i, 1) }, '↓'),
-        h('button', { type: 'button', class: 'act', onclick: () => { if (!confirm('Delete this page? Its charts stay in your collection.')) return; rep.pages.splice(i, 1); rsDirty(); render(); } }, 'Delete page')));
+        h('button', { type: 'button', class: 'act', 'aria-label': tr('Delete page') + ' ' + (i + 2), onclick: () => { if (!confirm('Delete this page? Its charts stay in your collection.')) return; rep.pages.splice(i, 1); rsDirty(); render(); } }, 'Delete page')));
     const sec = h('section', { class: 'panel rs-page rs-' + p.layout, id: 'rsp-' + p.id }, head,
-      txt(p.layout === 'divider' ? 'Section title' : 'Page heading', 'heading', p, { big: p.layout === 'divider' }));
+      txt(p.layout === 'divider' ? 'Section title' : 'Page heading', 'heading', p, { big: p.layout === 'divider', ph: p.layout === 'divider' ? '' : tr('Optional') }));
     // drop target: the top half of a page drops before it, the bottom half after it
-    const side = e => { const r = sec.getBoundingClientRect(); return e.clientY < r.top + r.height / 2 ? 'before' : 'after'; };
+    const half = e => { const r = sec.getBoundingClientRect(); return e.clientY < r.top + r.height / 2 ? 'before' : 'after'; };
     sec.addEventListener('dragover', e => { if (RS.drag == null) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move';
       for (const el of document.querySelectorAll('.rs-drop-before,.rs-drop-after')) if (el !== sec) el.classList.remove('rs-drop-before', 'rs-drop-after');
-      const sd = side(e); sec.classList.toggle('rs-drop-before', sd === 'before' && RS.drag !== i); sec.classList.toggle('rs-drop-after', sd === 'after' && RS.drag !== i); });
+      const sd = half(e); sec.classList.toggle('rs-drop-before', sd === 'before' && RS.drag !== i); sec.classList.toggle('rs-drop-after', sd === 'after' && RS.drag !== i); });
     sec.addEventListener('dragleave', e => { if (!sec.contains(e.relatedTarget)) sec.classList.remove('rs-drop-before', 'rs-drop-after'); });
     sec.addEventListener('drop', e => { if (RS.drag == null) return; e.preventDefault();
-      const from = RS.drag; let to = side(e) === 'before' ? i : i + 1; RS.drag = null;
+      const from = RS.drag; let to = half(e) === 'before' ? i : i + 1; RS.drag = null;
       if (from < to) to--;
       if (to === from) { sec.classList.remove('rs-drop-before', 'rs-drop-after'); return; }
       const [pg] = rep.pages.splice(from, 1); rep.pages.splice(to, 0, pg); rsDirty(); render();
@@ -4642,7 +4744,7 @@ function rsEditor(rep) {
       const want = rsWants(p.layout), isT = want === 'table', pool = RS.clips.filter(c => rsKind(c.snap) === want);
       if (!it) {
         return h('div', { class: 'rs-slot rs-empty' }, pool.length
-          ? h('label', { class: 'fl' }, h('span', {}, isT ? 'Table' : 'Chart'), h('select', { class: 'sel', 'data-noi18n': '', onchange: e => { const c = RS.clips.find(x => x.id === e.target.value); if (!c) return; p.items[k] = { snap: c.snap, caption: '' }; rsDirty(); render(); } },
+          ? h('label', { class: 'fl' }, h('span', {}, isT ? 'Which table goes here?' : 'Which chart goes here?'), h('select', { class: 'sel', 'data-noi18n': '', onchange: e => { const c = RS.clips.find(x => x.id === e.target.value); if (!c) return; p.items[k] = { snap: c.snap, caption: '' }; rsDirty(); render(); } },
               h('option', { value: '' }, tr(isT ? 'Choose a collected table…' : 'Choose a collected chart…')), pool.map(c => h('option', { value: c.id }, c.snap.title))))
           : h('p', { class: 'gate-muted' }, isT ? 'Collect a table first: switch any chart in the hub to Table, then choose Add table to Report Studio.' : 'Collect a chart first: choose Add to Report Studio under any chart in the hub.'));
       }
@@ -4659,11 +4761,12 @@ function rsEditor(rep) {
     box.append(sec);
   });
 
-  // add a page
-  const lay = h('select', { class: 'sel', id: 'rsAddLayout', 'aria-label': 'Layout' }, RS_LAYOUTS.map(([v, n]) => h('option', { value: v }, n)));
-  box.append(h('div', { class: 'panel rs-addpage' }, h('div', { class: 'chips' }, h('label', { class: 'fl' }, h('span', {}, 'Add a page'), lay),
-    h('button', { type: 'button', class: 'btn-ask', onclick: () => { const p = rsPage(lay.value); rep.pages.push(p); rsDirty(); render(); requestAnimationFrame(() => { const el = document.getElementById('rsp-' + p.id); if (el) { el.scrollIntoView({ block: 'center' }); const f = el.querySelector('.rs-in'); if (f) f.focus({ preventScroll: true }); } }); } }, 'Add page'))));
-  return box;
+  // add a page: one click on a picture of the layout
+  box.append(h('section', { class: 'panel rs-addpage', 'aria-labelledby': 'rsAddH' }, h('h2', { id: 'rsAddH' }, 'Add a page'),
+    h('div', { class: 'rs-tiles' }, RS_LAYOUTS.map(([v, n]) => h('button', { type: 'button', class: 'rs-tile', 'data-layout': v, onclick: () => { const p = addPage(v); requestAnimationFrame(() => { const el = document.getElementById('rsp-' + p.id); const f = el && el.querySelector('.rs-in'); if (f) f.focus({ preventScroll: true }); }); } },
+      h('span', { html: rsTileIcon(v) }), h('span', {}, n))))));
+  // the closing page is automatic; say so, so nobody wonders where the terms come from
+  box.append(h('p', { class: 'gate-muted rs-auto' }, 'A last page with every source and AIA Canada’s terms of use is added automatically when you download.'));
 }
 
 /* ---------- Report Studio export: PDF and PowerPoint ----------
