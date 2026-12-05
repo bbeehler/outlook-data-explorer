@@ -73,23 +73,31 @@ function clipButton(acts, ds) {
 
 /* ----- saving ----- */
 const rsReport = () => (RS.reports || []).find(r => r.id === RS.cur) || null;
-function rsStatus(s) { RS.state = s; const el = $('#rsState'); if (el) el.textContent = tr(s); }
+const rsClock = iso => new Date(iso || Date.now()).toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+function rsStatus(s, at) { RS.state = s; RS.savedAt = at || RS.savedAt; const el = $('#rsState'); if (el) el.textContent = tr(s) + (s === 'All changes saved' && RS.savedAt ? ' \u00b7 ' + rsClock(RS.savedAt) : ''); }
 function rsDirty() {
-  rsStatus('Saving…'); clearTimeout(RS.saveT);
+  RS.dirty = RS.cur;                       // the report that has unsaved changes
+  rsStatus('Saving\u2026'); clearTimeout(RS.saveT);
   RS.saveT = setTimeout(rsSave, 900);
 }
+// Saves the report that was being edited (even if another one has been opened since). Returns true when the database confirmed it.
 async function rsSave() {
   clearTimeout(RS.saveT);
-  const r = rsReport(); if (!r) return;
+  const id = RS.dirty || RS.cur, r = (RS.reports || []).find(x => x.id === id); if (!r) return false;
   r.updated_at = new Date().toISOString();
-  const res = await SB.from('hub_studio_reports').update({ title: (r.title || '').slice(0, 200), subtitle: (r.subtitle || '').slice(0, 300), pages: r.pages, updated_at: r.updated_at }).eq('id', r.id);
-  rsStatus(res.error ? 'Not saved. Check your connection.' : 'All changes saved');
+  const res = await SB.from('hub_studio_reports').update({ title: (r.title || '').slice(0, 200), subtitle: (r.subtitle || '').slice(0, 300), pages: r.pages, updated_at: r.updated_at }).eq('id', r.id).select('id');
+  const ok = !res.error && Array.isArray(res.data) && res.data.length === 1;
+  if (ok && RS.dirty === id) RS.dirty = null;
+  rsStatus(ok ? 'All changes saved' : 'Not saved. Check your connection.', ok ? r.updated_at : null);
+  const meta = document.querySelector(`[data-rs-meta="${id}"]`); if (meta && ok) meta.textContent = rsMeta(r);
+  return ok;
 }
+const rsMeta = r => `${(r.pages || []).length} ${tr((r.pages || []).length === 1 ? 'page' : 'pages')} \u00b7 ${tr('saved')} ${new Date(r.updated_at).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}, ${rsClock(r.updated_at)}`;
 addEventListener('beforeunload', () => { if (RS.state === 'Saving…') rsSave(); });
 
 async function rsNewReport(firstPage) {
   const res = await SB.from('hub_studio_reports').insert({ title: tr('Untitled report'), pages: firstPage ? [firstPage] : [] }).select('id,title,subtitle,pages,updated_at').single();
-  if (res.error) { toast(/limit of 10 /.test(res.error.message || '') ? 'You have 10 reports, the most allowed. Delete one to add another.' : 'The report could not be created. Try again.'); return null; }
+  if (res.error) { toast(/limit of 20 /.test(res.error.message || '') ? 'You have 20 reports, the most allowed. Delete one to add another.' : 'The report could not be created. Try again.'); return null; }
   RS.reports.unshift(res.data); RS.cur = res.data.id; store.set('aia-rs-report', RS.cur);
   return res.data;
 }
@@ -173,30 +181,34 @@ function rsCollected(rep) {
 // right: the report being built
 function rsEditor(rep) {
   const box = h('section', { class: 'rs-editor', 'aria-label': 'Report' });
-  // which report
-  const pick = h('select', { class: 'sel', id: 'rsPick', 'aria-label': 'Report', 'data-noi18n': '', onchange: async e => { if (RS.state === 'Saving…') await rsSave(); RS.cur = e.target.value; store.set('aia-rs-report', RS.cur); render(); } },
-    RS.reports.map(r => h('option', { value: r.id, selected: r.id === RS.cur }, r.title || tr('Untitled report'))));
+  // every saved report, always in view: which one is open, how big it is and when it was last saved
+  const open = async id => { if (id === RS.cur) return; if (RS.state === 'Saving\u2026') await rsSave(); RS.cur = id; store.set('aia-rs-report', RS.cur); RS.state = ''; RS.savedAt = null; render(); };
+  const list = RS.reports.length ? h('ul', { class: 'rs-replist' }, RS.reports.map(r => h('li', { class: r.id === RS.cur ? 'on' : null },
+    h('div', { class: 'rs-rep-t' }, h('b', { 'data-noi18n': '', 'data-rs-title': r.id }, r.title || tr('Untitled report')), h('span', { 'data-noi18n': '', 'data-rs-meta': r.id }, rsMeta(r))),
+    r.id === RS.cur ? h('span', { class: 'rs-tag' }, 'Open') : h('button', { type: 'button', class: 'act', 'aria-label': tr('Open') + ': ' + (r.title || tr('Untitled report')), onclick: () => open(r.id) }, 'Open')))) : null;
   const bar = h('div', { class: 'panel rs-bar' },
+    h('h2', { id: 'rsRepsH' }, 'My reports ', h('span', { class: 'count', 'data-noi18n': '' }, RS.reports.length + ' / 20')),
+    list,
     h('div', { class: 'chips' },
-      RS.reports.length ? h('label', { class: 'fl rs-pick' }, h('span', {}, 'Report'), pick) : null,
-      h('button', { type: 'button', class: 'btn-ask', onclick: async () => { if (RS.state === 'Saving…') await rsSave(); if (await rsNewReport()) render(); } }, 'New report'),
+      rep ? h('button', { type: 'button', class: 'btn-ask', id: 'rsSaveBtn', onclick: async e => { const b = e.currentTarget; b.disabled = true; rsStatus('Saving\u2026'); const ok = await rsSave(); b.disabled = false; toast(ok ? 'Report saved.' : 'The report could not be saved. Check your connection and try again.'); } }, 'Save report') : null,
+      h('button', { type: 'button', class: rep ? 'act' : 'btn-ask', onclick: async () => { if (RS.state === 'Saving\u2026') await rsSave(); if (await rsNewReport()) { RS.state = ''; RS.savedAt = null; render(); const f = $('#rsTitle'); if (f) { f.focus(); f.select(); } } } }, 'New report'),
       rep ? h('button', { type: 'button', class: 'act', onclick: async () => {
         await rsSave();
         const res = await SB.from('hub_studio_reports').insert({ title: ((rep.title || tr('Untitled report')) + ' (' + tr('copy') + ')').slice(0, 200), subtitle: rep.subtitle || '', pages: rep.pages }).select('id,title,subtitle,pages,updated_at').single();
-        if (res.error) return toast('The report could not be copied. Try again.');
+        if (res.error) return toast(/limit of 20 /.test(res.error.message || '') ? 'You have 20 reports, the most allowed. Delete one to add another.' : 'The report could not be copied. Try again.');
         RS.reports.unshift(res.data); RS.cur = res.data.id; store.set('aia-rs-report', RS.cur); render(); toast('Copy made. You are now editing the copy.');
       } }, 'Duplicate') : null,
       rep ? h('button', { type: 'button', class: 'act', onclick: async () => {
         if (!confirm('Delete this report? This cannot be undone. Your collected charts are kept.')) return;
-        clearTimeout(RS.saveT);
+        clearTimeout(RS.saveT); RS.dirty = null;
         const res = await SB.from('hub_studio_reports').delete().eq('id', rep.id);
         if (res.error) return toast('The report could not be deleted. Try again.');
-        RS.reports = RS.reports.filter(x => x.id !== rep.id); RS.cur = (RS.reports[0] || {}).id || null; RS.state = ''; render();
+        RS.reports = RS.reports.filter(x => x.id !== rep.id); RS.cur = (RS.reports[0] || {}).id || null; RS.state = ''; RS.savedAt = null; render();
       } }, 'Delete report') : null),
     rep ? h('div', { class: 'chips rs-export' },
       h('button', { type: 'button', class: 'btn-ask', onclick: () => rsExport('pdf') }, 'Download PDF'),
       h('button', { type: 'button', class: 'btn-ask', onclick: () => rsExport('pptx') }, 'Download PowerPoint')) : null,
-    rep ? h('p', { class: 'gate-muted rs-state' }, h('span', { id: 'rsState', role: 'status' }, tr(RS.state || 'All changes saved')), h('span', {}, ' \u00b7 '), h('span', {}, 'Downloads include each source, who the report was prepared for and AIA Canada\u2019s terms of use.')) : null);
+    rep ? h('p', { class: 'gate-muted rs-state' }, h('span', { id: 'rsState', role: 'status' }, tr(RS.state || 'All changes saved') + ((RS.state || 'All changes saved') === 'All changes saved' ? ' \u00b7 ' + rsClock(RS.savedAt || rep.updated_at) : '')), h('span', {}, ' \u00b7 '), h('span', {}, 'Downloads include each source, who the report was prepared for and AIA Canada\u2019s terms of use.')) : null);
   box.append(bar);
   if (!rep) {
     box.append(h('div', { class: 'panel' }, h('h2', {}, 'Start your first report'),
@@ -206,7 +218,7 @@ function rsEditor(rep) {
   // cover
   const txt = (label, key, obj, opts = {}) => h('label', { class: 'fl' }, h('span', {}, label),
     h(opts.area ? 'textarea' : 'input', { 'data-noi18n': opts.area ? '' : null, class: 'sel rs-in' + (opts.big ? ' rs-big' : ''), id: opts.id || null, ...(opts.area ? { rows: opts.rows || 4 } : { type: 'text' }), maxlength: opts.max || 200, placeholder: opts.ph || '', value: obj[key] || '',
-      oninput: e => { obj[key] = e.target.value; rsDirty(); if (key === 'title' && obj === rep) { const o = $('#rsPick option:checked'); if (o) o.textContent = obj[key] || tr('Untitled report'); } } }, opts.area ? (obj[key] || '') : null));
+      oninput: e => { obj[key] = e.target.value; rsDirty(); if (key === 'title' && obj === rep) { const o = document.querySelector(`[data-rs-title="${rep.id}"]`); if (o) o.textContent = obj[key] || tr('Untitled report'); } } }, opts.area ? (obj[key] || '') : null));
   box.append(h('section', { class: 'panel rs-page rs-cover' }, h('div', { class: 'rs-page-h' }, h('span', { class: 'rs-tag' }, 'Cover')),
     txt('Report title', 'title', rep, { big: true, id: 'rsTitle' }), txt('Subtitle', 'subtitle', rep, { max: 300, ph: tr('Optional') })));
 
