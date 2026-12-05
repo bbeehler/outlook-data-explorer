@@ -4,13 +4,17 @@
    A report is a cover (title, subtitle) plus pages. Each page has a layout, a heading, and chart slots and/or text.
    PDF and PowerPoint export come next and will carry AIA Canada's fixed source lines and distribution terms. */
 const RS = { clips: null, reports: null, cur: null, loading: null, forEmail: '', saveT: 0, state: '' };
-const RS_LAYOUTS = [['chart', 'One chart'], ['two', 'Two charts'], ['chart-text', 'Chart with text'], ['text', 'Text only'], ['divider', 'Section divider']];
-const RS_SLOTS = { chart: 1, two: 2, 'chart-text': 1, text: 0, divider: 0 };
+const RS_LAYOUTS = [['chart', 'One chart'], ['two', 'Two charts'], ['chart-text', 'Chart with text'], ['table', 'One table'], ['text', 'Text only'], ['divider', 'Section divider']];
+const RS_SLOTS = { chart: 1, two: 2, 'chart-text': 1, table: 1, text: 0, divider: 0 };
+const RS_TABLE_ROWS = 200;                                  // most rows kept when a table is collected
+const rsKind = snap => snap && snap.kind === 'table' ? 'table' : 'chart';
+const rsWants = layout => layout === 'table' ? 'table' : 'chart';   // a table page holds one table and nothing else
 const RS_ICON = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 const rsEmail = () => ($('#whoEmail') && $('#whoEmail').textContent || '').trim();
 const rsOn = () => typeof SB !== 'undefined' && !!SB && !!rsEmail();
 const rsId = () => Math.random().toString(36).slice(2, 10);
-const rsClippable = ds => !!ds && !['rank', 'table', 'cards', 'defs'].includes(ds.kind) && ds.chart !== 'combo';
+// what the card is showing right now: a table (Table view, or a figure that is only ever a table), a chart, or something that cannot be collected
+const rsShows = ds => !ds || ['cards', 'defs'].includes(ds.kind) ? null : (st(ds).view === 'table' || ['rank', 'table'].includes(ds.kind)) ? 'table' : ds.chart === 'combo' ? null : 'chart';
 
 // the chart exactly as the person is looking at it (their chosen option and series), frozen
 function rsSnap(ds) {
@@ -19,6 +23,19 @@ function rsSnap(ds) {
   return { fid: ds.id, title: ds.title + (opt ? ' · ' + opt : ''), ref: ds.ref || '', unit: ds.unit || '', chart: ds.chart || 'bar', orient: ds.orient || '',
     source: ds.source || '', note: ds.note || '', cats: R.cats, series: R.series.map(x => ({ name: x.name, vals: x.vals, color: x.color, ...(x.colors ? { colors: x.colors } : {}) })),
     lang: LANG, at: (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date()) };   // the viewer's own date
+}
+
+// the table exactly as shown (filter, sort and number formats applied), frozen
+function rsTableSnap(ds) {
+  const s = st(ds), t = tableOf(ds), u = ds.kind === 'table' ? 'per vehicle per year' : ds.unit;
+  let rr = t.rows.slice();
+  if (s.tq) rr = rr.filter(r => String(r[0]).toLowerCase().includes(s.tq.toLowerCase()));
+  if (s.tsort) { const [ci, dir] = s.tsort; rr.sort((a, b) => { const x = a[ci], y = b[ci]; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir; }); }
+  const total = rr.length; rr = rr.slice(0, RS_TABLE_ROWS);
+  const opt = ds.kind === 'cube' && ds.cube && ds.cube.dims ? (s.opt[ds.cube.dims[0]] || '') : ds.kind === 'rank' ? String(s.rankYear || '') : '';
+  return { kind: 'table', fid: ds.id, title: ds.title + (opt ? ' \u00b7 ' + opt : ''), ref: ds.ref || '', unit: ds.unit || '', source: ds.source || '', note: ds.note || '',
+    head: t.head.map(c => c == null ? '' : String(c)), rows: rr.map(r => r.map((v, i) => i === 0 || typeof v !== 'number' ? (v == null ? '' : String(v)) : fmt(v, u, 'full'))),
+    num: (rr[0] || []).map((v, i) => i > 0 && typeof v === 'number'), total, lang: LANG, at: (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date()) };
 }
 
 function rsLoad(force) {
@@ -39,15 +56,17 @@ function rsLoad(force) {
 
 // "Add to Report Studio" on every chart card
 function clipButton(acts, ds) {
-  if (!rsOn() || !rsClippable(ds)) return;
-  const b = h('button', { type: 'button', class: 'act rs-add', html: RS_ICON + '<span>' + tr('Add to Report Studio') + '</span>', title: tr('Saves this chart, as shown, to your Report Studio'), onclick: async () => {
+  const kind = rsOn() ? rsShows(ds) : null;
+  if (!kind) return;
+  const isT = kind === 'table';
+  const b = h('button', { type: 'button', class: 'act rs-add', html: RS_ICON + '<span>' + tr(isT ? 'Add table to Report Studio' : 'Add to Report Studio') + '</span>', title: tr(isT ? 'Saves this table, as shown, to your Report Studio' : 'Saves this chart, as shown, to your Report Studio'), onclick: async () => {
     b.disabled = true;
     await rsLoad();
-    const res = await SB.from('hub_studio_clips').insert({ snap: rsSnap(ds) }).select('id,snap,created_at').single();
+    const res = await SB.from('hub_studio_clips').insert({ snap: isT ? rsTableSnap(ds) : rsSnap(ds) }).select('id,snap,created_at').single();
     b.disabled = false;
     if (res.error) return toast(/limit of 50/.test(res.error.message || '') ? 'Your Report Studio is full (50 charts). Remove some to add more.' : 'The chart could not be added. Try again.');
     RS.clips.unshift(res.data); renderProfile();
-    toast('Added to Report Studio. Open it from your account menu.');
+    toast(isT ? 'Table added to Report Studio. Open it from your account menu.' : 'Added to Report Studio. Open it from your account menu.');
   } });
   acts.append(b);
 }
@@ -91,6 +110,18 @@ function rsChart(snap) {
     h('p', { class: 'src rs-src' }, h('span', {}, 'Source: '), h('span', { 'data-noi18n': '' }, snap.source + '.' + (snap.note ? ' ' + snap.note : '')), h('span', {}, ' '), h('span', {}, 'As of'), h('span', { 'data-noi18n': '' }, ' ' + snap.at + '.')));
 }
 
+function rsTable(snap) {
+  const more = (snap.total || snap.rows.length) - snap.rows.length;
+  return h('figure', { class: 'rs-fig rs-tablefig' },
+    h('figcaption', { class: 'rs-fig-h', 'data-noi18n': '' }, snap.ref ? h('span', { class: 'ref' }, snap.ref) : null, h('b', {}, snap.title)),
+    h('div', { class: 'tbl-wrap', 'data-noi18n': '', tabindex: '0', role: 'region', 'aria-label': snap.title }, h('table', {},
+      h('thead', {}, h('tr', {}, snap.head.map(c => h('th', { scope: 'col' }, c)))),
+      h('tbody', {}, snap.rows.map(r => h('tr', {}, r.map((v, i) => h(i === 0 ? 'th' : 'td', i === 0 ? { scope: 'row', style: 'font-weight:500' } : {}, v))))))),
+    more > 0 ? h('p', { class: 'src rs-src' }, h('span', {}, 'First'), h('span', { 'data-noi18n': '' }, ` ${snap.rows.length} / ${snap.total} `), h('span', {}, 'rows kept.')) : null,
+    h('p', { class: 'src rs-src' }, h('span', {}, 'Source: '), h('span', { 'data-noi18n': '' }, snap.source + '.' + (snap.note ? ' ' + snap.note : '')), h('span', {}, ' '), h('span', {}, 'As of'), h('span', { 'data-noi18n': '' }, ' ' + snap.at + '.')));
+}
+const rsFigure = snap => rsKind(snap) === 'table' ? rsTable(snap) : rsChart(snap);
+
 /* ----- the page ----- */
 function renderRStudio(main) {
   main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, 'Your account'), h('h1', {}, 'Report Studio'),
@@ -115,16 +146,17 @@ function rsCollected(rep) {
     box.append(h('p', { class: 'gate-muted' }, 'Nothing collected yet. Open any report or Economic indicators and choose Add to Report Studio under a chart.'));
     return box;
   }
-  box.append(h('p', { class: 'gate-muted' }, 'Each chart is saved as it looked when you added it.'));
+  box.append(h('p', { class: 'gate-muted' }, 'Each chart or table is saved as it looked when you added it.'));
   const list = h('ul', { class: 'rs-cliplist' });
   for (const c of RS.clips) {
     list.append(h('li', {},
-      h('div', { class: 'rs-clip-t', 'data-noi18n': '' }, h('b', {}, c.snap.title), h('span', {}, [c.snap.ref, c.snap.at].filter(Boolean).join(' · '))),
+      h('div', { class: 'rs-clip-t' }, rsKind(c.snap) === 'table' ? h('span', { class: 'rs-kind' }, 'Table') : null, h('b', { 'data-noi18n': '' }, c.snap.title), h('span', { 'data-noi18n': '' }, [c.snap.ref, c.snap.at].filter(Boolean).join(' · '))),
       h('div', { class: 'chips' },
         h('button', { type: 'button', class: 'act', onclick: async () => {
           let r = rsReport();
-          if (!r) { r = await rsNewReport(rsPage('chart', c)); if (!r) return; }
-          else { r.pages.push(rsPage('chart', c)); rsDirty(); }
+          const lay = rsKind(c.snap) === 'table' ? 'table' : 'chart';   // a table gets a page to itself
+          if (!r) { r = await rsNewReport(rsPage(lay, c)); if (!r) return; }
+          else { r.pages.push(rsPage(lay, c)); rsDirty(); }
           render(); toast('Added as a new page at the end of the report.');
         } }, 'Add to report'),
         h('button', { type: 'button', class: 'act', 'aria-label': tr('Remove') + ': ' + c.snap.title, onclick: async () => {
@@ -184,9 +216,9 @@ function rsEditor(rep) {
       h('span', { class: 'rs-tag' }, h('span', {}, 'Page'), h('span', { 'data-noi18n': '' }, ' ' + (i + 1))),
       h('label', { class: 'fl rs-layout' }, h('span', { class: 'sr' }, 'Layout'),
         h('select', { class: 'sel', 'aria-label': tr('Layout') + ', ' + tr('Page') + ' ' + (i + 1), onchange: e => {
-          const to = e.target.value, keep = RS_SLOTS[to];
-          if (p.items.filter(Boolean).length > keep && !confirm('This layout holds fewer charts. The extra chart will be taken off this page (it stays in your collection). Continue?')) { e.target.value = p.layout; return; }
-          p.layout = to; p.items = p.items.filter(Boolean).slice(0, keep); rsDirty(); render();
+          const to = e.target.value, keep = RS_SLOTS[to], have = p.items.filter(Boolean), fits = have.filter(it => rsKind(it.snap) === rsWants(to)).slice(0, keep);
+          if (fits.length < have.length && !confirm('This layout cannot hold everything on this page. What does not fit will be taken off the page (it stays in your collection). Continue?')) { e.target.value = p.layout; return; }
+          p.layout = to; p.items = fits; rsDirty(); render();
         } }, RS_LAYOUTS.map(([v, n]) => h('option', { value: v, selected: p.layout === v }, n)))),
       h('div', { class: 'chips rs-tools' },
         h('span', { class: 'act rs-grip', draggable: 'true', role: 'img', 'aria-label': tr('Drag to reorder'), title: tr('Drag to reorder'),
@@ -211,15 +243,16 @@ function rsEditor(rep) {
       requestAnimationFrame(() => { const el = document.getElementById('rsp-' + pg.id); if (el) el.scrollIntoView({ block: 'nearest' }); }); });
     const slot = k => {
       const it = p.items[k];
+      const want = rsWants(p.layout), isT = want === 'table', pool = RS.clips.filter(c => rsKind(c.snap) === want);
       if (!it) {
-        return h('div', { class: 'rs-slot rs-empty' }, RS.clips.length
-          ? h('label', { class: 'fl' }, h('span', {}, 'Chart'), h('select', { class: 'sel', 'data-noi18n': '', onchange: e => { const c = RS.clips.find(x => x.id === e.target.value); if (!c) return; p.items[k] = { snap: c.snap, caption: '' }; rsDirty(); render(); } },
-              h('option', { value: '' }, tr('Choose a collected chart…')), RS.clips.map(c => h('option', { value: c.id }, c.snap.title))))
-          : h('p', { class: 'gate-muted' }, 'Collect a chart first: choose Add to Report Studio under any chart in the hub.'));
+        return h('div', { class: 'rs-slot rs-empty' }, pool.length
+          ? h('label', { class: 'fl' }, h('span', {}, isT ? 'Table' : 'Chart'), h('select', { class: 'sel', 'data-noi18n': '', onchange: e => { const c = RS.clips.find(x => x.id === e.target.value); if (!c) return; p.items[k] = { snap: c.snap, caption: '' }; rsDirty(); render(); } },
+              h('option', { value: '' }, tr(isT ? 'Choose a collected table…' : 'Choose a collected chart…')), pool.map(c => h('option', { value: c.id }, c.snap.title))))
+          : h('p', { class: 'gate-muted' }, isT ? 'Collect a table first: switch any chart in the hub to Table, then choose Add table to Report Studio.' : 'Collect a chart first: choose Add to Report Studio under any chart in the hub.'));
       }
-      return h('div', { class: 'rs-slot' }, rsChart(it.snap),
-        txt('Caption', 'caption', it, { max: 400, ph: tr('Optional: your own note under the chart') }),
-        h('div', { class: 'chips' }, h('button', { type: 'button', class: 'act', onclick: () => { p.items[k] = null; if (!p.items.some(Boolean)) p.items = []; rsDirty(); render(); } }, 'Take chart off this page')));
+      return h('div', { class: 'rs-slot' }, rsFigure(it.snap),
+        txt('Caption', 'caption', it, { max: 400, ph: tr(isT ? 'Optional: your own note under the table' : 'Optional: your own note under the chart') }),
+        h('div', { class: 'chips' }, h('button', { type: 'button', class: 'act', onclick: () => { p.items[k] = null; if (!p.items.some(Boolean)) p.items = []; rsDirty(); render(); } }, isT ? 'Take table off this page' : 'Take chart off this page')));
     };
     if (slots) {
       const body = h('div', { class: 'rs-body' });
