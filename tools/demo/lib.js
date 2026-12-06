@@ -89,12 +89,13 @@ async function film(name, lang, opts, script) {
   await page.goto('http://localhost:8000/' + (opts.hash || '')); await page.waitForTimeout(2200);
   const cdp = await ctx.newCDPSession(page); const frames = []; let n = 0, filming = false;
   cdp.on('Page.screencastFrame', async f => { cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); if (!filming) return; const fn = path.join(fdir, String(n++).padStart(6, '0') + '.jpg'); fs.writeFileSync(fn, Buffer.from(f.data, 'base64')); frames.push({ fn, t: f.metadata.timestamp }); });
+  let startedAt = 0; const capLog = []; const VOALL = fs.existsSync(__dirname + '/vo/segs.json') ? JSON.parse(fs.readFileSync(__dirname + '/vo/segs.json', 'utf8')) : {}; const VO = opts.voice ? VOALL[name + '-' + lang] : null;
   let mx = W / 2, my = H / 2; await page.mouse.move(mx, my);
   const T = lang === 'fr';
   const h = { page, lang, st, W, H,
     L: (en, fr) => T ? fr : en,
     wait: ms => page.waitForTimeout(ms),
-    cap: async (en, fr, ms) => { const t = T ? fr : en; await page.evaluate(x => window.__cap(x), t); await page.waitForTimeout(ms != null ? ms : Math.max(2200, 900 + t.length * 52)); },
+    cap: async (en, fr, ms) => { const t = T ? fr : en; await page.evaluate(x => window.__cap(x), t); const seg = VO && VO[capLog.length]; capLog.push(Date.now() / 1000); await page.waitForTimeout(seg ? Math.round((seg[1] - seg[0]) * 1000) + 650 : (ms != null ? ms : Math.max(2200, 900 + t.length * 52))); },
     capOn: async (en, fr) => { await page.evaluate(x => window.__cap(x), T ? fr : en); await page.waitForTimeout(350); },
     capPos: async c => page.evaluate(x => window.__capPos(x), c || ''),
     rail: k => page.locator('#rail button').filter({ hasText: ({ home: ['Home', 'Accueil'], help: ['Help and demos', 'Aide et démonstrations'], studio: ['Report Studio', 'Studio de rapports'], ask: ['Ask the data', 'Interroger les données'], econ: ['Economic indicators', 'Indicateurs économiques'], cities: ['Cities', 'Villes'], prov: ['Vehicles by province', 'Véhicules par province'], jobs: ['Auto care jobs', 'Emplois en entretien automobile'] })[k][T ? 1 : 0] }).first(),
@@ -107,7 +108,7 @@ async function film(name, lang, opts, script) {
     type: async (loc, text, d = 55) => { await h.click(loc); await page.keyboard.type(text, { delay: d }); await page.waitForTimeout(300); },
     scroll: async (dy, ms = 900) => { const steps = Math.round(ms / 16); for (let i = 0; i < steps; i++) { await page.mouse.wheel(0, dy / steps); await page.waitForTimeout(16); } await page.waitForTimeout(250); },
     shot: async f => page.screenshot({ path: path.join(out, f), type: 'jpeg', quality: 88 }),
-    start: async () => { filming = true; await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: W * SC, maxHeight: H * SC, everyNthFrame: 1 }); await page.waitForTimeout(150); },
+    start: async () => { startedAt = Date.now() / 1000; filming = true; await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: W * SC, maxHeight: H * SC, everyNthFrame: 1 }); await page.waitForTimeout(150); },
   };
   let err = null;
   try { await script(h); } catch (e) { err = e; await page.screenshot({ path: path.join(out, `FAIL-${name}-${lang}.png`) }).catch(() => {}); }
@@ -120,6 +121,12 @@ async function film(name, lang, opts, script) {
   const lf = path.join(fdir, 'list.txt'); fs.writeFileSync(lf, list);
   const tmp = path.join(out, `${name}-${lang}.tmp.mp4`), fin = path.join(out, `${name}-${lang}.mp4`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lf, '-vf', 'fps=30,scale=1920:1080:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-crf', opts.crf || '25', '-preset', 'slow', '-tune', 'animation', '-movflags', '+faststart', '-an', tmp]);
+  if (VO) { if (capLog.length !== VO.length) throw new Error(`captions ${capLog.length} vs voice lines ${VO.length}`);
+    const t0 = frames[0].t, mp3 = path.join(__dirname, 'vo', `${name}-${lang}.mp3`), vid = path.join(out, `${name}-${lang}.v.mp4`); fs.renameSync(tmp, vid);
+    const parts = VO.map((sg, i) => `[0:a]atrim=start=${Math.max(0, sg[0] - 0.06).toFixed(3)}:end=${(sg[1] + 0.12).toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,adelay=${Math.round((capLog[i] - t0 + 0.3) * 1000)}:all=1[a${i}]`);
+    const fc = parts.join(';') + ';' + VO.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${VO.length}:normalize=0:dropout_transition=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[a]`;
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp3, '-i', vid, '-filter_complex', fc, '-map', '1:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-movflags', '+faststart', tmp]);
+    fs.rmSync(vid); console.log('  voice: first line at', (capLog[0] - t0).toFixed(2) + 's', 'clock check', (frames[0].t - startedAt).toFixed(2)); }
   fs.renameSync(tmp, fin);
   const dur = (frames[frames.length - 1].t - frames[0].t + 0.6).toFixed(1);
   console.log(`${name}-${lang}: ${frames.length} frames, ${dur}s, ${(fs.statSync(fin).size / 1048576).toFixed(2)} MB, page errors ${errs.length}`, errs.slice(0, 2));

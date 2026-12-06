@@ -13,7 +13,7 @@ const CLIPS = {
   reports: { t: ['Find and read a report', 'Trouver et lire un rapport'], sub: [], run: async h => { const p = h.page;
     await intro(h);
     await h.cap('Every AIA Canada research report in the hub is on the home page.', 'Tous les rapports de recherche d’AIA Canada offerts dans le carrefour se trouvent sur la page d’accueil.');
-    await h.over('.tcard.rcard'); await h.capOn('Open a report to see its summary and its sections.', 'Ouvrez un rapport pour voir son résumé et ses sections.'); await h.wait(1400);
+    await h.over('.tcard.rcard'); await h.cap('Open a report to see its summary and its sections.', 'Ouvrez un rapport pour voir son résumé et ses sections.');
     await h.click('.tcard.rcard'); await h.wait(2200);
     await h.over('.secs .tcard'); await h.cap('Each section groups the charts on one topic.', 'Chaque section regroupe les graphiques sur un même sujet.');
     await h.click('.secs .tcard'); await h.wait(1500);
@@ -132,7 +132,7 @@ const CLIPS = {
 const CAPS = {};
 (async () => { const [, , which, langs, mode] = process.argv; const names = which === 'all' ? Object.keys(CLIPS) : which.split(','); let bad = 0;
   for (const n of names) for (const lang of (langs || 'en').split(',')) { const c = CLIPS[n];
-    const ok = await film(n, lang, { dry: mode === 'dry', signedIn: c.signedIn, state: c.state }, async h => { h.clip = c; h.name = n; h.dry = mode === 'dry'; if (c.pre) await c.pre(h); if (mode === 'dry') { h.start = async () => {}; const cap = h.cap; let i = 0; h.cap = async (a, b, ms) => { CAPS[n] = CAPS[n] || { en: [], fr: [] }; if (lang === 'en') { CAPS[n].en.push(a); CAPS[n].fr.push(b); } await h.page.evaluate(x => window.__cap(x), h.L(a, b)); await h.wait(500); await h.shot(`dry-${n}-${lang}-${String(++i).padStart(2, '0')}.jpg`); }; h.to = async (x, y) => { await h.page.mouse.move(x, y); }; h.scroll = async dy => { await h.page.mouse.wheel(0, dy); await h.wait(300); }; }
+    const ok = await film(n, lang, { dry: mode === 'dry', voice: mode !== 'silent', signedIn: c.signedIn, state: c.state }, async h => { h.clip = c; h.name = n; h.dry = mode === 'dry'; if (c.pre) await c.pre(h); if (mode === 'dry') { h.start = async () => {}; const cap = h.cap; let i = 0; h.cap = async (a, b, ms) => { CAPS[n] = CAPS[n] || { en: [], fr: [] }; if (lang === 'en') { CAPS[n].en.push(a); CAPS[n].fr.push(b); } await h.page.evaluate(x => window.__cap(x), h.L(a, b)); await h.wait(500); await h.shot(`dry-${n}-${lang}-${String(++i).padStart(2, '0')}.jpg`); }; h.to = async (x, y) => { await h.page.mouse.move(x, y); }; h.scroll = async dy => { await h.page.mouse.wheel(0, dy); await h.wait(300); }; }
       await c.run(h); });
     if (!ok) bad++; }
   if (mode === 'dry') { for (const n of Object.keys(CAPS)) CAPS[n].t = CLIPS[n].t; require('fs').writeFileSync(__dirname + '/caps-' + names.join('_').slice(0, 40) + '.json', JSON.stringify(CAPS, null, 1)); }

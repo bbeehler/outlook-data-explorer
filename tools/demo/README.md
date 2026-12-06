@@ -15,3 +15,10 @@ scripts (not kept in the repo: it is member content), then `node clips.js all en
 and rebuild the site. `node clips.js <clip> en dry` runs a clip quickly without filming.
 
 The "Ask the data" answers in the clips are scripted from real hub figures; the recorder does not call the live assistant.
+
+## Voiceover
+
+The narration is one mp3 per clip and language (`vo/<clip>-<lang>.mp3`, made in ElevenLabs with the "Hard Rock Male" voice; the
+sentences are the captions, separated by long pauses). `vo/seg.py` finds where each sentence starts and ends (`vo/segs.json`);
+the recorder then holds each caption for as long as its sentence lasts and lays the sentence under it. The mp3 files are not kept
+in the repo. `node clips.js <clip> en silent` records without the voice.

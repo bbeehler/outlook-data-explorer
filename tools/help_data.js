@@ -1,11 +1,11 @@
 // Generated with the demo clips: titles, lengths in seconds and the on-screen steps of each clip.
-const HELP_VER = '202612051753';
+const HELP_VER = '202612061030';
 const HELP_CLIPS = [
  {
   "id": "overview",
   "en": {
    "t": "A quick tour of the Research Hub",
-   "s": 64,
+   "s": 68,
    "steps": [
     "All of AIA Canada’s research in one place.",
     "Read each report as interactive charts, section by section.",
@@ -17,7 +17,7 @@ const HELP_CLIPS = [
   },
   "fr": {
    "t": "Tour d’horizon du Carrefour de recherche",
-   "s": 69,
+   "s": 70,
    "steps": [
     "Toute la recherche d’AIA Canada au même endroit.",
     "Consultez chaque rapport sous forme de graphiques interactifs, section par section.",
@@ -32,7 +32,7 @@ const HELP_CLIPS = [
   "id": "signin",
   "en": {
    "t": "Sign in with an emailed code",
-   "s": 41,
+   "s": 43,
    "steps": [
     "Go to research.aiacanada.com and find the sign-in box.",
     "Enter your work email, or the email you used to buy a report.",
@@ -43,7 +43,7 @@ const HELP_CLIPS = [
   },
   "fr": {
    "t": "Se connecter avec un code reçu par courriel",
-   "s": 45,
+   "s": 46,
    "steps": [
     "Rendez-vous à research.aiacanada.com et repérez la zone de connexion.",
     "Entrez votre courriel professionnel, ou celui utilisé pour acheter un rapport.",
@@ -57,7 +57,7 @@ const HELP_CLIPS = [
   "id": "reports",
   "en": {
    "t": "Find and read a report",
-   "s": 47,
+   "s": 49,
    "steps": [
     "Every AIA Canada research report in the hub is on the home page.",
     "Open a report to see its summary and its sections.",
@@ -69,7 +69,7 @@ const HELP_CLIPS = [
   },
   "fr": {
    "t": "Trouver et lire un rapport",
-   "s": 52,
+   "s": 51,
    "steps": [
     "Tous les rapports de recherche d’AIA Canada offerts dans le carrefour se trouvent sur la page d’accueil.",
     "Ouvrez un rapport pour voir son résumé et ses sections.",
@@ -84,7 +84,7 @@ const HELP_CLIPS = [
   "id": "charts",
   "en": {
    "t": "Work with a chart",
-   "s": 52,
+   "s": 55,
    "steps": [
     "Every chart starts with a one-line summary of what it shows.",
     "Click an item in the legend to hide or show that series.",
@@ -97,7 +97,7 @@ const HELP_CLIPS = [
   },
   "fr": {
    "t": "Travailler avec un graphique",
-   "s": 56,
+   "s": 55,
    "steps": [
     "Chaque graphique commence par un résumé d’une ligne de ce qu’il montre.",
     "Cliquez sur un élément de la légende pour masquer ou afficher une série.",
@@ -113,7 +113,7 @@ const HELP_CLIPS = [
   "id": "data",
   "en": {
    "t": "Economic and market data",
-   "s": 67,
+   "s": 71,
    "steps": [
     "Economic indicators bring in Statistics Canada and Bank of Canada figures, updated twice a month.",
     "They are grouped by topic. Use the menu on the right to jump to any chart.",
@@ -124,7 +124,7 @@ const HELP_CLIPS = [
   },
   "fr": {
    "t": "Données économiques et de marché",
-   "s": 74,
+   "s": 75,
    "steps": [
     "Les indicateurs économiques regroupent des données de Statistique Canada et de la Banque du Canada, mises à jour deux fois par mois.",
     "Ils sont regroupés par sujet. Utilisez le menu de droite pour accéder à un graphique.",
@@ -138,7 +138,7 @@ const HELP_CLIPS = [
   "id": "ask",
   "en": {
    "t": "Ask the data",
-   "s": 45,
+   "s": 48,
    "steps": [
     "Ask a question in plain language.",
     "Answers come only from the figures in the hub, and each one names its source.",
@@ -149,7 +149,7 @@ const HELP_CLIPS = [
   },
   "fr": {
    "t": "Interroger les données",
-   "s": 48,
+   "s": 49,
    "steps": [
     "Posez une question en langage clair.",
     "Les réponses proviennent uniquement des données du carrefour, et chacune indique sa source.",
@@ -163,7 +163,7 @@ const HELP_CLIPS = [
   "id": "studio",
   "en": {
    "t": "Build your own report in Report Studio",
-   "s": 66,
+   "s": 70,
    "steps": [
     "On any chart, choose Add to Report Studio.",
     "Collect as many as 50 charts and tables.",
@@ -178,7 +178,7 @@ const HELP_CLIPS = [
   },
   "fr": {
    "t": "Créer votre propre rapport dans le Studio de rapports",
-   "s": 74,
+   "s": 76,
    "steps": [
     "Sur un graphique, choisissez Ajouter au Studio de rapports.",
     "Vous pouvez recueillir jusqu’à 50 graphiques et tableaux.",
@@ -196,7 +196,7 @@ const HELP_CLIPS = [
   "id": "language",
   "en": {
    "t": "English and French",
-   "s": 37,
+   "s": 39,
    "steps": [
     "The hub works in English and French. Switch with the button at the top right.",
     "When a report exists in both languages, you stay on the same page in the other language.",
