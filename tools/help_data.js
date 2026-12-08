@@ -16,13 +16,13 @@ const HELP_CLIPS = [
    ]
   },
   "fr": {
-   "t": "Tour d’horizon du Carrefour de recherche",
+   "t": "Tour d’horizon du Portail de recherche",
    "s": 70,
    "steps": [
     "Toute la recherche d’AIA Canada au même endroit.",
     "Consultez chaque rapport sous forme de graphiques interactifs, section par section.",
     "Voyez les chiffres derrière chaque graphique, copiez-les ou téléchargez-les.",
-    "Posez une question et obtenez une réponse tirée uniquement des données du carrefour, avec ses sources.",
+    "Posez une question et obtenez une réponse tirée uniquement des données du portail, avec ses sources.",
     "Suivez l’économie : prix, véhicules, emplois et taux d’intérêt.",
     "Recueillez des graphiques dans le Studio de rapports, créez votre propre rapport et téléchargez-le en PDF ou en PowerPoint."
    ]
@@ -71,7 +71,7 @@ const HELP_CLIPS = [
    "t": "Trouver et lire un rapport",
    "s": 51,
    "steps": [
-    "Tous les rapports de recherche d’AIA Canada offerts dans le carrefour se trouvent sur la page d’accueil.",
+    "Tous les rapports de recherche d’AIA Canada offerts dans le portail se trouvent sur la page d’accueil.",
     "Ouvrez un rapport pour voir son résumé et ses sections.",
     "Chaque section regroupe les graphiques sur un même sujet.",
     "Le menu de droite présente tous les graphiques de la section. Cliquez sur un titre pour y accéder directement.",
@@ -102,7 +102,7 @@ const HELP_CLIPS = [
     "Chaque graphique commence par un résumé d’une ligne de ce qu’il montre.",
     "Cliquez sur un élément de la légende pour masquer ou afficher une série.",
     "Passez à Tableau pour voir les chiffres exacts.",
-    "Sous Plus, copiez les données, téléchargez un fichier CSV ou copiez un lien qui ouvre le carrefour à ce graphique.",
+    "Sous Plus, copiez les données, téléchargez un fichier CSV ou copiez un lien qui ouvre le portail à ce graphique.",
     "Expliquer décrit le graphique en langage clair.",
     "Données connexes relie le graphique aux données économiques sur le même sujet.",
     "Agrandir ouvre le graphique seul, en plus grand."
@@ -152,7 +152,7 @@ const HELP_CLIPS = [
    "s": 49,
    "steps": [
     "Posez une question en langage clair.",
-    "Les réponses proviennent uniquement des données du carrefour, et chacune indique sa source.",
+    "Les réponses proviennent uniquement des données du portail, et chacune indique sa source.",
     "L’outil présente ce que montrent les données. Il ne donne ni conseils ni recommandations.",
     "Vous pouvez poser jusqu’à 30 questions par heure. Vérifiez les chiffres importants dans le graphique avant de les citer.",
     "Nouvelle conversation recommence à zéro. Fermer vous ramène à la page."
@@ -208,10 +208,10 @@ const HELP_CLIPS = [
    "t": "Français et anglais",
    "s": 41,
    "steps": [
-    "Le carrefour fonctionne en français et en anglais. Changez de langue avec le bouton en haut à droite.",
+    "Le portail fonctionne en français et en anglais. Changez de langue avec le bouton en haut à droite.",
     "Quand un rapport existe dans les deux langues, vous restez sur la même page dans l’autre langue.",
     "Les menus, les graphiques et l’outil Interroger les données suivent la langue choisie.",
-    "Revenez à l’autre langue en tout temps. Le carrefour retient votre choix."
+    "Revenez à l’autre langue en tout temps. Le portail retient votre choix."
    ]
   }
  }

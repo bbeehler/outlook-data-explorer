@@ -6,7 +6,7 @@ const HELP_T = {
   en: { eyebrow: 'Help', h1: 'Help and demos', lead: 'Short videos that show how each part of the Research Hub works. Each one is narrated and captioned, so you can watch with the sound on or off.',
     start: 'Start here', more: 'One feature at a time', steps: 'Read the steps', len: s => (s < 60 ? `${s} seconds` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`),
     video: t => `Demo video: ${t}`, contact: 'Still stuck? Email', nav: 'Help and demos', en_only: '' },
-  fr: { eyebrow: 'Aide', h1: 'Aide et démonstrations', lead: 'De courtes vidéos qui montrent le fonctionnement de chaque partie du Carrefour de recherche. Chacune est narrée et sous-titrée : regardez-la avec ou sans le son.',
+  fr: { eyebrow: 'Aide', h1: 'Aide et démonstrations', lead: 'De courtes vidéos qui montrent le fonctionnement de chaque partie du Portail de recherche. Chacune est narrée et sous-titrée : regardez-la avec ou sans le son.',
     start: 'Commencez ici', more: 'Une fonction à la fois', steps: 'Lire les étapes', len: s => (s < 60 ? `${s} secondes` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`),
     video: t => `Vidéo de démonstration : ${t}`, contact: 'Encore une question? Écrivez à', nav: 'Aide et démonstrations' },
 };

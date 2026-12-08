@@ -15,7 +15,7 @@ const ORIGINS = (Deno.env.get("OUTLOOK_ALLOWED_ORIGINS") ??
 
 // What the assistant says when asked for advice, solutions or interpretation. Change the wording here only.
 const DECLINE_EN = "I can share what the Research Hub's data shows, but I'm not able to interpret it or recommend a course of action. If there's a figure or trend you'd like to see, I'm happy to pull it up.";
-const DECLINE_FR = "Je peux vous présenter ce que montrent les données du Carrefour de recherche, mais je ne suis pas en mesure de les interpréter ni de recommander une marche à suivre. S'il y a un chiffre ou une tendance que vous aimeriez voir, je vous le trouverai avec plaisir.";
+const DECLINE_FR = "Je peux vous présenter ce que montrent les données du Portail de recherche, mais je ne suis pas en mesure de les interpréter ni de recommander une marche à suivre. S'il y a un chiffre ou une tendance que vous aimeriez voir, je vous le trouverai avec plaisir.";
 
 const RULES = `You answer questions inside the AIA Canada Research Hub, using only the figures provided in the conversation: AIA Canada research reports, the Outlook Study 2025, and Statistics Canada and Bank of Canada economic data.
 Every number must come from those figures, with the figure reference in square brackets. If the figures cannot answer the question, say so. Connections across sources are context, not proof of cause.

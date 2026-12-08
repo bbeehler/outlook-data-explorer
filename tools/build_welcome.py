@@ -43,7 +43,7 @@ FEATURES = [
     (ICON('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'), 'Explore every chart', 'Explorez chaque graphique',
      'See the numbers behind any chart, switch to a table, copy the data or download it.', 'Voyez les chiffres derrière chaque graphique, passez au tableau, copiez les données ou téléchargez-les.'),
     (ICON('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>'), 'Ask a question', 'Posez une question',
-     'Ask in plain language and get an answer drawn only from the hub’s data, with its sources.', 'Posez votre question en langage clair et obtenez une réponse tirée uniquement des données du carrefour, avec ses sources.'),
+     'Ask in plain language and get an answer drawn only from the hub’s data, with its sources.', 'Posez votre question en langage clair et obtenez une réponse tirée uniquement des données du portail, avec ses sources.'),
     (ICON('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'), 'Build your own report', 'Créez votre propre rapport',
      'Collect the charts that matter to you and download them as a PDF or PowerPoint for your next meeting.', 'Recueillez les graphiques qui comptent pour vous et téléchargez-les en PDF ou en PowerPoint pour votre prochaine réunion.'),
 ]
@@ -51,7 +51,7 @@ STEPS = [
     ('Sign in with your email', 'Connectez-vous avec votre courriel', 'Go to research.aiacanada.com and enter your work email. We email you a sign-in code. There is no password to remember.', 'Rendez-vous à research.aiacanada.com et entrez votre courriel professionnel. Nous vous envoyons un code de connexion. Aucun mot de passe à retenir.'),
     ('Pick a report', 'Choisissez un rapport', 'Every report is on the home page. Open one to see its summary, key findings and sections.', 'Tous les rapports se trouvent sur la page d’accueil. Ouvrez-en un pour voir son résumé, ses faits saillants et ses sections.'),
     ('Explore any chart', 'Explorez un graphique', 'Switch between Chart and Table, show or hide a series, and copy or download the numbers.', 'Passez du graphique au tableau, affichez ou masquez une série, puis copiez ou téléchargez les chiffres.'),
-    ('Ask the data', 'Interrogez les données', 'Ask a question in plain language. The answer reports what the hub’s data shows and names the chart behind each number.', 'Posez une question en langage clair. La réponse présente ce que montrent les données du carrefour et indique le graphique derrière chaque chiffre.'),
+    ('Ask the data', 'Interrogez les données', 'Ask a question in plain language. The answer reports what the hub’s data shows and names the chart behind each number.', 'Posez une question en langage clair. La réponse présente ce que montrent les données du portail et indique le graphique derrière chaque chiffre.'),
     ('Build your own report', 'Créez votre propre rapport', 'Add charts to Report Studio, arrange them on pages with your own notes, and download a PDF or PowerPoint.', 'Ajoutez des graphiques au Studio de rapports, disposez-les sur des pages avec vos notes et téléchargez un PDF ou un PowerPoint.'),
 ]
 
@@ -195,7 +195,7 @@ section.band {{ padding: 56px 0; }}
 <a class="skip" href="#main" data-fr="Aller au contenu">Skip to content</a>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="../" aria-label="AIA Canada Research Hub: home" data-fr-aria-label="Carrefour de recherche d’AIA Canada : accueil"><img src="../assets/aia-canada-reverse.png" alt="AIA Canada" width="1200" height="1289">{t('Research Hub', 'Carrefour de recherche')}</a>
+    <a class="brand" href="../" aria-label="AIA Canada Research Hub: home" data-fr-aria-label="Portail de recherche d’AIA Canada : accueil"><img src="../assets/aia-canada-reverse.png" alt="AIA Canada" width="1200" height="1289">{t('Research Hub', 'Portail de recherche')}</a>
     <button type="button" class="lang" id="lang" aria-label="Voir cette page en français" lang="fr">FR</button>
     <a class="btn btn-line" href="../#signin" data-fr="Se connecter">Sign in</a>
   </div>
@@ -207,16 +207,16 @@ section.band {{ padding: 56px 0; }}
     <div class="hero-copy">
       {t('A message from our President and CEO', 'Un message de notre présidente et chef de la direction', 'span', 'eyebrow')}
       <h1 data-fr-html="Vous nous avez dit ce dont vous aviez besoin. <em>Le voici.</em>">You told us what you needed. <em>Here it is.</em></h1>
-      {t('Emily Chung introduces the AIA Canada Research Hub: our research, the numbers behind it and the tools to put it to work, in one place.', 'Emily Chung présente le Carrefour de recherche d’AIA Canada : notre recherche, les chiffres derrière celle-ci et les outils pour la mettre à profit, au même endroit.', 'p', 'lead')}
+      {t('Emily Chung introduces the AIA Canada Research Hub: our research, the numbers behind it and the tools to put it to work, in one place.', 'Emily Chung présente le Portail de recherche d’AIA Canada : notre recherche, les chiffres derrière celle-ci et les outils pour la mettre à profit, au même endroit.', 'p', 'lead')}
       <div class="ctas">
-        <a class="btn btn-red" href="../#signin" data-fr="Se connecter au carrefour">Sign in to the hub</a>
+        <a class="btn btn-red" href="../#signin" data-fr="Se connecter au portail">Sign in to the hub</a>
         <a class="btn btn-line" href="#demos" data-fr="Voir les démonstrations">Watch the demos</a>
-        <a class="btn btn-line" href="#how" data-fr="Comment utiliser le carrefour">How to use the hub</a>
+        <a class="btn btn-line" href="#how" data-fr="Comment utiliser le portail">How to use the hub</a>
       </div>
       {t('Included with your AIA Canada membership. Available in English and French.', 'Inclus dans votre adhésion à AIA Canada. Offert en français et en anglais.', 'p', 'note')}
     </div>
     <figure class="player">
-      <video id="intro" controls playsinline preload="metadata" width="1080" height="1920" poster="emily-chung.jpg?v={VER}" aria-label="Emily Chung, President and CEO of AIA Canada, introduces the Research Hub" data-fr-aria-label="Emily Chung, présidente et chef de la direction d’AIA Canada, présente le Carrefour de recherche">
+      <video id="intro" controls playsinline preload="metadata" width="1080" height="1920" poster="emily-chung.jpg?v={VER}" aria-label="Emily Chung, President and CEO of AIA Canada, introduces the Research Hub" data-fr-aria-label="Emily Chung, présidente et chef de la direction d’AIA Canada, présente le Portail de recherche">
         <source src="emily-chung.mp4?v={VER}" type="video/mp4">
         <track kind="captions" src="emily-chung.en.vtt?v={VER}" srclang="en" label="English" default>
         <track kind="subtitles" src="emily-chung.fr.vtt?v={VER}" srclang="fr" label="Français">
@@ -263,11 +263,11 @@ section.band {{ padding: 56px 0; }}
 
 <section class="band" id="how" aria-labelledby="howH">
   <div class="wrap">
-    <div class="sec-head">{t('Getting started', 'Pour commencer', 'span', 'kicker')}{t('How to use the hub', 'Comment utiliser le carrefour', 'h2', '', 'id="howH"')}{t('Five steps from signing in to your own report.', 'Cinq étapes, de la connexion à votre propre rapport.', 'p')}</div>
+    <div class="sec-head">{t('Getting started', 'Pour commencer', 'span', 'kicker')}{t('How to use the hub', 'Comment utiliser le portail', 'h2', '', 'id="howH"')}{t('Five steps from signing in to your own report.', 'Cinq étapes, de la connexion à votre propre rapport.', 'p')}</div>
     <ol class="steps">
       {''.join(f'<li><div>{t(a, b, "b")}{t(c, d)}</div></li>' for a, b, c, d in STEPS)}
     </ol>
-    <p class="more" data-fr-html="Une fois connecté, vous trouverez le guide complet sous <a href=&quot;../#howto&quot;>Comment utiliser le carrefour</a> et toutes les vidéos sous <a href=&quot;../#help&quot;>Aide et démonstrations</a>, dans le menu de gauche.">Once you are signed in, the full guide is under <a href="../#howto">How to use the hub</a> and every video is under <a href="../#help">Help and demos</a>, in the left menu.</p>
+    <p class="more" data-fr-html="Une fois connecté, vous trouverez le guide complet sous <a href=&quot;../#howto&quot;>Comment utiliser le portail</a> et toutes les vidéos sous <a href=&quot;../#help&quot;>Aide et démonstrations</a>, dans le menu de gauche.">Once you are signed in, the full guide is under <a href="../#howto">How to use the hub</a> and every video is under <a href="../#help">Help and demos</a>, in the left menu.</p>
   </div>
 </section>
 
@@ -275,7 +275,7 @@ section.band {{ padding: 56px 0; }}
   <div class="wrap close-in">
     <div>{t('Included with your membership', 'Inclus dans votre adhésion', 'h2', '', 'id="closeH"')}{t('AIA Canada members sign in with their work email. Not a member yet? See the ways to get access.', 'Les membres d’AIA Canada se connectent avec leur courriel professionnel. Pas encore membre? Voyez les façons d’obtenir l’accès.', 'p')}</div>
     <div class="ctas">
-      <a class="btn btn-red" href="../#signin" data-fr="Se connecter au carrefour">Sign in to the hub</a>
+      <a class="btn btn-red" href="../#signin" data-fr="Se connecter au portail">Sign in to the hub</a>
       <a class="btn btn-line" href="../#plans" data-fr="Obtenir l’accès">Get access</a>
     </div>
   </div>
@@ -291,7 +291,7 @@ section.band {{ padding: 56px 0; }}
       <address>180 Elgin St, Suite 1400<br>Ottawa, ON K2P 2K3<br><a href="tel:+18008082920" data-fr="Sans frais : 1-800-808-2920">Toll free: 1-800-808-2920</a><br><a href="mailto:info@aiacanada.com">info@aiacanada.com</a></address>
     </div>
     <div class="ft-col"><h3>AIA Canada</h3><ul><li><a href="https://www.aiacanada.com/">aiacanada.com</a></li><li><a href="https://join.aiacanada.com/" data-fr="Devenir membre">Become a member</a></li><li><a href="https://join.aiacanada.com/join-aia-canada/become-an-industry-engagement-network-affiliate" data-fr="Devenir affilié">Become an affiliate</a></li><li><a href="https://www.aiacanada.com/media/media-kit/" data-fr="Trousse média">Media kit</a></li></ul></div>
-    <div class="ft-col"><h3 data-fr="Carrefour de recherche">Research Hub</h3><ul><li><a href="./" aria-current="page" data-fr="Mot de bienvenue et démonstrations">Welcome and demos</a></li><li><a href="../#plans" data-fr="Obtenir l’accès">Get access</a></li><li><a href="../#reports" data-fr="Rapports dans le carrefour">Reports in the hub</a></li><li><a href="../#signin" data-fr="Se connecter">Sign in</a></li><li><a href="mailto:brian.beehler@aiacanada.com" data-fr="Nous joindre">Contact us</a></li></ul></div>
+    <div class="ft-col"><h3 data-fr="Portail de recherche">Research Hub</h3><ul><li><a href="./" aria-current="page" data-fr="Mot de bienvenue et démonstrations">Welcome and demos</a></li><li><a href="../#plans" data-fr="Obtenir l’accès">Get access</a></li><li><a href="../#reports" data-fr="Rapports dans le portail">Reports in the hub</a></li><li><a href="../#signin" data-fr="Se connecter">Sign in</a></li><li><a href="mailto:brian.beehler@aiacanada.com" data-fr="Nous joindre">Contact us</a></li></ul></div>
     <div class="ft-col"><h3 data-fr="Notre famille">Our family</h3><ul><li><a href="https://www.ccif.ca/">CCIF</a></li><li><a href="https://www.i-car.ca/">I-CAR Canada</a></li></ul></div>
   </div>
   <div class="ft-bottom"><span data-fr="© <!--y--> Association des industries de l’automobile du Canada. Tous droits réservés.">© <!--y--> Automotive Industries Association of Canada. All rights reserved.</span><a href="https://aiacanada.com/privacy-policy/" data-fr="Politique de confidentialité">Privacy policy</a></div>
@@ -312,7 +312,7 @@ section.band {{ padding: 56px 0; }}
     document.querySelectorAll('[data-fr]').forEach(function (el) {{ if (el.dataset.en === undefined) el.dataset.en = el.textContent; el.textContent = fr ? el.dataset.fr : el.dataset.en; }});
     document.querySelectorAll('[data-fr-html]').forEach(function (el) {{ if (el.dataset.enHtml === undefined) el.dataset.enHtml = el.innerHTML; el.innerHTML = fr ? el.dataset.frHtml : el.dataset.enHtml; }});
     document.querySelectorAll('[data-fr-aria-label]').forEach(function (el) {{ if (el.dataset.enAria === undefined) el.dataset.enAria = el.getAttribute('aria-label'); el.setAttribute('aria-label', fr ? el.dataset.frAriaLabel : el.dataset.enAria); }});
-    document.title = fr ? 'Bienvenue au Carrefour de recherche d’AIA Canada' : 'Welcome to the AIA Canada Research Hub';
+    document.title = fr ? 'Bienvenue au Portail de recherche d’AIA Canada' : 'Welcome to the AIA Canada Research Hub';
     btn.textContent = fr ? 'EN' : 'FR'; btn.lang = fr ? 'en' : 'fr'; btn.setAttribute('aria-label', fr ? 'View this page in English' : 'Voir cette page en français');
     document.querySelectorAll('video.clip-v').forEach(function (v) {{
       var want = '../assets/help/' + v.dataset.id + '-' + lang + '.mp4?v=' + VER, s = v.querySelector('source');
