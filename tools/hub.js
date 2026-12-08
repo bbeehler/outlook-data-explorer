@@ -126,6 +126,13 @@ function railReport(t) {
   const subs = open ? TOPICS.filter(x => x.parent === t.id).map(x => railButton(x, 'sub')) : [];
   return [railButton(t, 'rep' + (open ? ' open' : '')), ...subs];
 }
+// opens the "How to use the hub" guide on the home page (left-menu shortcut and footer link)
+function openHowTo(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+    closeNav(); if (current !== TOPICS[0].id) go(TOPICS[0].id);
+    setTimeout(() => { const d = document.getElementById('howto'); if (!d) return; d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true }); }, 60);
+}
+
 function render() {
   closePop();
   RSEQ++;
@@ -155,10 +162,7 @@ function render() {
     h('button', { type: 'button', class: 'pub', 'aria-current': String(current === 'provinces'), onclick: () => { closeNav(); go('provinces'); } }, h('span', { class: 'rname' }, 'Vehicles by province')),
     h('button', { type: 'button', class: 'pub', 'aria-current': String(current === 'jobs'), onclick: () => { closeNav(); go('jobs'); } }, h('span', { class: 'rname' }, 'Auto care jobs')));
   // shortcut under Home: opens the "How to use the hub" guide at the bottom of the home page
-  const howLink = h('button', { type: 'button', class: 'rail-sub', title: 'How to use the hub', onclick: () => {
-    closeNav(); if (current !== TOPICS[0].id) go(TOPICS[0].id);
-    setTimeout(() => { const d = document.getElementById('howto'); if (!d) return; d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true }); }, 60);
-  } }, h('span', { class: 'rname' }, 'How to use the hub'));
+  const howLink = h('button', { type: 'button', class: 'rail-sub', title: 'How to use the hub', onclick: openHowTo }, h('span', { class: 'rname' }, 'How to use the hub'));
   const helpLink = h('button', { type: 'button', class: 'rail-sub', 'aria-current': String(current === 'help'), onclick: () => { closeNav(); go('help'); } }, h('span', { class: 'rname' }, 'Help and demos'));
   // My tools: the person's own workspace, in plain view (these are also in the account menu)
   const toolBtns = [];

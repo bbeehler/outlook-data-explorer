@@ -966,6 +966,12 @@ a.sp-tile:focus-visible{outline:3px solid var(--focus,var(--accent));outline-off
 .rail-sub[aria-current="true"]{font-weight:800;color:var(--ink)}
 @media print{.help-v{display:none}}
 
+/* site footer on signed-in pages (the signed-out page has its own copy inside the landing) */
+#appFoot{margin-top:28px}
+body.is-gated #appFoot{display:none}
+@media print{#appFoot{display:none}}
+#appFoot .ft-bottom{padding-right:120px}
+
 @media (max-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .topics, .lcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2667,7 +2673,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-08 13:54';
+const HUB_VERSION = '2026-12-08 14:00';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -2796,6 +2802,13 @@ function railReport(t) {
   const subs = open ? TOPICS.filter(x => x.parent === t.id).map(x => railButton(x, 'sub')) : [];
   return [railButton(t, 'rep' + (open ? ' open' : '')), ...subs];
 }
+// opens the "How to use the hub" guide on the home page (left-menu shortcut and footer link)
+function openHowTo(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+    closeNav(); if (current !== TOPICS[0].id) go(TOPICS[0].id);
+    setTimeout(() => { const d = document.getElementById('howto'); if (!d) return; d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true }); }, 60);
+}
+
 function render() {
   closePop();
   RSEQ++;
@@ -2825,10 +2838,7 @@ function render() {
     h('button', { type: 'button', class: 'pub', 'aria-current': String(current === 'provinces'), onclick: () => { closeNav(); go('provinces'); } }, h('span', { class: 'rname' }, 'Vehicles by province')),
     h('button', { type: 'button', class: 'pub', 'aria-current': String(current === 'jobs'), onclick: () => { closeNav(); go('jobs'); } }, h('span', { class: 'rname' }, 'Auto care jobs')));
   // shortcut under Home: opens the "How to use the hub" guide at the bottom of the home page
-  const howLink = h('button', { type: 'button', class: 'rail-sub', title: 'How to use the hub', onclick: () => {
-    closeNav(); if (current !== TOPICS[0].id) go(TOPICS[0].id);
-    setTimeout(() => { const d = document.getElementById('howto'); if (!d) return; d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true }); }, 60);
-  } }, h('span', { class: 'rname' }, 'How to use the hub'));
+  const howLink = h('button', { type: 'button', class: 'rail-sub', title: 'How to use the hub', onclick: openHowTo }, h('span', { class: 'rname' }, 'How to use the hub'));
   const helpLink = h('button', { type: 'button', class: 'rail-sub', 'aria-current': String(current === 'help'), onclick: () => { closeNav(); go('help'); } }, h('span', { class: 'rname' }, 'Help and demos'));
   // My tools: the person's own workspace, in plain view (these are also in the account menu)
   const toolBtns = [];
@@ -5233,8 +5243,15 @@ function placeSponsors() {
   if (current === 'sponsors') return;                       // the admin page shows them already
   const strip = sponsorStrip(); if (strip) main.append(strip);
 }
-{ const drawPage = render;                                   // every page render ends by placing the strip
-  render = function () { const out = drawPage.apply(this, arguments); try { placeSponsors(); } catch (e) { /* never break a page over the strip */ } return out; }; }
+// signed in: the site footer sits under the whole page (menu and content), on every page
+function placeFooter() {
+  if (document.body.classList.contains('is-gated')) return;
+  if (document.getElementById('appFoot')) return;
+  const f = siteFooter(true); f.id = 'appFoot';
+  document.querySelector('.wrap').insertAdjacentElement('afterend', f);
+}
+{ const drawPage = render;                                   // every page render ends by placing the strip and the footer
+  render = function () { const out = drawPage.apply(this, arguments); try { placeSponsors(); placeFooter(); } catch (e) { /* never break a page over the strip */ } return out; }; }
 // signed out: a slot on the landing page, between the Join AIA Canada band and the pricing tables
 function landingSponsors() {
   const slot = h('div', { class: 'lp-sponsors' });
@@ -5777,8 +5794,8 @@ function renderLanding(box, info = {}) {
   box.append(siteFooter());
 }
 // Footer in the style of aiacanada.com: who we are, how to reach us, where to go next
-function siteFooter() {
-  const col = (title, links) => h('div', { class: 'ft-col' }, h('h3', {}, title), h('ul', {}, links.map(([t, u]) => h('li', {}, h('a', { href: u }, t)))));
+function siteFooter(signedIn) {
+  const col = (title, links) => h('div', { class: 'ft-col' }, h('h3', {}, title), h('ul', {}, links.map(([t, u, fn]) => h('li', {}, h('a', fn ? { href: u, onclick: fn } : { href: u }, t)))));
   return h('footer', { class: 'site-foot' },
     h('div', { class: 'ft-in' },
       h('div', { class: 'ft-brand' },
@@ -5788,7 +5805,9 @@ function siteFooter() {
         h('address', {}, '180 Elgin St, Suite 1400', h('br'), 'Ottawa, ON K2P 2K3', h('br'),
           h('a', { href: 'tel:+18008082920' }, 'Toll free: 1-800-808-2920'), h('br'), h('a', { href: 'mailto:info@aiacanada.com' }, 'info@aiacanada.com'))),
       col('AIA Canada', [['aiacanada.com', 'https://www.aiacanada.com/'], ['Become a member', JOIN_URL], ['Become an affiliate', AFFILIATE_URL], ['Media kit', 'https://www.aiacanada.com/media/media-kit/']]),
-      col('Research Hub', [['Welcome and demos', 'welcome/'], ['Get access', '#plans'], ['Reports in the hub', '#reports'], ['Sign in', '#signin'], ['Contact us', 'mailto:' + CFG.contactEmail]]),
+      col('Research Hub', signedIn
+        ? [['Welcome and demos', 'welcome/'], ['How to use the hub', '#home', ev => openHowTo(ev)], ['Help and demos', '#help', ev => { ev.preventDefault(); go('help'); scrollTo({ top: 0 }); }], ['Contact us', 'mailto:' + CFG.contactEmail]]
+        : [['Welcome and demos', 'welcome/'], ['Get access', '#plans'], ['Reports in the hub', '#reports'], ['Sign in', '#signin'], ['Contact us', 'mailto:' + CFG.contactEmail]]),
       col('Our family', [['CCIF', 'https://www.ccif.ca/'], ['I-CAR Canada', 'https://www.i-car.ca/']])),
     h('div', { class: 'ft-bottom' }, h('span', {}, `\u00a9 ${new Date().getFullYear()} Automotive Industries Association of Canada. All rights reserved.`),
       h('a', { href: 'https://aiacanada.com/privacy-policy/' }, 'Privacy policy')));

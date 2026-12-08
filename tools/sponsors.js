@@ -32,8 +32,15 @@ function placeSponsors() {
   if (current === 'sponsors') return;                       // the admin page shows them already
   const strip = sponsorStrip(); if (strip) main.append(strip);
 }
-{ const drawPage = render;                                   // every page render ends by placing the strip
-  render = function () { const out = drawPage.apply(this, arguments); try { placeSponsors(); } catch (e) { /* never break a page over the strip */ } return out; }; }
+// signed in: the site footer sits under the whole page (menu and content), on every page
+function placeFooter() {
+  if (document.body.classList.contains('is-gated')) return;
+  if (document.getElementById('appFoot')) return;
+  const f = siteFooter(true); f.id = 'appFoot';
+  document.querySelector('.wrap').insertAdjacentElement('afterend', f);
+}
+{ const drawPage = render;                                   // every page render ends by placing the strip and the footer
+  render = function () { const out = drawPage.apply(this, arguments); try { placeSponsors(); placeFooter(); } catch (e) { /* never break a page over the strip */ } return out; }; }
 // signed out: a slot on the landing page, between the Join AIA Canada band and the pricing tables
 function landingSponsors() {
   const slot = h('div', { class: 'lp-sponsors' });
