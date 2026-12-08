@@ -51,8 +51,8 @@ Deno.serve(async (req) => {
       const s = await stripe("POST", "checkout/sessions", {
         ...common, mode: "payment", customer_creation: "always", invoice_creation: { enabled: true, invoice_data: { custom_fields: [{ name: fr ? "No TPS/TVH" : "GST/HST No.", value: GST_HST_NO }] } },
         line_items: [{ quantity: 1, price_data: { currency: CURRENCY, unit_amount: PRICES.report, tax_behavior: "exclusive",
-          product_data: { name: fr ? `${name} (rapport de recherche d’AIA Canada)` : `${name} (AIA Canada research report)`, tax_code: TAX_CODE,
-            description: fr ? `${ACCESS_DAYS} jours d’accès au Portail de recherche d’AIA Canada : le rapport complet en PDF, les graphiques interactifs et Interroger les données.`
+          product_data: { name: fr ? `${name} (rapport de recherche de l’AIA Canada)` : `${name} (AIA Canada research report)`, tax_code: TAX_CODE,
+            description: fr ? `${ACCESS_DAYS} jours d’accès au Portail de recherche de l’AIA Canada : le rapport complet en PDF, les graphiques interactifs et Interroger les données.`
               : `${ACCESS_DAYS} days of access in the AIA Canada Research Hub: the full report as a PDF, interactive charts and Ask the data.` } } }],
         metadata: { plan: "report", report_key: key },
         payment_intent_data: { metadata: { plan: "report", report_key: key } },

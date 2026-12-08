@@ -196,7 +196,7 @@ section.band {{ padding: 56px 0; }}
 <a class="skip" href="#main" data-fr="Aller au contenu">Skip to content</a>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="../" aria-label="AIA Canada Research Hub: home" data-fr-aria-label="Portail de recherche d’AIA Canada : accueil"><img src="../assets/aia-canada-reverse.png" alt="AIA Canada" width="1200" height="1289">{t('Research Hub', 'Portail de recherche')}</a>
+    <a class="brand" href="../" aria-label="AIA Canada Research Hub: home" data-fr-aria-label="Portail de recherche de l’AIA Canada : accueil"><img src="../assets/aia-canada-reverse.png" alt="AIA Canada" width="1200" height="1289">{t('Research Hub', 'Portail de recherche')}</a>
     <button type="button" class="lang" id="lang" aria-label="Voir cette page en français" lang="fr">FR</button>
     <a class="btn btn-line" href="../#signin" data-fr="Se connecter">Sign in</a>
   </div>
@@ -206,24 +206,24 @@ section.band {{ padding: 56px 0; }}
 <section class="hero">
   <div class="wrap hero-in">
     <div class="hero-copy">
-      {t('A message from our President and CEO', 'Un message de notre présidente et chef de la direction', 'span', 'eyebrow')}
+      {t('A message from our President and CEO', 'Un message de notre présidente & directrice générale', 'span', 'eyebrow')}
       <h1 data-fr-html="Vous nous avez dit ce dont vous aviez besoin. <em>Le voici.</em>">You told us what you needed. <em>Here it is.</em></h1>
-      {t('Emily Chung introduces the AIA Canada Research Hub: our research, the numbers behind it and the tools to put it to work, in one place.', 'Emily Chung présente le Portail de recherche d’AIA Canada : notre recherche, les chiffres derrière celle-ci et les outils pour la mettre à profit, au même endroit.', 'p', 'lead')}
+      {t('Emily Chung introduces the AIA Canada Research Hub: our research, the numbers behind it and the tools to put it to work, in one place.', 'Emily Chung présente le Portail de recherche de l’AIA Canada : notre recherche, les chiffres derrière celle-ci et les outils pour la mettre à profit, au même endroit.', 'p', 'lead')}
       <div class="ctas">
         <a class="btn btn-red" href="../#signin" data-fr="Se connecter au portail">Sign in to the hub</a>
         <a class="btn btn-line" href="#demos" data-fr="Voir les démonstrations">Watch the demos</a>
         <a class="btn btn-line" href="#how" data-fr="Comment utiliser le portail">How to use the hub</a>
       </div>
-      {t('Included with your AIA Canada membership. Available in English and French.', 'Inclus dans votre adhésion à AIA Canada. Offert en français et en anglais.', 'p', 'note')}
+      {t('Included with your AIA Canada membership. Available in English and French.', 'Inclus dans votre adhésion à l’AIA Canada. Offert en français et en anglais.', 'p', 'note')}
     </div>
     <figure class="player">
-      <video id="intro" controls playsinline preload="metadata" width="1080" height="1920" poster="emily-chung.jpg?v={VER}" aria-label="Emily Chung, President and CEO of AIA Canada, introduces the Research Hub" data-fr-aria-label="Emily Chung, présidente et chef de la direction d’AIA Canada, présente le Portail de recherche">
+      <video id="intro" controls playsinline preload="metadata" width="1080" height="1920" poster="emily-chung.jpg?v={VER}" aria-label="Emily Chung, President and CEO of AIA Canada, introduces the Research Hub" data-fr-aria-label="Emily Chung, présidente & directrice générale de l’AIA Canada, présente le Portail de recherche">
         <source src="emily-chung.mp4?v={VER}" type="video/mp4">
         <track kind="captions" src="emily-chung.en.vtt?v={VER}" srclang="en" label="English" default>
         <track kind="subtitles" src="emily-chung.fr.vtt?v={VER}" srclang="fr" label="Français">
         <a href="emily-chung.mp4">Download the video</a>
       </video>
-      <figcaption><b>Emily Chung</b>{t('President and CEO, AIA Canada', 'Présidente et chef de la direction, AIA Canada', 'span', 'role')}{t('1 min 13 s · Captions in English, subtitles in French', '1 min 13 s · Vidéo en anglais, sous-titres en français', 'span', 'meta')}</figcaption>
+      <figcaption><b>Emily Chung</b>{t('President and CEO, AIA Canada', 'Présidente & directrice générale, AIA Canada', 'span', 'role')}{t('1 min 13 s · Captions in English, subtitles in French', '1 min 13 s · Vidéo en anglais, sous-titres en français', 'span', 'meta')}</figcaption>
     </figure>
   </div>
 </section>
@@ -232,7 +232,7 @@ section.band {{ padding: 56px 0; }}
   <div class="wrap">
     <blockquote>
       <p data-fr="« Je crois vraiment que lorsque nos membres sont bien informés, toute l’industrie en sort plus forte. »">“I really believe that when our members have good information, the whole industry gets stronger.”</p>
-      <footer><span id="saidH">Emily Chung</span>, {t('President and CEO, AIA Canada', 'présidente et chef de la direction, AIA Canada')}</footer>
+      <footer><span id="saidH">Emily Chung</span>, {t('President and CEO, AIA Canada', 'présidente & directrice générale, AIA Canada')}</footer>
     </blockquote>
     <details class="transcript">
       <summary data-fr="Lire la transcription de la vidéo">Read the video transcript</summary>
@@ -274,7 +274,7 @@ section.band {{ padding: 56px 0; }}
 
 <section class="close" aria-labelledby="closeH">
   <div class="wrap close-in">
-    <div>{t('Included with your membership', 'Inclus dans votre adhésion', 'h2', '', 'id="closeH"')}{t('AIA Canada members sign in with their work email. Not a member yet? See the ways to get access.', 'Les membres d’AIA Canada se connectent avec leur courriel professionnel. Pas encore membre? Voyez les façons d’obtenir l’accès.', 'p')}</div>
+    <div>{t('Included with your membership', 'Inclus dans votre adhésion', 'h2', '', 'id="closeH"')}{t('AIA Canada members sign in with their work email. Not a member yet? See the ways to get access.', 'Les membres de l’AIA Canada se connectent avec leur courriel professionnel. Pas encore membre? Voyez les façons d’obtenir l’accès.', 'p')}</div>
     <div class="ctas">
       <a class="btn btn-red" href="../#signin" data-fr="Se connecter au portail">Sign in to the hub</a>
       <a class="btn btn-line" href="../#plans" data-fr="Obtenir l’accès">Get access</a>
@@ -314,7 +314,7 @@ section.band {{ padding: 56px 0; }}
     document.querySelectorAll('[data-fr]').forEach(function (el) {{ if (el.dataset.en === undefined) el.dataset.en = el.textContent; el.textContent = fr ? el.dataset.fr : el.dataset.en; }});
     document.querySelectorAll('[data-fr-html]').forEach(function (el) {{ if (el.dataset.enHtml === undefined) el.dataset.enHtml = el.innerHTML; el.innerHTML = fr ? el.dataset.frHtml : el.dataset.enHtml; }});
     document.querySelectorAll('[data-fr-aria-label]').forEach(function (el) {{ if (el.dataset.enAria === undefined) el.dataset.enAria = el.getAttribute('aria-label'); el.setAttribute('aria-label', fr ? el.dataset.frAriaLabel : el.dataset.enAria); }});
-    document.title = fr ? 'Bienvenue au Portail de recherche d’AIA Canada' : 'Welcome to the AIA Canada Research Hub';
+    document.title = fr ? 'Bienvenue au Portail de recherche de l’AIA Canada' : 'Welcome to the AIA Canada Research Hub';
     btn.textContent = fr ? 'EN' : 'FR'; btn.lang = fr ? 'en' : 'fr'; btn.setAttribute('aria-label', fr ? 'View this page in English' : 'Voir cette page en français');
     document.querySelectorAll('video.clip-v').forEach(function (v) {{
       var want = '../assets/help/' + v.dataset.id + '-' + lang + '.mp4?v=' + VER, s = v.querySelector('source');

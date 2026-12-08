@@ -19,7 +19,7 @@ const HELP_CLIPS = [
    "t": "Tour d’horizon du Portail de recherche",
    "s": 70,
    "steps": [
-    "Toute la recherche d’AIA Canada au même endroit.",
+    "Toute la recherche de l’AIA Canada au même endroit.",
     "Consultez chaque rapport sous forme de graphiques interactifs, section par section.",
     "Voyez les chiffres derrière chaque graphique, copiez-les ou téléchargez-les.",
     "Posez une question et obtenez une réponse tirée uniquement des données du portail, avec ses sources.",
@@ -71,7 +71,7 @@ const HELP_CLIPS = [
    "t": "Trouver et lire un rapport",
    "s": 51,
    "steps": [
-    "Tous les rapports de recherche d’AIA Canada offerts dans le portail se trouvent sur la page d’accueil.",
+    "Tous les rapports de recherche de l’AIA Canada offerts dans le portail se trouvent sur la page d’accueil.",
     "Ouvrez un rapport pour voir son résumé et ses sections.",
     "Chaque section regroupe les graphiques sur un même sujet.",
     "Le menu de droite présente tous les graphiques de la section. Cliquez sur un titre pour y accéder directement.",

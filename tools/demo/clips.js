@@ -12,7 +12,7 @@ const toSection = async h => { const p = h.page; await p.locator('.tcard.rcard')
 const CLIPS = {
   reports: { t: ['Find and read a report', 'Trouver et lire un rapport'], sub: [], run: async h => { const p = h.page;
     await intro(h);
-    await h.cap('Every AIA Canada research report in the hub is on the home page.', 'Tous les rapports de recherche d’AIA Canada offerts dans le portail se trouvent sur la page d’accueil.');
+    await h.cap('Every AIA Canada research report in the hub is on the home page.', 'Tous les rapports de recherche de l’AIA Canada offerts dans le portail se trouvent sur la page d’accueil.');
     await h.over('.tcard.rcard'); await h.cap('Open a report to see its summary and its sections.', 'Ouvrez un rapport pour voir son résumé et ses sections.');
     await h.click('.tcard.rcard'); await h.wait(2200);
     await h.over('.secs .tcard'); await h.cap('Each section groups the charts on one topic.', 'Chaque section regroupe les graphiques sur un même sujet.');
@@ -113,7 +113,7 @@ const CLIPS = {
 
   overview: { t: ['A quick tour of the Research Hub', 'Tour d’horizon du Portail de recherche'], sub: [], state: { answer, askDelay: 1800 }, run: async h => { const p = h.page;
     await intro(h);
-    await h.cap('All of AIA Canada’s research in one place.', 'Toute la recherche d’AIA Canada au même endroit.');
+    await h.cap('All of AIA Canada’s research in one place.', 'Toute la recherche de l’AIA Canada au même endroit.');
     await h.click('.tcard.rcard'); await h.wait(1600); await h.click('.secs .tcard'); await h.wait(1400);
     await h.cap('Read each report as interactive charts, section by section.', 'Consultez chaque rapport sous forme de graphiques interactifs, section par section.');
     const card = p.locator('#main article.card').nth(1); await p.evaluate(() => { const c = document.querySelectorAll('#main article.card')[1]; scrollTo({ top: c.getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); }); await h.wait(1000);
