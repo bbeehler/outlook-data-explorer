@@ -3,7 +3,21 @@
    phrases with a number, date or name in them. Anything not listed stays as written, which is how report content
    (titles, findings, chart labels, notes), economic data and the admin screens stay in the language they were created in.
    To add or fix a phrase, edit the lists below; nothing else in the code changes. */
-const LANG = (() => { try { const s = localStorage.getItem('hubLang'); if (s === 'fr' || s === 'en') return s; } catch (e) {} return 'en'; })();
+// A link can choose the language with ?lang=fr or ?lang=en (portail.aiacanada.com redirects to ?lang=fr).
+// The choice is saved like the EN / FR switch, then the parameter is taken out of the address bar.
+const LANG = (() => {
+  try {
+    const q = new URLSearchParams(location.search), want = (q.get('lang') || '').toLowerCase();
+    if (want === 'fr' || want === 'en') {
+      try { localStorage.setItem('hubLang', want); } catch (e) {}
+      q.delete('lang'); const rest = q.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+      return want;
+    }
+  } catch (e) {}
+  try { const s = localStorage.getItem('hubLang'); if (s === 'fr' || s === 'en') return s; } catch (e) {}
+  return 'en';
+})();
 const LOCALE = LANG === 'fr' ? 'fr-CA' : 'en-CA';
 const FR = {
  "Checking your sign-in…": "Vérification de votre connexion…", "Confirming your purchase…": "Confirmation de votre achat…",

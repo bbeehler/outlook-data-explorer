@@ -303,6 +303,7 @@ section.band {{ padding: 56px 0; }}
   var store = function (k, v) {{ try {{ if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }} catch (e) {{ return null; }} }};
   var q = (location.search.match(/[?&]lang=(en|fr)/) || [])[1];
   var lang = q || store('hubLang') || ((navigator.language || '').slice(0, 2) === 'fr' ? 'fr' : 'en');
+  if (q) store('hubLang', q);
   document.querySelectorAll('.ft-bottom span').forEach(function (s) {{ s.innerHTML = s.innerHTML.replace('<!--y-->', new Date().getFullYear()); s.dataset.fr = s.dataset.fr.replace('<!--y-->', new Date().getFullYear()); }});
   function setCaptions() {{
     var tt = intro.textTracks; for (var i = 0; i < tt.length; i++) tt[i].mode = tt[i].language === lang ? 'showing' : 'disabled';
