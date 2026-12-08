@@ -1224,6 +1224,7 @@ const FR = {
  "All of AIA Canada’s research in one place: our consumer research reports and the 2025 Outlook Study, as interactive charts you can explore, copy and ask questions about. Economic, city and provincial vehicle data are under Macro data.": "Toutes les recherches d’AIA Canada au même endroit : nos rapports de recherche auprès des consommateurs, sous forme de graphiques interactifs à explorer, à copier et à interroger. Les données économiques, par ville et sur les véhicules par province se trouvent sous Données macroéconomiques.",
  "How to use the hub": "Comment utiliser le carrefour",
  "On this page": "Sur cette page",
+ "Welcome and demos": "Mot de bienvenue et démonstrations",
  "Help and demos": "Aide et démonstrations",
  "Our Sponsors": "Nos commanditaires",
  "Thank you to our sponsors": "Merci à nos commanditaires",
@@ -2666,7 +2667,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-06 10:30';
+const HUB_VERSION = '2026-12-08 08:53';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -5787,7 +5788,7 @@ function siteFooter() {
         h('address', {}, '180 Elgin St, Suite 1400', h('br'), 'Ottawa, ON K2P 2K3', h('br'),
           h('a', { href: 'tel:+18008082920' }, 'Toll free: 1-800-808-2920'), h('br'), h('a', { href: 'mailto:info@aiacanada.com' }, 'info@aiacanada.com'))),
       col('AIA Canada', [['aiacanada.com', 'https://www.aiacanada.com/'], ['Become a member', JOIN_URL], ['Become an affiliate', AFFILIATE_URL], ['Media kit', 'https://www.aiacanada.com/media/media-kit/']]),
-      col('Research Hub', [['Get access', '#plans'], ['Reports in the hub', '#reports'], ['Sign in', '#signin'], ['Contact us', 'mailto:' + CFG.contactEmail]]),
+      col('Research Hub', [['Welcome and demos', 'welcome/'], ['Get access', '#plans'], ['Reports in the hub', '#reports'], ['Sign in', '#signin'], ['Contact us', 'mailto:' + CFG.contactEmail]]),
       col('Our family', [['CCIF', 'https://www.ccif.ca/'], ['I-CAR Canada', 'https://www.i-car.ca/']])),
     h('div', { class: 'ft-bottom' }, h('span', {}, `\u00a9 ${new Date().getFullYear()} Automotive Industries Association of Canada. All rights reserved.`),
       h('a', { href: 'https://aiacanada.com/privacy-policy/' }, 'Privacy policy')));

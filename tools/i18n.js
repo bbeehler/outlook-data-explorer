@@ -168,6 +168,7 @@ const FR = {
  "All of AIA Canada’s research in one place: our consumer research reports and the 2025 Outlook Study, as interactive charts you can explore, copy and ask questions about. Economic, city and provincial vehicle data are under Macro data.": "Toutes les recherches d’AIA Canada au même endroit : nos rapports de recherche auprès des consommateurs, sous forme de graphiques interactifs à explorer, à copier et à interroger. Les données économiques, par ville et sur les véhicules par province se trouvent sous Données macroéconomiques.",
  "How to use the hub": "Comment utiliser le carrefour",
  "On this page": "Sur cette page",
+ "Welcome and demos": "Mot de bienvenue et démonstrations",
  "Help and demos": "Aide et démonstrations",
  "Our Sponsors": "Nos commanditaires",
  "Thank you to our sponsors": "Merci à nos commanditaires",
