@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-CA">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script>/* portail.aiacanada.com is the French address: send it to the hub in French */if(location.hostname==='portail.aiacanada.com')location.replace('https://research.aiacanada.com'+location.pathname+'?lang=fr'+location.hash);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Research Hub | AIA Canada</title>
@@ -2687,7 +2687,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-08 14:17';
+const HUB_VERSION = '2026-12-08 14:18';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;

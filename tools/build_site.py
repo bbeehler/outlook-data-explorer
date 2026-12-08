@@ -100,7 +100,7 @@ rep("document.documentElement.lang = LANG === 'fr' ? 'fr-CA' : LOCALE;","documen
 head='''<!doctype html>
 <html lang="en-CA">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script>/* portail.aiacanada.com is the French address: send it to the hub in French */if(location.hostname==='portail.aiacanada.com')location.replace('https://research.aiacanada.com'+location.pathname+'?lang=fr'+location.hash);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Research Hub | AIA Canada</title>
