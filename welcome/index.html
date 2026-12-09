@@ -265,6 +265,7 @@ section.band { padding: 56px 0; }
   <div class="ft-bottom"><span data-fr="© <!--y--> Association des industries de l’automobile du Canada. Tous droits réservés.">© <!--y--> Automotive Industries Association of Canada. All rights reserved.</span><a href="https://aiacanada.com/privacy-policy/" data-fr="Politique de confidentialité">Privacy policy</a></div>
 </footer>
 
+<script src="../config.js"></script>
 <script>
 (function () {
   var VER = '202612061030', intro = document.getElementById('intro'), btn = document.getElementById('lang');
@@ -304,6 +305,21 @@ section.band { padding: 56px 0; }
     setIntro(); setCaptions();
   }
   btn.addEventListener('click', function () { lang = lang === 'fr' ? 'en' : 'fr'; store('hubLang', lang); apply(); });
+  // anonymous usage counts for the admin Reporting page: no name, email or cookie, just a random id for this tab
+  var CFG = window.AIA_EXPLORER_CONFIG || {}, sid = '';
+  try { sid = sessionStorage.getItem('hubSid'); if (!sid) { sid = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('hubSid', sid); } } catch (e) {}
+  function track(kind, item) {
+    try { if (!CFG.supabaseUrl || !window.fetch) return;
+      fetch(CFG.supabaseUrl + '/rest/v1/rpc/hub_track', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', apikey: CFG.supabaseKey },
+        body: JSON.stringify({ kind: kind, page: 'welcome', item: item || '', lang: lang, sid: sid }) }).catch(function () {});
+    } catch (e) {}
+  }
+  var once = {}; function trackOnce(kind, item) { var k = kind + '|' + (item || ''); if (once[k]) return; once[k] = 1; track(kind, item); }
+  try { if (!sessionStorage.getItem('hubWelcome')) { sessionStorage.setItem('hubWelcome', '1'); track('welcome_view'); } } catch (e) { track('welcome_view'); }
+  intro.addEventListener('play', function () { trackOnce('welcome_play'); });
+  intro.addEventListener('ended', function () { trackOnce('welcome_done'); });
+  document.querySelectorAll('a[href$="#signin"]').forEach(function (a) { a.addEventListener('click', function () { trackOnce('welcome_cta'); }); });
+  document.querySelectorAll('video.clip-v').forEach(function (v) { v.addEventListener('play', function () { trackOnce('welcome_demo', v.dataset.id); }); });
   intro.addEventListener('loadedmetadata', setCaptions);
   // one video at a time
   document.addEventListener('play', function (ev) { document.querySelectorAll('video').forEach(function (v) { if (v !== ev.target) v.pause(); }); }, true);

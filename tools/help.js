@@ -15,7 +15,7 @@ function helpCard(c, big) {
   const T = helpT(), L = LANG === 'fr' ? 'fr' : 'en', d = c[L];
   const src = `assets/help/${c.id}-${L}.mp4?v=${HELP_VER}`;
   const v = h('video', { class: 'help-v', controls: '', preload: 'none', playsinline: '', poster: `assets/help/${c.id}-${L}.jpg?v=${HELP_VER}`, 'aria-label': T.video(d.t), width: '1920', height: '1080' }, h('source', { src, type: 'video/mp4' }));
-  v.addEventListener('play', () => { document.querySelectorAll('video.help-v').forEach(o => { if (o !== v) o.pause(); }); });   // one at a time
+  v.addEventListener('play', () => { document.querySelectorAll('video.help-v').forEach(o => { if (o !== v) o.pause(); }); if (!v.dataset.counted) { v.dataset.counted = '1'; usageTrack('help_video', c.id); } });   // one at a time
   return h('article', { class: 'help-card' + (big ? ' big' : ''), id: 'help-' + c.id, 'data-noi18n': '' },
     v,
     h('div', { class: 'help-b' },

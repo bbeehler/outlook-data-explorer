@@ -65,7 +65,7 @@ function clipButton(acts, ds) {
     const res = await SB.from('hub_studio_clips').insert({ snap: isT ? rsTableSnap(ds) : rsSnap(ds) }).select('id,snap,created_at').single();
     b.disabled = false;
     if (res.error) return toast(/limit of 50/.test(res.error.message || '') ? 'Your Report Studio is full (50 charts). Remove some to add more.' : 'The chart could not be added. Try again.');
-    RS.clips.unshift(res.data); renderProfile();
+    RS.clips.unshift(res.data); renderProfile(); usageTrack('builder_add', ds.id);
     toast(isT ? 'Table added to Report Studio. Open it from your account menu.' : 'Added to Report Studio. Open it from your account menu.');
   } });
   acts.append(b);

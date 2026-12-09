@@ -82,6 +82,7 @@ async function checkoutReturn() {
 /* ---------- the landing page ---------- */
 function renderLanding(box, info = {}) {
   box.className = 'landing';
+  try { if (!sessionStorage.getItem('hubLanding')) { sessionStorage.setItem('hubLanding', '1'); usageTrack('landing_view', '', 'landing'); } } catch { /* ignore */ }
   const go = id => e => { e.preventDefault(); const el = $('#' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const ico = d => h('span', { class: 'lp-ico', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>` });
   if (info.notice) box.append(h('div', { class: 'lp-notice', role: 'status' }, info.notice));

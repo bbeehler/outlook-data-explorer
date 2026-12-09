@@ -73,7 +73,8 @@ async function loadHub() {
     { id: 'cities', name: 'Cities', label: 'Economy: Cities', group: 'economy-sec', blurb: 'Population, age, jobs, income, how people get to work and EV adoption for every census metropolitan area, from Statistics Canada.' },
     { id: 'reports', name: 'Research reports', group: 'admin', blurb: '' },
     { id: 'access', name: 'Manage access', group: 'admin', blurb: '' },
-    { id: 'sponsors', name: 'Sponsors', group: 'admin', blurb: '' });
+    { id: 'sponsors', name: 'Sponsors', group: 'admin', blurb: '' },
+    { id: 'usage', name: 'Reporting', group: 'admin', blurb: '' });
   try { await loadStudio(); studioPrefetch(); } catch { STUDIO.list = []; }
 }
 
@@ -106,7 +107,7 @@ function popButton(el) {
   el.append(h('button', { type: 'button', class: 'pop-btn', 'aria-pressed': String(on), html: (on ? POP_X : POP_ICON) + '<span>' + tr(on ? 'Close' : 'Pop out') + '</span>', onclick: e => {
     e.stopPropagation();
     if (el.classList.contains('popped')) return closePop();
-    closePop(); el.classList.add('popped'); document.body.classList.add('pop-open');
+    closePop(); el.classList.add('popped'); document.body.classList.add('pop-open'); usageTrack('chart_pop', (el.id || '').replace(/^fig-/, ''));
     const b = el.querySelector('.pop-btn'); b.innerHTML = POP_X + '<span>' + tr('Close') + '</span>'; b.setAttribute('aria-pressed', 'true');
     window.dispatchEvent(new Event('resize'));
   } }));
@@ -211,6 +212,7 @@ function render() {
   if (current === 'access') return IS_ADMIN ? renderAccess(main) : renderHome(main);
   if (current === 'reports') return IS_ADMIN ? renderReportsAdmin(main) : renderHome(main);
   if (current === 'sponsors') return IS_ADMIN ? renderSponsorsAdmin(main) : renderHome(main);
+  if (current === 'usage') return IS_ADMIN ? renderUsage(main) : renderHome(main);
   if (current === 'help') return renderHelp(main);
   if (current === 'rstudio') return renderRStudio(main);
   if (current === 'provinces' || current === 'jobs') return renderEmbedded(main, current);

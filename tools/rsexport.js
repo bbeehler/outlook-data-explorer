@@ -148,6 +148,7 @@ function rsPlan(rep) {
 
 async function rsExport(kind) {
   const rep = rsReport(); if (!rep) return;
+  usageTrack('builder_export', kind);
   if (RS.state === 'Saving…') await rsSave();
   const veil = h('div', { class: 'rs-veil', role: 'status' }, h('div', {}, tr(kind === 'pdf' ? 'Building your PDF…' : 'Building your PowerPoint…')));
   document.body.append(veil);
