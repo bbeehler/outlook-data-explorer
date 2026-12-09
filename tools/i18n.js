@@ -460,7 +460,6 @@ const FR = {
  "Super Admin": "Super administrateur",
  "Admin": "Administrateur",
  "Try a broader word such as vehicles, employment, EV, repair or prices. Or ask the question in plain language.": "Essayez un mot plus général, comme véhicules, emploi, VE, réparation ou prix. Ou posez la question en langage courant.",
- "PO Box 11356 STN H": "C. P. 11356, succ. H",
  "Ottawa, ON K2P 2K3": "Ottawa (Ontario) K2P 2K3",
  "S&P Global Mobility materials are the copyrighted property of S&P Global Mobility, represent its data and opinions as of original publication, and should not be used for financial or investment purposes. Replacement rates © IMR Inc. All rights reserved.": "Les documents de S&P Global Mobility sont la propriété protégée par le droit d’auteur de S&P Global Mobility, représentent ses données et opinions à la date de publication initiale et ne doivent pas être utilisés à des fins financières ou de placement. Taux de remplacement © IMR Inc.",
  "Next section →": "Section suivante →",
