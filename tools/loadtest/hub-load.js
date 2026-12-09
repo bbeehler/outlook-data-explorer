@@ -19,8 +19,12 @@ import { Trend, Rate } from 'k6/metrics';
 const SITE = (__ENV.SITE || 'https://research.aiacanada.com').replace(/\/$/, '');
 const SB = (__ENV.SUPABASE_URL || 'https://bbrdihxafpgexnfvkshl.supabase.co').replace(/\/$/, '');
 const KEY = __ENV.SUPABASE_KEY || 'sb_publishable_UTBDPqTfwGQF-JU-sUIFrA_-x0Xd5KL';   // public key, same one the site ships
-const PEAK = Number(__ENV.PEAK || 50);
-const MINUTES = Number(__ENV.MINUTES || 10);
+// ---- SETTINGS: in the Grafana Cloud script editor, change these two numbers for each run ----
+const DEFAULT_PEAK = 10;      // people on the site at once: 10 for the smoke test, then 150, then 300
+const DEFAULT_MINUTES = 4;    // length of the run: 4 for the smoke test, 15 for the real runs
+// ---------------------------------------------------------------------------------------------
+const PEAK = Number(__ENV.PEAK || DEFAULT_PEAK);
+const MINUTES = Number(__ENV.MINUTES || DEFAULT_MINUTES);
 const TOKENS = (__ENV.TOKENS || '').split(',').map(s => s.trim()).filter(Boolean);
 const MEMBERS = TOKENS.length ? Math.round(PEAK * 0.4) : 0;
 const VISITORS = PEAK - MEMBERS;
@@ -38,6 +42,8 @@ export const options = {
     checks: ['rate>0.99'],
   },
   userAgent: 'AIA-ResearchHub-LoadTest/1.0 (k6)',
+  // used only when the test runs in Grafana Cloud: send the traffic from Canada, like the members
+  cloud: { name: 'Research Hub launch test', distribution: { montreal: { loadZone: 'amazon:ca:montreal', percent: 100 } } },
 };
 
 const pageLoad = new Trend('page_load', true), apiCall = new Trend('api_call', true), videoStart = new Trend('video_start', true), limited = new Rate('rate_limited');

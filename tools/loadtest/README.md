@@ -36,6 +36,14 @@ A token lasts about an hour, so copy it just before the run. Treat it like a pas
 One account is enough to measure speed. Usage counts are limited to 90 a minute per account, so with one token some
 of those calls return without saving; that is expected and does not count as a failure.
 
+## Running it in Grafana Cloud instead of on your computer
+
+1. In Grafana, open **Testing & synthetics > Performance > Projects** and pick a project.
+2. **Create new test** > **Script Editor** > **Start Scripting**. Delete the example and paste in all of `hub-load.js`.
+3. Set `DEFAULT_PEAK` and `DEFAULT_MINUTES` near the top (10 and 4 for the smoke test).
+4. For signed-in members, add an environment variable named `TOKENS` in the Performance settings and paste the token there, not in the script.
+5. **Create and run**.
+
 ## Reading the result
 
 k6 prints a summary at the end. The lines that matter:
