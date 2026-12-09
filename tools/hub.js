@@ -973,7 +973,7 @@ $('#q2').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDe
 $('#q').addEventListener('input', () => { $('#q2').value = $('#q').value; });
 // Search opens from an icon in the top bar: the box drops down under the bar, and closes again when left empty.
 (function searchToggle() {
-  const mast = $('.mast'), q = $('#q'), before = $('#storeLink');
+  const mast = $('.mast'), q = $('#q'), before = $('#who');
   if (!mast || !q || !before) return;
   const btn = h('button', { type: 'button', class: 'icon-btn', id: 'searchBtn', 'aria-label': 'Search', 'aria-expanded': 'false', 'aria-controls': 'q',
     html: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' });
