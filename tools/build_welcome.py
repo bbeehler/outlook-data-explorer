@@ -116,7 +116,7 @@ img, video {{ max-width: 100%; }}
 .ctas {{ display: flex; flex-wrap: wrap; gap: 12px; }}
 .player {{ margin: 0; }}
 .player video {{ display: block; width: 100%; height: auto; aspect-ratio: 9/16; background: #0d1730; border-top: 5px solid var(--red); box-shadow: 0 24px 60px rgba(4,10,28,.55); }}
-video::cue {{ font-family: "Sofia Sans", Arial, sans-serif; font-weight: 600; background: rgba(16,24,48,.86); color: #fff; }}
+video::cue {{ font-family: "Sofia Sans", Arial, sans-serif; font-weight: 600; background: rgba(16,24,48,.86); color: #fff; font-size: 62%; white-space: pre-line; }}
 .player figcaption {{ display: grid; gap: 1px; padding: 14px 2px 0; }}
 .player figcaption b {{ font-size: 19px; font-weight: 800; }}
 .player .role {{ color: #d9e3f2; }}
@@ -223,7 +223,7 @@ section.band {{ padding: 56px 0; }}
         <track kind="subtitles" src="emily-chung.fr.vtt?v={VER}" srclang="fr" label="Français">
         <a href="emily-chung.mp4">Download the video</a>
       </video>
-      <figcaption><b>Emily Chung</b>{t('President and CEO, AIA Canada', 'Présidente & directrice générale, AIA Canada', 'span', 'role')}{t('1 min 13 s · Captions in English, subtitles in French', '1 min 13 s · Vidéo en anglais, sous-titres en français', 'span', 'meta')}</figcaption>
+      <figcaption><b>Emily Chung</b>{t('President and CEO, AIA Canada', 'Présidente & directrice générale, AIA Canada', 'span', 'role')}{t('1 min 13 s · Captions in English, subtitles in French', '1 min 44 s · Vidéo en français, avec sous-titres', 'span', 'meta')}</figcaption>
     </figure>
   </div>
 </section>
@@ -306,8 +306,22 @@ section.band {{ padding: 56px 0; }}
   var lang = q || store('hubLang') || ((navigator.language || '').slice(0, 2) === 'fr' ? 'fr' : 'en');
   if (q) store('hubLang', q);
   document.querySelectorAll('.ft-bottom span').forEach(function (s) {{ s.innerHTML = s.innerHTML.replace('<!--y-->', new Date().getFullYear()); s.dataset.fr = s.dataset.fr.replace('<!--y-->', new Date().getFullYear()); }});
+  // Emily recorded one message in each language: the French page plays her French video
+  var INTRO = {{
+    en: {{ src: 'emily-chung.mp4', poster: 'emily-chung.jpg', tracks: [['captions', 'emily-chung.en.vtt', 'en', 'English'], ['subtitles', 'emily-chung.fr.vtt', 'fr', 'Français']] }},
+    fr: {{ src: 'emily-chung-fr.mp4', poster: 'emily-chung-fr.jpg', tracks: [['captions', 'emily-chung-fr.vtt', 'fr', 'Français']] }}
+  }};
   function setCaptions() {{
     var tt = intro.textTracks; for (var i = 0; i < tt.length; i++) tt[i].mode = tt[i].language === lang ? 'showing' : 'disabled';
+  }}
+  function setIntro() {{
+    var c = INTRO[lang], s = intro.querySelector('source'), want = c.src + '?v=' + VER;
+    if (s.getAttribute('src') === want) return;
+    intro.pause(); s.setAttribute('src', want); intro.poster = c.poster + '?v=' + VER;
+    intro.querySelectorAll('track').forEach(function (t) {{ t.remove(); }});
+    c.tracks.forEach(function (t) {{ var el = document.createElement('track'); el.kind = t[0]; el.src = t[1] + '?v=' + VER; el.srclang = t[2]; el.label = t[3]; if (t[2] === lang) el.default = true; intro.appendChild(el); }});
+    var a = intro.querySelector('a'); if (a) a.href = c.src;
+    intro.load();
   }}
   function apply() {{
     var fr = lang === 'fr'; document.documentElement.lang = lang;
@@ -320,7 +334,7 @@ section.band {{ padding: 56px 0; }}
       var want = '../assets/help/' + v.dataset.id + '-' + lang + '.mp4?v=' + VER, s = v.querySelector('source');
       if (s.getAttribute('src') !== want) {{ v.pause(); s.setAttribute('src', want); v.poster = '../assets/help/' + v.dataset.id + '-' + lang + '.jpg?v=' + VER; v.load(); }}
     }});
-    setCaptions();
+    setIntro(); setCaptions();
   }}
   btn.addEventListener('click', function () {{ lang = lang === 'fr' ? 'en' : 'fr'; store('hubLang', lang); apply(); }});
   intro.addEventListener('loadedmetadata', setCaptions);
