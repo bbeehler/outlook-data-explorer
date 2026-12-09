@@ -21,7 +21,7 @@
   var li = function (t, u) { return '<li><a href="' + u + '">' + t + '</a></li>'; };
   var f = document.createElement('footer'); f.className = 'sitefoot'; f.lang = fr ? 'fr' : 'en';
   f.innerHTML = '<div class="in"><div class="brand"><a class="mark" href="https://www.aiacanada.com/"><b>AIA</b><span>Canada</span></a><p class="name">' + T.name + '</p><p class="tag">' + T.tag + '</p>'
-    + '<address>180 Elgin St, Suite 1400<br>Ottawa, ON K2P 2K3<br><a href="tel:+18008082920">' + T.toll + '</a><br><a href="mailto:info@aiacanada.com">info@aiacanada.com</a></address></div>'
+    + '<address>' + (fr ? 'C. P. 11356, succ. H' : 'PO Box 11356 STN H') + '<br>Nepean, ON K2H 7V1<br>Canada<br><a href="tel:+18008082920">' + T.toll + '</a><br><a href="mailto:info@aiacanada.com">info@aiacanada.com</a></address></div>'
     + '<div><h3>AIA Canada</h3><ul>' + li('aiacanada.com', 'https://www.aiacanada.com/') + li(T.member, 'https://join.aiacanada.com') + li(T.aff, 'https://join.aiacanada.com/join-aia-canada/become-an-industry-engagement-network-affiliate') + li(T.media, 'https://www.aiacanada.com/media/media-kit/') + '</ul></div>'
     + '<div><h3>' + T.hub + '</h3><ul>' + li(T.home, '../') + li(T.welcome, '../welcome/') + li(T.contact, 'mailto:brian.beehler@aiacanada.com') + '</ul></div>'
     + '<div><h3>' + T.family + '</h3><ul>' + li('CCIF', 'https://www.ccif.ca/') + li('I-CAR Canada', 'https://www.i-car.ca/') + '</ul></div></div>'

@@ -189,7 +189,7 @@ function siteFooter(signedIn) {
         h('a', { class: 'ft-mark', href: 'https://www.aiacanada.com/' }, h('b', {}, 'AIA'), h('span', {}, 'Canada')),
         h('p', { class: 'ft-name' }, 'Automotive Industries Association of Canada'),
         h('p', { class: 'ft-tag' }, 'We keep Canada moving.'),
-        h('address', {}, '180 Elgin St, Suite 1400', h('br'), 'Ottawa, ON K2P 2K3', h('br'),
+        h('address', {}, 'PO Box 11356 STN H', h('br'), 'Nepean, ON K2H 7V1', h('br'), 'Canada', h('br'),
           h('a', { href: 'tel:+18008082920' }, 'Toll free: 1-800-808-2920'), h('br'), h('a', { href: 'mailto:info@aiacanada.com' }, 'info@aiacanada.com'))),
       col('AIA Canada', [['aiacanada.com', 'https://www.aiacanada.com/'], ['Become a member', JOIN_URL], ['Become an affiliate', AFFILIATE_URL], ['Media kit', 'https://www.aiacanada.com/media/media-kit/']]),
       col('Research Hub', signedIn
