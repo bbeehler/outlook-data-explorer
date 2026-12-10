@@ -8,7 +8,7 @@
 //   mode "push"                crm_bridge_contacts -> HubSpot contact properties, for contacts that already exist in
 //                              HubSpot (matched by email). Never creates or deletes HubSpot contacts.
 //
-// Runs from pg_cron (snapshot, then push a few minutes later). A run is skipped if the same mode ran successfully in
+// Runs from pg_cron (snapshot, then push a few minutes later, then a second push to finish anything left). A run is skipped if the same mode ran successfully in
 // the last 20 minutes, so repeated calls are harmless. Results are written to crm_bridge_log.
 // Secrets in this project: INSIGHTLY_API_KEY (already set), HUBSPOT_TOKEN (private app token; contacts read + write).
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -16,6 +16,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const BASE = "https://api.na1.insightly.com/v3.1";
 const HS = "https://api.hubapi.com";
 const MIN_GAP_MS = 20 * 60 * 1000;
+const TIME_BUDGET_MS = 240 * 1000;   // stop well inside the function's time limit; the next run continues
 const MIN_CONTACTS = 1000;          // safety: never replace the snapshot with a suspiciously small pull
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
@@ -132,17 +133,20 @@ async function push(dry: boolean) {
     if (r.pushed_hash !== hash) todo.push({ id, email: r.email, hash, properties: p });
   }
   if (dry) return { note: `dry run: ${ids.size} HubSpot contacts, ${rows.length} snapshot rows, ${todo.length} would be updated, ${missing} not in HubSpot`, data: { hubspot: ids.size, snapshot: rows.length, to_update: todo.length, not_in_hubspot: missing } };
-  let done = 0, failed = 0, firstError = "";
-  const stamp = new Date().toISOString();
+  let done = 0, failed = 0, firstError = "", stopped = false;
+  const stamp = new Date().toISOString(), t0 = Date.now();
   for (let i = 0; i < todo.length; i += 100) {
+    if (Date.now() - t0 > TIME_BUDGET_MS) { stopped = true; break; }   // the rest is picked up by the next run
     const batch = todo.slice(i, i + 100);
     const r = await hs("/crm/v3/objects/contacts/batch/update", token, { method: "POST", body: JSON.stringify({ inputs: batch.map((b) => ({ id: b.id, properties: b.properties })) }) });
     if (!r.ok) { failed += batch.length; firstError ||= `${r.status}: ${(await r.text()).slice(0, 300)}`; continue; }
     done += batch.length;
-    for (const b of batch) await db.from("crm_bridge_contacts").update({ pushed_hash: b.hash, pushed_at: stamp }).eq("email", b.email);
+    const { error } = await db.rpc("crm_bridge_mark_pushed", { rows: batch.map((b) => ({ email: b.email, hash: b.hash })), at: stamp });
+    if (error) throw new Error("saving progress: " + error.message);
   }
   if (failed && !done) throw new Error(`HubSpot refused every update. First error ${firstError}`);
-  return { note: `${done} HubSpot contacts updated, ${failed} failed, ${missing} snapshot emails not in HubSpot${firstError ? "; first error " + firstError : ""}`, data: { hubspot: ids.size, updated: done, failed, not_in_hubspot: missing } };
+  const left = todo.length - done - failed;
+  return { partial: stopped, note: `${done} HubSpot contacts updated, ${failed} failed, ${missing} snapshot emails not in HubSpot${stopped ? `; ${left} left for the next run` : ""}${firstError ? "; first error " + firstError : ""}`, data: { hubspot: ids.size, updated: done, failed, left, not_in_hubspot: missing } };
 }
 
 Deno.serve(async (req) => {
@@ -153,7 +157,11 @@ Deno.serve(async (req) => {
   if (last && Date.now() - new Date(last.at).getTime() < MIN_GAP_MS) return json({ skipped: true, last: last.at });
   const { data: row } = await db.from("crm_bridge_log").insert({ kind, note: "started" }).select("id").single();
   const work = (async () => {
-    try { const r = mode === "push" ? await push(dry) : await snapshot(); await db.from("crm_bridge_log").update({ ok: true, note: r.note, data: r.data, at: new Date().toISOString() }).eq("id", row!.id); }
+    try {
+      const r: any = mode === "push" ? await push(dry) : await snapshot();
+      // a push that ran out of time is logged as not finished, so the next call is allowed to continue straight away
+      await db.from("crm_bridge_log").update({ ok: !r.partial, note: r.note, data: r.data, at: new Date().toISOString() }).eq("id", row!.id);
+    }
     catch (e) { await db.from("crm_bridge_log").update({ ok: false, note: String((e as Error).message ?? e).slice(0, 500), at: new Date().toISOString() }).eq("id", row!.id); }
   })();
   // @ts-ignore: EdgeRuntime exists on Supabase
