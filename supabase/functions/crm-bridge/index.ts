@@ -7,6 +7,8 @@
 //                              and whether Insightly says not to email the person (Do Not Email / Opted Out).
 //   mode "push"                crm_bridge_contacts -> HubSpot contact properties, for contacts that already exist in
 //                              HubSpot (matched by email). Never creates or deletes HubSpot contacts.
+//   mode "create" (on request) adds to HubSpot the current member and affiliate contacts (membership year >= min_year,
+//                              language set, not flagged do-not-email) that are missing there. Run by hand, not nightly.
 //
 // Runs from pg_cron (snapshot, then push a few minutes later, then a second push to finish anything left). A run is skipped if the same mode ran successfully in
 // the last 20 minutes, so repeated calls are harmless. Results are written to crm_bridge_log.
@@ -21,6 +23,7 @@ const MIN_CONTACTS = 1000;          // safety: never replace the snapshot with a
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const STRICT_EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/;   // what HubSpot accepts; anything else is reported, not sent
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const cf = (o: any, n: string) => { const c = (o.CUSTOMFIELDS ?? []).find((x: any) => x.FIELD_NAME === n); const v = c?.FIELD_VALUE; return v == null ? "" : String(v).trim(); };
 const prov = (s: string) => { const t = s.trim().toUpperCase(); const m: Record<string, string> = { ONTARIO: "ON", QUEBEC: "QC", "QUÉBEC": "QC", ALBERTA: "AB", "BRITISH COLUMBIA": "BC", MANITOBA: "MB", SASKATCHEWAN: "SK", "NOVA SCOTIA": "NS", "NEW BRUNSWICK": "NB", "NEWFOUNDLAND AND LABRADOR": "NL", NEWFOUNDLAND: "NL", "PRINCE EDWARD ISLAND": "PE", PEI: "PE", YUKON: "YT", "NORTHWEST TERRITORIES": "NT", NUNAVUT: "NU" }; return (m[t] ?? t).slice(0, 40); };
@@ -111,10 +114,7 @@ async function hs(path: string, token: string, init: RequestInit = {}) {
   }
   throw new Error("HubSpot kept refusing " + path);
 }
-async function push(dry: boolean) {
-  const token = (Deno.env.get("HUBSPOT_TOKEN") ?? "").trim();
-  if (!token) throw new Error("Missing Supabase secret HUBSPOT_TOKEN");
-  // every HubSpot contact's id and email
+async function hubspotIds(token: string) {
   const ids = new Map<string, string>();
   for (let after = "", n = 0; n < 2000; n++) {
     const r = await hs(`/crm/v3/objects/contacts?limit=100&properties=email${after ? "&after=" + after : ""}`, token);
@@ -123,8 +123,45 @@ async function push(dry: boolean) {
     for (const c of b.results ?? []) { const e = String(c.properties?.email ?? "").trim().toLowerCase(); if (e) ids.set(e, String(c.id)); }
     after = b.paging?.next?.after ?? ""; if (!after) break;
   }
+  return ids;
+}
+async function allRows() {
   const rows: any[] = [];
   for (let from = 0; ; from += 1000) { const { data, error } = await db.from("crm_bridge_contacts").select("*").order("email").range(from, from + 999); if (error) throw new Error(error.message); rows.push(...data!); if (data!.length < 1000) break; }
+  return rows;
+}
+async function create(dry: boolean, minYear: number) {
+  const token = (Deno.env.get("HUBSPOT_TOKEN") ?? "").trim();
+  if (!token) throw new Error("Missing Supabase secret HUBSPOT_TOKEN");
+  const ids = await hubspotIds(token), rows = await allRows();
+  const want = rows.filter((r) => !ids.has(r.email) && (r.last_membership_year ?? 0) >= minYear && LANG[String(r.language ?? "").toLowerCase()] && !r.do_not_email && !r.opted_out);
+  const add = want.filter((r) => STRICT_EMAIL.test(r.email)), bad = want.filter((r) => !STRICT_EMAIL.test(r.email)).map((r) => ({ org: r.org_name, insightly_contact_id: r.insightly_contact_id }));
+  if (dry) return { note: `dry run: ${add.length} current contacts would be added to HubSpot; ${bad.length} skipped for a malformed email`, data: { to_add: add.length, bad_email: bad } };
+  // one at a time: a batch is all-or-nothing, and one address HubSpot already holds (e.g. as a secondary email) would block the rest
+  let done = 0, failed = 0, exists = 0, firstError = "";
+  const stamp = new Date().toISOString(), t0 = Date.now(), existing: { org: string; hubspot_id: string }[] = [];
+  for (const r of add) {
+    if (Date.now() - t0 > TIME_BUDGET_MS) break;
+    const n = String(r.full_name ?? "").trim(), k = n.indexOf(" ");
+    const res = await hs("/crm/v3/objects/contacts", token, { method: "POST", body: JSON.stringify({ properties: { email: r.email, firstname: k > 0 ? n.slice(0, k) : n, lastname: k > 0 ? n.slice(k + 1) : "", company: r.org_name ?? "", ...props(r) } }) });
+    const txt = await res.text();
+    if (res.status === 409) {   // already in HubSpot under another address: give that record the list fields instead
+      exists++; const m = txt.match(/Existing ID: (\d+)/); existing.push({ org: r.org_name, hubspot_id: m ? m[1] : "" });
+      if (m) { const u = await hs(`/crm/v3/objects/contacts/${m[1]}`, token, { method: "PATCH", body: JSON.stringify({ properties: props(r) }) }); if (!u.ok) { failed++; firstError ||= `update ${u.status}: ${(await u.text()).slice(0, 200)}`; } }
+      continue;
+    }
+    if (!res.ok) { failed++; firstError ||= `${res.status}: ${txt.slice(0, 300)}`; continue; }
+    done++;
+    await db.rpc("crm_bridge_mark_pushed", { rows: [{ email: r.email, hash: JSON.stringify(props(r)) }], at: stamp });
+  }
+  if (failed && !done && !exists) throw new Error(`HubSpot refused every new contact. First error ${firstError}`);
+  return { note: `${done} contacts added to HubSpot, ${exists} already there under another address (list fields set on that record), ${failed} failed, ${bad.length} skipped for a malformed email in Insightly${firstError ? "; first error " + firstError : ""}`, data: { added: done, already_there: existing, failed, bad_email: bad } };
+}
+async function push(dry: boolean) {
+  const token = (Deno.env.get("HUBSPOT_TOKEN") ?? "").trim();
+  if (!token) throw new Error("Missing Supabase secret HUBSPOT_TOKEN");
+  const ids = await hubspotIds(token);
+  const rows = await allRows();
   const todo: { id: string; email: string; hash: string; properties: Record<string, string> }[] = [];
   let missing = 0;
   for (const r of rows) {
@@ -151,14 +188,19 @@ async function push(dry: boolean) {
 
 Deno.serve(async (req) => {
   let body: any = {}; try { body = await req.json(); } catch (_e) { /* no body */ }
-  const mode = body?.mode === "push" ? "push" : "snapshot", dry = body?.dry === true;
+  const mode = ["push", "create"].includes(body?.mode) ? body.mode : "snapshot", dry = body?.dry === true;
   const kind = mode + (dry ? "-dry" : "");
+  if (mode === "create") {   // adding records is a by-hand step: it needs a short-lived token from hub_test_tokens
+    const t = req.headers.get("x-run-token") ?? "";
+    const { data: tok } = t ? await db.from("hub_test_tokens").select("token").eq("token", t).gt("expires_at", new Date().toISOString()).maybeSingle() : { data: null };
+    if (!tok) return json({ error: "Not allowed" }, 401);
+  }
   const { data: last } = await db.from("crm_bridge_log").select("at").eq("kind", kind).eq("ok", true).order("at", { ascending: false }).limit(1).maybeSingle();
-  if (last && Date.now() - new Date(last.at).getTime() < MIN_GAP_MS) return json({ skipped: true, last: last.at });
+  if (last && Date.now() - new Date(last.at).getTime() < MIN_GAP_MS && mode !== "create") return json({ skipped: true, last: last.at });
   const { data: row } = await db.from("crm_bridge_log").insert({ kind, note: "started" }).select("id").single();
   const work = (async () => {
     try {
-      const r: any = mode === "push" ? await push(dry) : await snapshot();
+      const r: any = mode === "push" ? await push(dry) : mode === "create" ? await create(dry, Math.trunc(Number(body?.min_year)) || 2026) : await snapshot();
       // a push that ran out of time is logged as not finished, so the next call is allowed to continue straight away
       await db.from("crm_bridge_log").update({ ok: !r.partial, note: r.note, data: r.data, at: new Date().toISOString() }).eq("id", row!.id);
     }
