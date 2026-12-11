@@ -787,3 +787,5 @@ html[data-theme="dark"] .us-bar i{background:#84c8e3}
 .ct-table thead th{position:sticky;top:0;background:var(--surface,#fff);font-weight:700;z-index:1}
 .ct-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ct-top .card-f{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.ca-preview{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border-left:4px solid #e21c47;margin-bottom:14px}
+.ca-prev{font-weight:700}

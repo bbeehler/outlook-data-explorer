@@ -1,7 +1,7 @@
 /* ---------- Used vehicle prices: the Clutch Used Car Pricing Report (Clutch Technologies Inc., used with permission) ----------
    The clutch-watch function reads Clutch's report every day and saves new or revised months as drafts. An admin publishes
    them on the "Used vehicle prices" admin page. Members see published months only, under Macro data, as charts built here. */
-let CLUTCH = null;   // { latest, rows }: the newest published month and every published month (newest first)
+let CLUTCH = null, CLUTCH_PREVIEW = null;   // CLUTCH_PREVIEW: { month, draft } while an admin previews a draft   // { latest, rows }: the newest published month and every published month (newest first)
 async function loadClutch() {
   try {
     const { data, error } = await SB.from('hub_clutch').select('month,data,published_at,source_url').not('data', 'is', null).order('month', { ascending: false }).limit(36);
@@ -16,9 +16,9 @@ const clutchPeriod = ym => { const [y, m] = String(ym).split('-').map(Number); r
 
 // The national trend: the newest report's series (Clutch revises earlier months as late sales arrive), with any older
 // published month that series no longer covers kept from its own report.
-function clutchTrend() {
-  const L = CLUTCH.latest, byMonth = new Map();
-  for (const r of [...CLUTCH.rows].reverse()) { const d = r.data; if (d && d.month && d.national && d.national.avg != null) byMonth.set(d.month, d.national.avg); }
+function clutchTrend(C) {
+  const L = C.latest, byMonth = new Map();
+  for (const r of [...C.rows].reverse()) { const d = r.data; if (d && d.month && d.national && d.national.avg != null) byMonth.set(d.month, d.national.avg); }
   if (L.trend && Array.isArray(L.trend.months)) L.trend.months.forEach((m, i) => byMonth.set(m, L.trend.vals[i]));
   const months = [...byMonth.keys()].sort();
   return { months, vals: months.map(m => Math.round(byMonth.get(m))) };
@@ -29,11 +29,11 @@ const cEsc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;
 const cName = n => cEsc(LANG === 'fr' ? frStr(n) : n);
 const cSign = v => v == null ? '\u2013' : (v > 0 ? '+' : '') + fmt(v, '%');
 const cMoney = v => fmt(v, '$', 'full');
-function clutchDatasets() {
-  if (!CLUTCH || !CLUTCH.latest) return [];
-  const d = CLUTCH.latest, src = clutchSource(d), base = { topic: 'usedprices', ref: 'Used vehicle prices', source: src, tags: ['used-vehicles', 'vehicle-sales', 'household-finances'] };
+function clutchDatasets(C = CLUTCH) {
+  if (!C || !C.latest) return [];
+  const d = C.latest, src = clutchSource(d), base = { topic: 'usedprices', ref: 'Used vehicle prices', source: src, tags: ['used-vehicles', 'vehicle-sales', 'household-finances'] };
   const out = [];
-  const t = clutchTrend();
+  const t = clutchTrend(C);
   if (t.months.length >= 3) out.push({ ...base, id: 'clutch-national', title: 'Average used vehicle selling price, Canada', unit: '$', chart: 'line',
     cats: t.months.map(clutchPeriod), series: [{ name: 'National average', vals: t.vals }], note: CLUTCH_SCOPE });
   const sa = d.same_age;
@@ -107,9 +107,17 @@ const CLUTCH_GROUPS = [['National trend', ['clutch-national']], ['The same model
 function renderUsedPrices(main) {
   main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow pubeyebrow' }, 'Macro data · Used vehicle prices'), h('h1', {}, 'Used vehicle prices'),
     h('p', {}, 'What used vehicles sell for across Canada each month: the national average, provinces, body styles and the best-selling models, from Clutch’s monthly Used Car Pricing Report.')));
-  const figs = DS.filter(x => x.topic === 'usedprices');
-  if (!CLUTCH || !figs.length) { main.append(h('p', { class: 'empty' }, 'Used vehicle prices are being prepared. Check back shortly.'), pageFoot()); return; }
-  const d = CLUTCH.latest;
+  // an admin previewing a draft sees the page exactly as members will once it is published
+  const P = IS_ADMIN && CLUTCH_PREVIEW ? CLUTCH_PREVIEW : null;
+  const C = P ? { latest: P.draft, rows: [{ data: P.draft }, ...((CLUTCH && CLUTCH.rows) || []).filter(r => r.data && r.data.month !== P.draft.month)] } : CLUTCH;
+  const figs = P ? clutchDatasets(C).map(frData) : DS.filter(x => x.topic === 'usedprices');
+  const byId = Object.fromEntries(figs.map(x => [x.id, x]));
+  if (P) main.prepend(h('div', { class: 'banner ca-preview', role: 'note', 'data-noi18n': '' }, h('span', {}, h('b', {}, `Preview of the ${P.draft.label} draft. `), 'Members do not see this until you publish it.'),
+    h('span', { class: 'chips' }, h('button', { type: 'button', class: 'btn-ask', onclick: async () => { const { error: e } = await SB.rpc('hub_clutch_review', { m: P.month, act: 'publish' }); if (e) return toast('Could not publish: ' + e.message);
+      CLUTCH_PREVIEW = null; toast('Published. Members see the new figures now.'); await loadHub(); render(); } }, 'Publish to members'),
+      h('button', { type: 'button', class: 'act', onclick: () => { CLUTCH_PREVIEW = null; go('clutch-admin'); } }, 'Back to review'))));
+  if (!C || !figs.length) { main.append(h('p', { class: 'empty' }, 'Used vehicle prices are being prepared. Check back shortly.'), pageFoot()); return; }
+  const d = C.latest;
   main.append(h('div', { class: 'banner', role: 'note' }, h('span', {}, h('b', {}, 'Source: Clutch. '),
     `Figures from the Clutch Used Car Pricing Report for ${d.label}${d.published ? ', published ' + d.published : ''}, used with permission of Clutch Technologies Inc. `, CLUTCH_SCOPE, ' ',
     h('a', { href: d.source_url && /-\d{4}$|20\d\d/.test(d.source_url) ? d.source_url : CLUTCH_REPORT, target: '_blank', rel: 'noopener' }, 'Read Clutch’s report'))));
@@ -126,7 +134,7 @@ function renderUsedPrices(main) {
   if (best && best.share != null) tiles.push(tile(fmt(best.share, '%'), 'Best-selling used model, share of sales', best.model, 'clutch-top-share'));
   main.append(h('div', { class: 'kpis' }, tiles));
   for (const [name, ids] of CLUTCH_GROUPS) {
-    const g = ids.map(id => BYID[id]).filter(Boolean), full = ids.includes('top50') && (d.models || []).length > 0; if (!g.length && !full) continue;
+    const g = ids.map(id => byId[id]).filter(Boolean), full = ids.includes('top50') && (d.models || []).length > 0; if (!g.length && !full) continue;
     main.append(h('h2', { class: 'sec-h econ-h' }, name, h('span', { class: 'count', 'data-noi18n': '' }, ' ' + (g.length + (full ? 1 : 0)))));
     for (const ds of g) main.append(card(ds));
     if (full) main.append(clutchTop50(d));
@@ -158,6 +166,7 @@ function clutchTop50(d) {
 /* ----- admin: review and publish what the daily check found (admin pages stay in English) ----- */
 const CA = { data: null, busy: false };
 async function renderClutchAdmin(main) {
+  CLUTCH_PREVIEW = null;
   main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, 'Admin'), h('h1', {}, 'Used vehicle prices'),
     h('p', {}, 'Every morning the hub reads Clutch’s Used Car Pricing Report. When Clutch publishes a new month, or changes the figures for a month already in the hub, they are saved here as a draft. Members see nothing until you publish it.')));
   const body = h('div', { class: 'ca-admin' }, h('p', { class: 'gate-muted', role: 'status' }, 'Loading…'));
@@ -208,7 +217,8 @@ async function renderClutchAdmin(main) {
       (m.warnings || []).length ? h('div', { class: 'banner', role: 'note' }, h('span', {}, h('b', {}, 'Not found on the page: '), m.warnings.join('; ') + '. Those charts will not show for this month.')) : null,
       revised ? h('p', { class: 'small' }, `Now in the hub: national average ${money(m.data.national && m.data.national.avg)}. In the draft: ${money(x.national && x.national.avg)}.`) : null,
       facts(x),
-      h('div', { class: 'chips' }, h('button', { type: 'button', class: 'btn-ask', onclick: () => act(m.month, 'publish', 'Publish') }, 'Publish to members'),
+      h('div', { class: 'chips' }, h('button', { type: 'button', class: 'act ca-prev', onclick: () => { CLUTCH_PREVIEW = { month: m.month, draft: x }; go('usedprices'); } }, 'Preview the full page'),
+        h('button', { type: 'button', class: 'btn-ask', onclick: () => act(m.month, 'publish', 'Publish') }, 'Publish to members'),
         h('button', { type: 'button', class: 'act', onclick: () => act(m.month, 'discard', 'Discard the draft for') }, 'Discard draft'))));
   }
   parts.push(h('h2', { class: 'sec-h' }, 'Published'));
@@ -279,3 +289,6 @@ FR_RX.push([/^Figures from the Clutch Used Car Pricing Report for ([A-Z][a-z]+ \
   m => `Données du rapport de Clutch sur les prix des voitures d’occasion pour ${clutchFrMonth(m[1])}${m[2] ? `, publié le ${m[3]} ${clutchFrMonth(m[2] + ' ' + m[4]).replace(/ \d{4}$/, '')} ${m[4]}` : ''}, utilisées avec la permission de Clutch Technologies Inc.`]);
 FR_RX.push([/^All (\d+) top-selling used models, (.+)$/, m => `Les ${m[1]} modèles d’occasion les plus vendus, ${clutchFrMonth(m[2])}`]);
 FR_RX.push([/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/, m => clutchFrMonth(m[0])]);
+
+{ const drawPage = render;   // a draft preview ends as soon as the admin goes to another page
+  render = function () { if (CLUTCH_PREVIEW && current !== 'usedprices') CLUTCH_PREVIEW = null; return drawPage.apply(this, arguments); }; }
