@@ -194,6 +194,10 @@ function render() {
       // the same groups as the page, each group name jumping to its heading
       fill('On this page', econGroups().flatMap(g => [h('button', { type: 'button', class: 'rmenu-g', onclick: () => { const el = document.getElementById('econ-' + g.id); if (!el) return; const dl = side.querySelector('.rmenu-list'); if (dl && innerWidth < 1280) dl.open = false; requestAnimationFrame(() => el.scrollIntoView({ behavior: smooth(), block: 'start' })); } }, h('span', { class: 'rname' }, g.name)),
         ...g.figs.map(d => jump(d, 'rmenu-sub'))])); }
+    else if (!inReport && current === 'usedprices' && !$('#q').value.trim() && typeof clutchView === 'function' && clutchView().groups.reduce((n, g) => n + g.figs.length, 0) > 3) { mount();
+      // Used vehicle prices: the same menu, built from what the page shows (the month picked, or a draft being previewed)
+      fill('On this page', clutchView().groups.flatMap(g => [h('button', { type: 'button', class: 'rmenu-g', onclick: () => { const el = document.getElementById(g.id); if (!el) return; const dl = side.querySelector('.rmenu-list'); if (dl && innerWidth < 1280) dl.open = false; requestAnimationFrame(() => el.scrollIntoView({ behavior: smooth(), block: 'start' })); } }, h('span', { class: 'rname' }, g.name)),
+        ...g.figs.map(d => jump({ ...d, title: d.title.replace(/, [A-Za-zéû]+ \d{4}( and a year earlier| et un an plus tôt)?$/, '') }, 'rmenu-sub'))])); }
     else if (!inReport) { if (side) side.remove(); wrap.classList.remove('has-rmenu'); }
     else {
       mount();
