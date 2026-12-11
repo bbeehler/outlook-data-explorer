@@ -1,4 +1,4 @@
-/* ---------- Used vehicle prices: the Clutch Used Car Pricing Report (Clutch Technologies Inc., used with permission) ----------
+/* ---------- Used vehicle prices: the Clutch Used Car Pricing Report (Clutch Technologies Inc.) ----------
    The clutch-watch function reads Clutch's report every day and saves new or revised months as drafts. An admin publishes
    them on the "Used vehicle prices" admin page. Members see published months only, under Macro data, as charts built here. */
 let CLUTCH = null, CLUTCH_PREVIEW = null, CLUTCH_SEL = null;   // CLUTCH_SEL: an earlier month chosen on the page   // CLUTCH_PREVIEW: { month, draft } while an admin previews a draft   // { latest, rows }: the newest published month and every published month (newest first)
@@ -10,7 +10,7 @@ async function loadClutch() {
 }
 const CLUTCH_REPORT = 'https://www.clutch.ca/blog/posts/clutch-used-car-pricing-report';
 const CLUTCH_SCOPE = 'Clutch’s own retail sales of used vehicles from model year 2016 and newer with under 200,000 km, across Canada. Prices are the average asking price at the time of sale. This is one retailer’s sales, not the whole used vehicle market.';
-const clutchSource = d => `Clutch Technologies Inc., Clutch Used Car Pricing Report (${d.label}). Used with permission`;
+const clutchSource = d => `Clutch Technologies Inc., Clutch Used Car Pricing Report (${d.label})`;
 const CLUTCH_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const clutchPeriod = ym => { const [y, m] = String(ym).split('-').map(Number); return `${CLUTCH_MON[m - 1]} ${y}`; };
 
@@ -136,7 +136,7 @@ function renderUsedPrices(main) {
       d.month !== months[0].month ? h('span', { class: 'small' }, 'You are looking at an earlier month. The national trend always shows the latest figures.') : null));
   }
   main.append(h('div', { class: 'banner', role: 'note' }, h('span', {}, h('b', {}, 'Source: Clutch. '),
-    `Figures from the Clutch Used Car Pricing Report for ${d.label}${d.published ? ', published ' + d.published : ''}, used with permission of Clutch Technologies Inc. `, CLUTCH_SCOPE, ' ',
+    `Figures from the Clutch Used Car Pricing Report for ${d.label}${d.published ? ', published ' + d.published : ''}, by Clutch Technologies Inc. `, CLUTCH_SCOPE, ' ',
     h('a', { href: d.source_url && /-\d{4}$|20\d\d/.test(d.source_url) ? d.source_url : CLUTCH_REPORT, target: '_blank', rel: 'noopener' }, 'Read Clutch’s report'))));
   const tile = (v, l, s, id) => h('button', { type: 'button', class: 'kpi', onclick: () => { const el = document.getElementById('fig-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
     h('span', { class: 'v', 'data-noi18n': '' }, v), h('span', { class: 'l' }, l), h('span', { class: 's' }, s));
@@ -289,8 +289,7 @@ FRD_PARTS.push(
     'Les modèles les plus vendus, chacun comparé au même modèle au même âge et dans la même tranche de kilométrage de 20\u00a0000\u00a0km un an plus tôt, pondéré selon les ventes du mois. Cela élimine l’effet d’une composition différente de modèles et d’années modèles.'],
   ['The price at each point of the range of sales: the cheapest tenth of sales sold for this much or less, the median sale is the middle one, and so on.',
     'Le prix à chaque point de la fourchette des ventes : le dixième des ventes le moins cher s’est vendu à ce prix ou moins, la vente médiane est celle du milieu, et ainsi de suite.'],
-  ['Clutch Used Car Pricing Report', 'rapport sur les prix des voitures d’occasion de Clutch (Clutch Used Car Pricing Report)'],
-  ['Used with permission', 'Utilisé avec permission']);
+  ['Clutch Used Car Pricing Report', 'rapport sur les prix des voitures d’occasion de Clutch (Clutch Used Car Pricing Report)']);
 Object.assign(FR, {
   'Used vehicle prices': 'Prix des véhicules d’occasion', 'Macro data · Used vehicle prices': 'Données macro · Prix des véhicules d’occasion',
   'What used vehicles sell for across Canada each month: the national average, provinces, body styles and the best-selling models, from Clutch’s monthly Used Car Pricing Report.':
@@ -304,11 +303,11 @@ Object.assign(FR, {
   'National trend': 'Tendance nationale', 'The same model, a year apart': 'Le même modèle, à un an d’intervalle', 'Across the price range': 'Dans l’ensemble de la fourchette de prix',
   '#': '#', 'Model': 'Modèle', 'Share of sales': 'Part des ventes', 'Average price': 'Prix moyen', 'Download CSV': 'Télécharger le CSV', 'Provinces': 'Provinces', 'Body style and region': 'Type de carrosserie et région', 'Top-selling models': 'Modèles les plus vendus', 'Budget picks': 'Choix économiques',
   [CLUTCH_SCOPE]: 'Ventes au détail de Clutch de véhicules d’occasion de l’année modèle 2016 ou plus récente ayant moins de 200 000 km, partout au Canada. Les prix sont le prix demandé moyen au moment de la vente. Il s’agit des ventes d’un seul détaillant, et non de l’ensemble du marché des véhicules d’occasion.',
-  'Used vehicle prices: © Clutch Technologies Inc., from the Clutch Used Car Pricing Report, used with permission. Clutch’s own retail sales; not the whole used vehicle market.':
-    'Prix des véhicules d’occasion : © Clutch Technologies Inc., d’après le rapport de Clutch sur les prix des voitures d’occasion, utilisé avec permission. Ventes au détail de Clutch seulement; pas l’ensemble du marché des véhicules d’occasion.',
+  'Used vehicle prices: © Clutch Technologies Inc., from the Clutch Used Car Pricing Report. Clutch’s own retail sales; not the whole used vehicle market.':
+    'Prix des véhicules d’occasion : © Clutch Technologies Inc., d’après le rapport de Clutch sur les prix des voitures d’occasion. Ventes au détail de Clutch seulement; pas l’ensemble du marché des véhicules d’occasion.',
 });
-FR_RX.push([/^Figures from the Clutch Used Car Pricing Report for ([A-Z][a-z]+ \d{4})(?:, published ([A-Z][a-z]+) (\d{1,2}), (\d{4}))?, used with permission of Clutch Technologies Inc\.$/,
-  m => `Données du rapport de Clutch sur les prix des voitures d’occasion pour ${clutchFrMonth(m[1])}${m[2] ? `, publié le ${m[3]} ${clutchFrMonth(m[2] + ' ' + m[4]).replace(/ \d{4}$/, '')} ${m[4]}` : ''}, utilisées avec la permission de Clutch Technologies Inc.`]);
+FR_RX.push([/^Figures from the Clutch Used Car Pricing Report for ([A-Z][a-z]+ \d{4})(?:, published ([A-Z][a-z]+) (\d{1,2}), (\d{4}))?, by Clutch Technologies Inc\.$/,
+  m => `Données du rapport de Clutch Technologies Inc. sur les prix des voitures d’occasion pour ${clutchFrMonth(m[1])}${m[2] ? `, publié le ${m[3]} ${clutchFrMonth(m[2] + ' ' + m[4]).replace(/ \d{4}$/, '')} ${m[4]}` : ''}.`]);
 FR_RX.push([/^All (\d+) top-selling used models, (.+)$/, m => `Les ${m[1]} modèles d’occasion les plus vendus, ${clutchFrMonth(m[2])}`]);
 FR_RX.push([/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/, m => clutchFrMonth(m[0])]);
 

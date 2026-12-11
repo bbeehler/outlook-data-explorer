@@ -28,7 +28,7 @@ const RS_NOTICES = {
     'S&P Global Mobility materials are the copyrighted property of S&P Global Mobility, represent its data and opinions as of original publication, and should not be used for financial or investment purposes. Replacement rates © IMR Inc. All rights reserved.'],
   report: ['Research reports: © AIA Canada. Charts are built from the figures in each published report; see the full report for methodology and sample details. Member resource: do not redistribute.'],
   macro: ['Economic data: Statistics Canada (Statistics Canada Open Licence) and the Bank of Canada. Adapted by AIA Canada; this does not constitute an endorsement by Statistics Canada or the Bank of Canada.'],
-  clutch: ['Used vehicle prices: \u00a9 Clutch Technologies Inc., from the Clutch Used Car Pricing Report, used with permission. Clutch\u2019s own retail sales; not the whole used vehicle market.'],
+  clutch: ['Used vehicle prices: \u00a9 Clutch Technologies Inc., from the Clutch Used Car Pricing Report. Clutch\u2019s own retail sales; not the whole used vehicle market.'],
 };
 
 /* ----- text helpers shared by both formats ----- */
