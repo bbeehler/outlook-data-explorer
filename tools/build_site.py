@@ -92,7 +92,7 @@ rep("  el.append(h('div', { class: 'foot' }, src, acts));\n}\nfunction aiPack(ds
 import datetime, zoneinfo
 VER = datetime.datetime.now(zoneinfo.ZoneInfo('America/Toronto')).strftime('%Y-%m-%d %H:%M')
 i=t.index("(function boot() {"); j=t.index("</script>", i)
-t=t[:i]+f"const HUB_VERSION = '{VER}';\n"+open('tools/hub.js').read()+"\n"+open('tools/studio.js').read()+"\n"+open('tools/rstudio.js').read()+"\n"+open('tools/rsexport.js').read()+"\n"+open('tools/sponsors.js').read()+"\n"+open('tools/help_data.js').read()+"\n"+open('tools/help.js').read()+"\n"+open('tools/usage.js').read()+"\n"+open('tools/store.js').read()+"\n"+open('tools/boot_supabase.js').read()+"\n"+t[j:]
+t=t[:i]+f"const HUB_VERSION = '{VER}';\n"+open('tools/hub.js').read()+"\n"+open('tools/studio.js').read()+"\n"+open('tools/rstudio.js').read()+"\n"+open('tools/rsexport.js').read()+"\n"+open('tools/sponsors.js').read()+"\n"+open('tools/help_data.js').read()+"\n"+open('tools/help.js').read()+"\n"+open('tools/usage.js').read()+"\n"+open('tools/clutch.js').read()+"\n"+open('tools/store.js').read()+"\n"+open('tools/boot_supabase.js').read()+"\n"+t[j:]
 rep("@media (max-width: 960px) {",open('tools/extra.css').read()+"\n@media (max-width: 960px) {")
 t=t.replace("'en-CA'","LOCALE")
 rep("const LOCALE = LANG === 'fr' ? 'fr-CA' : LOCALE;","const LOCALE = LANG === 'fr' ? 'fr-CA' : 'en-CA';")

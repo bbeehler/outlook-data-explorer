@@ -8,7 +8,7 @@ function usageTrack(kind, item, page) {
     SB.rpc('hub_track', { kind, page: page === undefined ? String(typeof current === 'string' ? current : '') : page, item: String(item || ''), lang: LANG === 'fr' ? 'fr' : 'en', sid: USAGE_SID }).then(() => {}, () => {});
   } catch { /* tracking must never break the page */ }
 }
-const USAGE_ADMIN_PAGES = ['reports', 'access', 'sponsors', 'usage'];
+const USAGE_ADMIN_PAGES = ['reports', 'access', 'sponsors', 'usage', 'clutch-admin'];
 // which report a page belongs to ('' for pages that are not part of a report)
 function usageReportOf(id) {
   if (/^r:/.test(id)) return id.slice(2).split('~')[0];
@@ -45,7 +45,7 @@ const usDate = s => { if (!s) return ''; const [y, m, d] = String(s).slice(0, 10
 const US_RESULT = { approved_member: 'Approved: member organization', approved_list: 'Approved: already on the access list', approved_admin: 'Approved: AIA Canada staff', approved_buyer: 'Approved: report buyer',
   denied_lapsed: 'Refused: membership has lapsed', denied_no_org: 'Refused: contact has no organization in Insightly', denied_not_found: 'Refused: email not found in Insightly', rate_limited: 'Refused: too many tries in an hour', error: 'Error while checking' };
 const US_FEATURE = [['chart_copy', 'Copy data'], ['chart_csv', 'Download CSV'], ['chart_ai', 'Copy for AI'], ['chart_pop', 'Pop out a chart'], ['builder_add', 'Add to Report Studio'], ['builder_export', 'Report Studio downloads'], ['help_video', 'Help video plays']];
-const US_PAGE = { home: 'Home', help: 'Help and demos', rstudio: 'Report Studio', provinces: 'Vehicles by province', jobs: 'Auto care jobs', macro: 'Economic indicators', cities: 'Cities' };
+const US_PAGE = { home: 'Home', help: 'Help and demos', rstudio: 'Report Studio', provinces: 'Vehicles by province', jobs: 'Auto care jobs', macro: 'Economic indicators', cities: 'Cities', usedprices: 'Used vehicle prices' };
 function usReportName(slug) {
   if (slug === 'outlook-study-2025') return 'Outlook Study 2025';
   const r = (typeof REPORTS !== 'undefined' ? REPORTS : []).find(x => x.slug === slug);

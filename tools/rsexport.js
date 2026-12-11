@@ -22,12 +22,13 @@ const rsToday = () => (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padSt
 function rsLoadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.append(s); }); }
 function rsHex(c) { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = '#000'; x.fillStyle = c || '#000'; const v = x.fillStyle; if (v[0] === '#') return v.slice(1, 7); const m = v.match(/\d+/g) || [0, 0, 0]; return m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join(''); }
 // which of the hub's standing notices apply to a collected figure
-const rsOrigin = snap => snap.src || (/Statistics Canada|Statistique Canada|Bank of Canada|Banque du Canada/.test(snap.source || '') ? 'macro' : /^(Outlook|Perspectives)|S&P|IMR|EY\b|Ernst/.test((snap.ref || '') + ' ' + (snap.source || '')) ? 'outlook' : 'report');
+const rsOrigin = snap => snap.src || (/Clutch Technologies/.test(snap.source || '') ? 'clutch' : /Statistics Canada|Statistique Canada|Bank of Canada|Banque du Canada/.test(snap.source || '') ? 'macro' : /^(Outlook|Perspectives)|S&P|IMR|EY\b|Ernst/.test((snap.ref || '') + ' ' + (snap.source || '')) ? 'outlook' : 'report');
 const RS_NOTICES = {
   outlook: ['Outlook Study: © 2024 AIA Canada. Data tool prepared with Ernst & Young LLP. Figures rely on unaudited data from proprietary and public sources and may be revised. AIA Canada and EY make no warranty as to accuracy or completeness.',
     'S&P Global Mobility materials are the copyrighted property of S&P Global Mobility, represent its data and opinions as of original publication, and should not be used for financial or investment purposes. Replacement rates © IMR Inc. All rights reserved.'],
   report: ['Research reports: © AIA Canada. Charts are built from the figures in each published report; see the full report for methodology and sample details. Member resource: do not redistribute.'],
   macro: ['Economic data: Statistics Canada (Statistics Canada Open Licence) and the Bank of Canada. Adapted by AIA Canada; this does not constitute an endorsement by Statistics Canada or the Bank of Canada.'],
+  clutch: ['Used vehicle prices: \u00a9 Clutch Technologies Inc., from the Clutch Used Car Pricing Report, used with permission. Clutch\u2019s own retail sales; not the whole used vehicle market.'],
 };
 
 /* ----- text helpers shared by both formats ----- */
@@ -213,7 +214,7 @@ async function rsExport(kind) {
         out.text(tr('Sources'), BX, BY, 5.8, 0.3, { size: 12, bold: true, color: RSX.red, lines: 1 });
         out.text(srcs.length ? srcs.map(s => '• ' + s).join('\n') : tr('This report has no charts or tables from the hub.'), BX, BY + 0.38, 5.8, BH - 0.4, { size: srcs.length > 14 ? 8 : 9.5, color: RSX.ink2 });
         out.text(tr('Terms of use'), BX + 6.35, BY, 5.8, 0.3, { size: 12, bold: true, color: RSX.red, lines: 1 });
-        const notices = ['outlook', 'report', 'macro'].filter(k => origins.has(k)).flatMap(k => RS_NOTICES[k]).map(tr);
+        const notices = ['outlook', 'report', 'macro', 'clutch'].filter(k => origins.has(k)).flatMap(k => RS_NOTICES[k]).map(tr);
         out.text([T.full, ...notices].join('\n\n'), BX + 6.35, BY + 0.38, 5.8, BH - 0.4, { size: notices.length > 2 ? 8 : 9, color: RSX.ink2 });
       } else if (pg.kind === 'text') {
         heading(pg.heading); out.text(pg.text, BX, BY, BW, BH, { size: bodySize(pg.text), color: RSX.ink2 });

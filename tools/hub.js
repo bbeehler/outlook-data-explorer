@@ -3,7 +3,7 @@ const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t
 let REPORTS = [], ECON = null, CITIES = null;
 const OUTLOOK_TAGS = { sector: ['labour', 'technicians', 'independent-shops'], vehicles: ['vehicles-on-road', 'vehicle-sales', 'vehicle-age'],
   ev: ['ev', 'vehicle-sales'], demand: ['maintenance', 'service-choice', 'driving', 'parts'], economy: ['inflation', 'repair-prices', 'household-finances'], intl: ['ev'] };
-const sourceOf = d => d.topic === 'macro' || d.topic === 'cities' ? 'macro' : String(d.topic).startsWith('r:') ? 'report' : 'outlook';
+const sourceOf = d => d.topic === 'usedprices' ? 'clutch' : d.topic === 'macro' || d.topic === 'cities' ? 'macro' : String(d.topic).startsWith('r:') ? 'report' : 'outlook';
 const tagsOf = d => d.tags || OUTLOOK_TAGS[d.topic] || [];
 const fmtDate = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('en-CA', { year: 'numeric', month: 'long' }) : '';
 QUESTIONS.splice(0, QUESTIONS.length,
@@ -22,6 +22,7 @@ async function loadHub() {
     SB.from('hub_reports').select('id,slug,title,series,published_on,summary,key_findings,source_url,status,sections,lang,pair_id,pair_builtin').eq('status', 'published').order('published_on', { ascending: false, nullsFirst: false }),
     fetch('economy/data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
     fetch('cities/data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
+    loadClutch(),
   ]);
   CITIES = cities && Array.isArray(cities.cities) ? cities : null;
   REPORTS = rep.data || [];
@@ -60,7 +61,7 @@ async function loadHub() {
   const topicOf = (r, p) => r._sections.length ? `r:${r.slug}~${r._keys.has(p.section) ? p.section : 'other'}` : 'r:' + r.slug;
   const reportFigs = figs.map(f => { const r = REPORTS.find(x => x.id === f.report_id); return { ...f.payload, topic: topicOf(r, f.payload), source: `AIA Canada, ${r.title}` }; });
   const macro = ((ECON && ECON.datasets) || []).map(frData);   // the hub's own data follows the viewer's language
-  DS = [...outlook, ...reportFigs, ...macro, ...cityRankings().map(frData)];
+  DS = [...outlook, ...reportFigs, ...macro, ...cityRankings().map(frData), ...clutchDatasets().map(frData)];
   const seen = new Set(); DS = DS.filter(d => !seen.has(d.id) && seen.add(d.id));
   BYID = Object.fromEntries(DS.map(d => [d.id, d]));
   TOPICS.splice(0, TOPICS.length,
@@ -71,10 +72,12 @@ async function loadHub() {
     ...BASE_TOPICS,
     { id: 'macro', name: 'Economic indicators', group: 'economy', blurb: 'Prices, vehicle sales, jobs, wages and interest rates from Statistics Canada and the Bank of Canada, updated twice a month.' },
     { id: 'cities', name: 'Cities', label: 'Economy: Cities', group: 'economy-sec', blurb: 'Population, age, jobs, income, how people get to work and EV adoption for every census metropolitan area, from Statistics Canada.' },
+    { id: 'usedprices', name: 'Used vehicle prices', label: 'Macro data: Used vehicle prices', group: 'economy-sec', blurb: 'What used vehicles sell for each month, nationally, by province, by body style and for the best-selling models, from Clutch\u2019s Used Car Pricing Report.' },
     { id: 'reports', name: 'Research reports', group: 'admin', blurb: '' },
     { id: 'access', name: 'Manage access', group: 'admin', blurb: '' },
     { id: 'sponsors', name: 'Sponsors', group: 'admin', blurb: '' },
-    { id: 'usage', name: 'Reporting', group: 'admin', blurb: '' });
+    { id: 'usage', name: 'Reporting', group: 'admin', blurb: '' },
+    { id: 'clutch-admin', name: 'Used vehicle prices (Clutch)', group: 'admin', blurb: '' });
   try { await loadStudio(); studioPrefetch(); } catch { STUDIO.list = []; }
 }
 
@@ -161,6 +164,7 @@ function render() {
     railButton({ ...TOPICS.find(t => t.id === 'macro'), name: 'Economic indicators' }, 'pub', DS.filter(d => d.topic === 'macro').length),
     CITIES ? railButton(TOPICS.find(t => t.id === 'cities'), 'pub') : null,
     h('button', { type: 'button', class: 'pub', 'aria-current': String(current === 'provinces'), onclick: () => { closeNav(); go('provinces'); } }, h('span', { class: 'rname' }, 'Vehicles by province')),
+    CLUTCH ? railButton(TOPICS.find(t => t.id === 'usedprices'), 'pub') : null,
     h('button', { type: 'button', class: 'pub', 'aria-current': String(current === 'jobs'), onclick: () => { closeNav(); go('jobs'); } }, h('span', { class: 'rname' }, 'Auto care jobs')));
   // shortcut under Home: opens the "How to use the hub" guide at the bottom of the home page
   const howLink = h('button', { type: 'button', class: 'rail-sub', title: 'How to use the hub', onclick: openHowTo }, h('span', { class: 'rname' }, 'How to use the hub'));
@@ -213,6 +217,7 @@ function render() {
   if (current === 'reports') return IS_ADMIN ? renderReportsAdmin(main) : renderHome(main);
   if (current === 'sponsors') return IS_ADMIN ? renderSponsorsAdmin(main) : renderHome(main);
   if (current === 'usage') return IS_ADMIN ? renderUsage(main) : renderHome(main);
+  if (current === 'clutch-admin') return IS_ADMIN ? renderClutchAdmin(main) : renderHome(main);
   if (current === 'help') return renderHelp(main);
   if (current === 'rstudio') return renderRStudio(main);
   if (current === 'provinces' || current === 'jobs') return renderEmbedded(main, current);
@@ -221,6 +226,7 @@ function render() {
   if (!t || current === 'home') { current = 'home'; return renderHome(main); }
   if (current === 'macro') return renderEconomy(main);
   if (current === 'cities') return renderCities(main);
+  if (current === 'usedprices') return renderUsedPrices(main);
   if (current === 'outlook') return renderOutlookOverview(main);
   if (t.section) return renderReportSection(main, t);
   if (t.report) return renderReport(main, t);
@@ -238,7 +244,7 @@ function reportList() {
   if (canOpen('outlook') && OUTLOOK_HERE) out.push({ id: 'outlook', kind: 'outlook', overview: 'outlook', short: 'Outlook Study 2025', title: 'Outlook Study 2025', meta: 'AIA Canada with EY \u00b7 January 2025',
     summary: TOPICS.find(t => t.id === 'outlook').blurb, sections: TOPICS.filter(t => t.group === 'outlook'), charts: DS.filter(d => sourceOf(d) === 'outlook' && d.kind !== 'defs').length });
   out.push({ id: 'macro', kind: 'economy', overview: 'macro', short: 'Economic indicators', title: 'Economic indicators', meta: `Statistics Canada and Bank of Canada${ECON && ECON.built ? ' \u00b7 updated ' + fmtDay(ECON.built) : ''}`,
-    summary: TOPICS.find(t => t.id === 'macro').blurb + (CITIES ? ' Includes a profile of every metro area.' : ''), sections: TOPICS.filter(t => t.group === 'economy-sec'), charts: DS.filter(d => sourceOf(d) === 'macro').length });
+    summary: TOPICS.find(t => t.id === 'macro').blurb + (CITIES ? ' Includes a profile of every metro area.' : ''), sections: TOPICS.filter(t => t.group === 'economy-sec'), charts: DS.filter(d => ['macro', 'clutch'].includes(sourceOf(d))).length });
   return out;
 }
 const fmtDay = s => new Date(s + 'T12:00:00').toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -246,7 +252,7 @@ function currentReport() {
   const list = reportList();
   if (current.startsWith('r:')) return list.find(r => r.id === current.split('~')[0]);
   if (current === 'outlook' || BASE_TOPICS.some(t => t.id === current)) return list.find(r => r.id === 'outlook');
-  if (current === 'macro' || current === 'cities') return list.find(r => r.id === 'macro');
+  if (current === 'macro' || current === 'cities' || current === 'usedprices') return list.find(r => r.id === 'macro');
   return null;
 }
 function kpiTiles(which) {
@@ -548,12 +554,13 @@ const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', '
 
 function pageFoot() {
   const f = h('footer', { class: 'pagefoot' });
-  const src = current === 'macro' || current === 'cities' ? 'macro' : current.startsWith('r:') ? 'report' : current === 'home' ? 'all' : 'outlook';
+  const src = current === 'usedprices' ? 'clutch' : current === 'macro' || current === 'cities' ? 'macro' : current.startsWith('r:') ? 'report' : current === 'home' ? 'all' : 'outlook';
   if (src === 'outlook' || src === 'all') f.append(
     h('span', {}, 'Outlook Study: © 2024 AIA Canada. Data tool prepared with Ernst & Young LLP. Figures rely on unaudited data from proprietary and public sources and may be revised. AIA Canada and EY make no warranty as to accuracy or completeness.'),
     h('span', {}, 'S&P Global Mobility materials are the copyrighted property of S&P Global Mobility, represent its data and opinions as of original publication, and should not be used for financial or investment purposes. Replacement rates © IMR Inc. All rights reserved.'));
   if (src === 'report' || src === 'all') f.append(h('span', {}, 'Research reports: © AIA Canada. Charts are built from the figures in each published report; see the full report for methodology and sample details. Member resource: do not redistribute.'));
   if (src === 'macro' || src === 'all') f.append(h('span', {}, `Economic data: Statistics Canada (Statistics Canada Open Licence) and the Bank of Canada. Adapted by AIA Canada; this does not constitute an endorsement by Statistics Canada or the Bank of Canada.${ECON && ECON.built ? ' Last updated ' + ECON.built + '.' : ''}`));
+  if (src === 'clutch') f.append(h('span', {}, RS_NOTICES.clutch[0]));
   f.append(h('span', { class: 'ver' }, `Research Hub version ${typeof HUB_VERSION !== 'undefined' ? HUB_VERSION : ''}`));
   return f;
 }
