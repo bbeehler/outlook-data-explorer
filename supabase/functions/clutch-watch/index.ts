@@ -11,6 +11,7 @@
 //   POST {"force":true}            admins: check now, even if a check ran recently
 //   POST {"url":"https://..."}     admins: read one specific report page (an earlier month's archived page)
 //   POST {"dry":true, ...}         admins: read and return what was found, without saving
+// "Admins" means a signed-in hub admin, or a one-time run token (x-run-token, from public.hub_test_tokens) for loading history by hand.
 //
 // Optional secrets for email alerts (a new draft, or a page that could not be read):
 //   RESEND_API_KEY, CLUTCH_ALERT_TO (comma-separated), CLUTCH_ALERT_FROM (a sender on a domain verified in Resend)
@@ -201,10 +202,17 @@ async function isAdmin(req: Request) {
   return !error && data === true;
 }
 
+async function tokenOk(req: Request) {
+  const t = req.headers.get("x-run-token") ?? "";
+  if (t.length < 24) return false;
+  const { data } = await db.from("hub_test_tokens").select("token").eq("token", t).gt("expires_at", new Date().toISOString()).limit(1);
+  return !!data?.length;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let body: any = {}; try { body = await req.json(); } catch { /* empty */ }
-  const admin = (body.force || body.url || body.dry) ? await isAdmin(req) : false;
+  const admin = (body.force || body.url || body.dry) ? (await tokenOk(req)) || (await isAdmin(req)) : false;
   if ((body.force || body.url || body.dry) && !admin) return json({ error: "Admins only" }, 403);
   const url = body.url ? String(body.url) : LATEST;
   if (!/^https:\/\/(www\.)?clutch\.ca\/blog\/posts\/clutch-used-car-pricing-report[a-z0-9-]*$/.test(url)) return json({ error: "Only Clutch Used Car Pricing Report pages can be read" }, 400);

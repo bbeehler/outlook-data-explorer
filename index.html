@@ -1008,6 +1008,9 @@ html[data-theme="dark"] .us-bar i{background:#84c8e3}
 .ct-top .card-f{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .ca-preview{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border-left:4px solid #e21c47;margin-bottom:14px}
 .ca-prev{font-weight:700}
+.ct-month{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px}
+.ct-month label{font-weight:700}
+.ct-month select{height:40px;border:1px solid var(--line);padding:0 10px;font:inherit;background:var(--surface,#fff);color:var(--ink);min-width:200px}
 
 @media (max-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -2853,7 +2856,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-10 19:57';
+const HUB_VERSION = '2026-12-10 20:01';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -5982,7 +5985,7 @@ async function renderUsage(main) {
 /* ---------- Used vehicle prices: the Clutch Used Car Pricing Report (Clutch Technologies Inc., used with permission) ----------
    The clutch-watch function reads Clutch's report every day and saves new or revised months as drafts. An admin publishes
    them on the "Used vehicle prices" admin page. Members see published months only, under Macro data, as charts built here. */
-let CLUTCH = null, CLUTCH_PREVIEW = null;   // CLUTCH_PREVIEW: { month, draft } while an admin previews a draft   // { latest, rows }: the newest published month and every published month (newest first)
+let CLUTCH = null, CLUTCH_PREVIEW = null, CLUTCH_SEL = null;   // CLUTCH_SEL: an earlier month chosen on the page   // CLUTCH_PREVIEW: { month, draft } while an admin previews a draft   // { latest, rows }: the newest published month and every published month (newest first)
 async function loadClutch() {
   try {
     const { data, error } = await SB.from('hub_clutch').select('month,data,published_at,source_url').not('data', 'is', null).order('month', { ascending: false }).limit(36);
@@ -5998,7 +6001,8 @@ const clutchPeriod = ym => { const [y, m] = String(ym).split('-').map(Number); r
 // The national trend: the newest report's series (Clutch revises earlier months as late sales arrive), with any older
 // published month that series no longer covers kept from its own report.
 function clutchTrend(C) {
-  const L = C.latest, byMonth = new Map();
+  // the newest report's trend is the most up to date for every month, whichever month is being viewed
+  const L = [C.latest, ...C.rows.map(r => r.data)].filter(d => d && d.trend && d.month).sort((a, b) => b.month.localeCompare(a.month))[0] || C.latest, byMonth = new Map();
   for (const r of [...C.rows].reverse()) { const d = r.data; if (d && d.month && d.national && d.national.avg != null) byMonth.set(d.month, d.national.avg); }
   if (L.trend && Array.isArray(L.trend.months)) L.trend.months.forEach((m, i) => byMonth.set(m, L.trend.vals[i]));
   const months = [...byMonth.keys()].sort();
@@ -6033,7 +6037,7 @@ function clutchDatasets(C = CLUTCH) {
     const py = prov.filter(p => p.yoy != null).sort((a, b) => b.yoy - a.yoy);
     if (py.length) out.push({ ...base, id: 'clutch-provinces-yoy', title: `Change in the average used vehicle price from a year earlier, by province, ${d.label}`, unit: '%', chart: 'bar', orient: 'h',
       cats: py.map(p => p.name), series: [{ name: 'Change from a year earlier', vals: py.map(p => p.yoy) }],
-      insight: (k => cL(`<b>${k} of ${py.length} provinces</b> were below a year earlier`, `<b>${k} provinces sur ${py.length}</b> étaient sous leur niveau d’il y a un an`))(py.filter(p => p.yoy < 0).length), note: d.national.yoy != null ? `Canada: ${(d.national.yoy >= 0 ? '+' : '') + fmt(d.national.yoy, '%')}.` : '' });
+      insight: (k => cL(`<b>${k} of ${py.length} provinces</b> were below a year earlier`, `<b>${k} provinces sur ${py.length}</b> étaient sous leur niveau d’il y a un an`))(py.filter(p => p.yoy < 0).length), note: (y => y != null ? `Canada: ${(y >= 0 ? '+' : '') + fmt(y, '%')}.` : '')(clutchNational(d, t).yoy) });
   }
   const reg = d.regions || [];
   if (reg.length) {
@@ -6080,6 +6084,12 @@ function clutchDatasets(C = CLUTCH) {
   }
   return out;
 }
+// the headline average and its changes; older reports that left out the changes get them from the monthly trend
+function clutchNational(d, t) {
+  const n = { ...(d.national || {}) }, i = t.months.indexOf(d.month);
+  if (i >= 0) { if (n.mom == null && i >= 1) n.mom = +(t.vals[i] / t.vals[i - 1] - 1).toFixed(4); if (n.yoy == null && i >= 12) n.yoy = +(t.vals[i] / t.vals[i - 12] - 1).toFixed(4); }
+  return n;
+}
 const CLUTCH_GROUPS = [['National trend', ['clutch-national']], ['The same model, a year apart', ['clutch-same-age']], ['Provinces', ['clutch-provinces', 'clutch-provinces-yoy']],
   ['Body style and region', ['clutch-body-region', 'clutch-body-region-yoy']], ['Across the price range', ['clutch-spread', 'clutch-spread-change']],
   ['Top-selling models', ['clutch-top-share', 'clutch-top-price', 'clutch-top-yoy', 'top50']],
@@ -6091,23 +6101,33 @@ function renderUsedPrices(main) {
   // an admin previewing a draft sees the page exactly as members will once it is published
   const P = IS_ADMIN && CLUTCH_PREVIEW ? CLUTCH_PREVIEW : null;
   const C = P ? { latest: P.draft, rows: [{ data: P.draft }, ...((CLUTCH && CLUTCH.rows) || []).filter(r => r.data && r.data.month !== P.draft.month)] } : CLUTCH;
-  const figs = P ? clutchDatasets(C).map(frData) : DS.filter(x => x.topic === 'usedprices');
+  // earlier months: a picker shows any published month; the newest is the default
+  const months = C ? [C.latest, ...C.rows.map(r => r.data)].filter((x, i, a) => x && x.month && a.findIndex(y => y && y.month === x.month) === i).sort((a, b) => b.month.localeCompare(a.month)) : [];
+  const chosen = !P && CLUTCH_SEL && months.find(x => x.month === CLUTCH_SEL) || C && C.latest;
+  const Csel = C && chosen !== C.latest ? { latest: chosen, rows: C.rows } : C;
+  const figs = P || Csel !== C ? clutchDatasets(Csel).map(frData) : DS.filter(x => x.topic === 'usedprices');
   const byId = Object.fromEntries(figs.map(x => [x.id, x]));
   if (P) main.prepend(h('div', { class: 'banner ca-preview', role: 'note', 'data-noi18n': '' }, h('span', {}, h('b', {}, `Preview of the ${P.draft.label} draft. `), 'Members do not see this until you publish it.'),
     h('span', { class: 'chips' }, h('button', { type: 'button', class: 'btn-ask', onclick: async () => { const { error: e } = await SB.rpc('hub_clutch_review', { m: P.month, act: 'publish' }); if (e) return toast('Could not publish: ' + e.message);
       CLUTCH_PREVIEW = null; toast('Published. Members see the new figures now.'); await loadHub(); render(); } }, 'Publish to members'),
       h('button', { type: 'button', class: 'act', onclick: () => { CLUTCH_PREVIEW = null; go('clutch-admin'); } }, 'Back to review'))));
   if (!C || !figs.length) { main.append(h('p', { class: 'empty' }, 'Used vehicle prices are being prepared. Check back shortly.'), pageFoot()); return; }
-  const d = C.latest;
+  const d = Csel.latest, nat = clutchNational(d, clutchTrend(Csel));
+  if (!P && months.length > 1) {
+    const sel = h('select', { id: 'clutchMonth', onchange: () => { CLUTCH_SEL = sel.value === months[0].month ? null : sel.value; render(); } },
+      months.map(x => h('option', { value: x.month, selected: x.month === d.month }, LANG === 'fr' ? clutchFrMonth(x.label) : x.label)));
+    main.append(h('div', { class: 'ct-month' }, h('label', { for: 'clutchMonth' }, 'Report month'), sel,
+      d.month !== months[0].month ? h('span', { class: 'small' }, 'You are looking at an earlier month. The national trend always shows the latest figures.') : null));
+  }
   main.append(h('div', { class: 'banner', role: 'note' }, h('span', {}, h('b', {}, 'Source: Clutch. '),
     `Figures from the Clutch Used Car Pricing Report for ${d.label}${d.published ? ', published ' + d.published : ''}, used with permission of Clutch Technologies Inc. `, CLUTCH_SCOPE, ' ',
     h('a', { href: d.source_url && /-\d{4}$|20\d\d/.test(d.source_url) ? d.source_url : CLUTCH_REPORT, target: '_blank', rel: 'noopener' }, 'Read Clutch’s report'))));
   const tile = (v, l, s, id) => h('button', { type: 'button', class: 'kpi', onclick: () => { const el = document.getElementById('fig-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
     h('span', { class: 'v', 'data-noi18n': '' }, v), h('span', { class: 'l' }, l), h('span', { class: 's' }, s));
   const sign = v => v == null ? '–' : (v > 0 ? '+' : '') + fmt(v, '%');
-  const tiles = [tile(fmt(d.national.avg, '$', 'full'), 'Average used vehicle price', d.label, 'clutch-national')];
-  if (d.national.mom != null) tiles.push(tile(sign(d.national.mom), 'Change from the month before', d.label, 'clutch-national'));
-  if (d.national.yoy != null) tiles.push(tile(sign(d.national.yoy), 'Change from a year earlier', d.label, 'clutch-national'));
+  const tiles = [tile(fmt(nat.avg, '$', 'full'), 'Average used vehicle price', d.label, 'clutch-national')];
+  if (nat.mom != null) tiles.push(tile(sign(nat.mom), 'Change from the month before', d.label, 'clutch-national'));
+  if (nat.yoy != null) tiles.push(tile(sign(nat.yoy), 'Change from a year earlier', d.label, 'clutch-national'));
   const prov = (d.provinces || []).filter(p => p.avg != null).sort((a, b) => b.avg - a.avg);
   const pn = n => LANG === 'fr' ? frStr(n) : n;
   if (prov.length > 1) tiles.push(tile(fmt(prov[0].avg, '$', 'full'), 'Highest provincial average', pn(prov[0].name), 'clutch-provinces'), tile(fmt(prov.at(-1).avg, '$', 'full'), 'Lowest provincial average', pn(prov.at(-1).name), 'clutch-provinces'));
@@ -6189,6 +6209,10 @@ async function renderClutchAdmin(main) {
   const drafts = months.filter(m => m.draft), live = months.filter(m => m.data);
   const parts = [h('div', { class: 'ca-bar' }, check, h('span', { class: 'small' }, 'The check runs by itself every day at 5:43 a.m. Eastern.'))];
   parts.push(h('h2', { class: 'sec-h' }, 'Waiting for review'));
+  if (drafts.length > 1) parts.push(h('p', {}, h('button', { type: 'button', class: 'act', onclick: async () => {
+    if (!confirm(`Publish all ${drafts.length} waiting months to members?`)) return;
+    for (const m of drafts) { const { error: e } = await SB.rpc('hub_clutch_review', { m: m.month, act: 'publish' }); if (e) return toast(`Stopped at ${m.draft.label}: ${e.message}`); }
+    toast(`Published ${drafts.length} months.`); await loadHub(); redraw(); } }, `Publish all ${drafts.length} waiting months`)));
   if (!drafts.length) parts.push(h('p', { class: 'small' }, 'Nothing is waiting. New figures appear here the morning after Clutch publishes them.'));
   for (const m of drafts) {
     const x = m.draft, revised = !!m.data;
@@ -6260,6 +6284,7 @@ Object.assign(FR, {
   'Average used vehicle price': 'Prix moyen d’un véhicule d’occasion', 'Change from the month before': 'Variation sur un mois', 'Change from a year earlier': 'Variation sur un an',
   'Highest provincial average': 'Moyenne provinciale la plus élevée', 'Best-selling used model, share of sales': 'Modèle d’occasion le plus vendu, part des ventes', 'Lowest provincial average': 'Moyenne provinciale la plus basse',
   'Share of all used vehicles Clutch sold in the month. A dash means no figure for the earlier month.': 'Part de tous les véhicules d’occasion vendus par Clutch au cours du mois. Un tiret signifie qu’il n’y a pas de donnée pour le mois précédent.',
+  'Report month': 'Mois du rapport', 'You are looking at an earlier month. The national trend always shows the latest figures.': 'Vous consultez un mois antérieur. La tendance nationale présente toujours les données les plus récentes.',
   'National trend': 'Tendance nationale', 'The same model, a year apart': 'Le même modèle, à un an d’intervalle', 'Across the price range': 'Dans l’ensemble de la fourchette de prix',
   '#': '#', 'Model': 'Modèle', 'Share of sales': 'Part des ventes', 'Average price': 'Prix moyen', 'Download CSV': 'Télécharger le CSV', 'Provinces': 'Provinces', 'Body style and region': 'Type de carrosserie et région', 'Top-selling models': 'Modèles les plus vendus', 'Budget picks': 'Choix économiques',
   [CLUTCH_SCOPE]: 'Ventes au détail de Clutch de véhicules d’occasion de l’année modèle 2016 ou plus récente ayant moins de 200 000 km, partout au Canada. Les prix sont le prix demandé moyen au moment de la vente. Il s’agit des ventes d’un seul détaillant, et non de l’ensemble du marché des véhicules d’occasion.',
