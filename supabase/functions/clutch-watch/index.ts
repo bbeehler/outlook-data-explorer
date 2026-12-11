@@ -88,6 +88,37 @@ async function parse(html: string, url: string) {
   if (trend) out.trend = { months: trend.c.data.labels.map(monthLabel), vals: trend.vals.map((v: number) => Math.round(v * 100) / 100) };
   else warn.push("Monthly national trend not found");
 
+  // the same model at the same age and mileage, a year apart (a horizontal bar chart of the best-selling models)
+  const blocks: { cfg: any; before: string; script: string }[] = [];
+  for (const c of html.matchAll(/var CFG\s*=\s*(\{[\s\S]*?\});\s*\n/g)) {
+    try { const i = c.index ?? 0, end = html.indexOf("</script>", i); blocks.push({ cfg: JSON.parse(c[1]), before: html.slice(Math.max(0, i - 4000), i), script: html.slice(i, end < 0 ? i + 20000 : end) }); } catch { /* not plain JSON */ }
+  }
+  const lastSub = (s: string) => { const all = [...s.matchAll(/class="subtitle">([^<]+)</g)]; return all.length ? text(all[all.length - 1][1]) : ""; };
+  const same = blocks.find((b) => b.cfg?.type === "bar" && b.cfg?.options?.indexAxis === "y" && b.cfg?.data?.datasets?.length === 1 && Array.isArray(b.cfg.data.labels)
+    && b.cfg.data.labels.length >= 3 && !b.cfg.data.labels.some((l: string) => monthLabel(l)) && /same (model|age)/i.test(lastSub(b.before)));
+  if (same) {
+    const vals = same.cfg.data.datasets[0].data.map(num);
+    if (vals.every((v: number | null) => v != null)) out.same_age = { labels: same.cfg.data.labels.map(String), vals, unit: vals.some((v: number) => Math.abs(v) >= 50) ? "$" : "%", subtitle: lastSub(same.before) };
+  }
+  if (!out.same_age) warn.push("Same-age, same-mileage model chart not found");
+
+  // the price spread: what a sale cost at each point of the price range, this year against a year earlier
+  const spreadBlk = blocks.find((b) => Array.isArray(b.cfg?.data?.labels) && b.cfg.data.labels.some((l: string) => /median/i.test(String(l))));
+  if (spreadBlk) {
+    const labels = spreadBlk.cfg.data.labels.map(String);
+    const arrs: { ym: string; label: string; vals: number[] }[] = [];
+    for (const a of spreadBlk.script.matchAll(/var\s+\w+\s*=\s*(\[[^\]]*\])/g)) {
+      let v: unknown; try { v = JSON.parse(a[1]); } catch { continue; }
+      if (!Array.isArray(v) || v.length !== labels.length) continue;
+      const ps = v.map((x) => String(x).replace(/\u00a0/g, " ").trim().match(/^([A-Z][a-z]{2})[a-z]*\.?\s+(\d{4})\s+\$\s*([\d,]+(?:\.\d+)?)$/));
+      if (ps.some((x) => !x || !monthNo(x[1]))) continue;
+      const first = ps[0]!; arrs.push({ ym: `${first[2]}-${pad(monthNo(first[1]))}`, label: `${first[1]} ${first[2]}`, vals: ps.map((x) => +x![3].replace(/,/g, "")) });
+    }
+    arrs.sort((x, y) => x.ym.localeCompare(y.ym));
+    if (arrs.length >= 2) { const pv = arrs[0], cu = arrs[arrs.length - 1]; out.spread = { labels, prev_label: pv.label, prev: pv.vals, cur_label: cu.label, cur: cu.vals }; }
+  }
+  if (!out.spread) warn.push("Price spread (cheapest 10% to top 5%) not found");
+
   // fall back to the trend for the headline average if the summary box is missing
   if (out.national.avg == null && out.trend && out.trend.months.at(-1) === out.month) out.national.avg = Math.round(out.trend.vals.at(-1));
   if (out.national.avg == null || out.national.avg < 15000 || out.national.avg > 80000) throw new Error("Could not read the national average price");

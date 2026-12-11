@@ -781,3 +781,9 @@ html[data-theme="dark"] .us-bar i{background:#84c8e3}
 .ca-draft{margin:10px 0 18px;padding:16px 18px;min-width:0}
 .ca-draft h3{margin:0 0 6px}
 @media (max-width:640px){.ca-admin .ca-facts th{width:40%}}
+.ct-top .ct-scroll{max-height:560px;overflow:auto;border:1px solid var(--line);margin:10px 0}
+.ct-table{width:100%;border-collapse:collapse;font-size:14px}
+.ct-table th,.ct-table td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+.ct-table thead th{position:sticky;top:0;background:var(--surface,#fff);font-weight:700;z-index:1}
+.ct-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-top .card-f{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
