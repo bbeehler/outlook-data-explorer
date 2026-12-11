@@ -990,6 +990,16 @@ html[data-theme="dark"] .us-bar i{background:#84c8e3}
 .us-bar span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;max-width:100%}
 @media(max-width:700px){.us-out{margin-left:0}.us-bar span{display:none}}
 @media print{.us-controls{display:none}.us-tbl{max-height:none;overflow:visible}.us-panel{break-inside:avoid-page}}
+/* Used vehicle prices admin (Clutch) */
+.ca-admin{min-width:0;max-width:100%}
+.ca-admin table{width:100%;max-width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 14px;table-layout:fixed}
+.ca-admin th,.ca-admin td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}
+.ca-admin .ca-facts th{width:220px;font-weight:600}
+.ca-admin thead th{font-weight:700}
+.ca-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:6px}
+.ca-draft{margin:10px 0 18px;padding:16px 18px;min-width:0}
+.ca-draft h3{margin:0 0 6px}
+@media (max-width:640px){.ca-admin .ca-facts th{width:40%}}
 
 @media (max-width: 960px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -2835,7 +2845,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-10 19:40';
+const HUB_VERSION = '2026-12-10 19:46';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
