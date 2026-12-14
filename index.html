@@ -2856,7 +2856,7 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-10 20:18';
+const HUB_VERSION = '2026-12-14 11:10';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
@@ -6779,15 +6779,19 @@ async function renderAccess(main) {
   const panel = h('section', { class: 'panel' });
   const ta = h('textarea', { id: 'bulk', rows: '4', class: 'bulk', placeholder: 'One or more emails, separated by commas or new lines' });
   const org = h('input', { id: 'bulkOrg', class: 'tsearch', placeholder: 'Organization (optional)' });
-  const roleSel = h('select', { class: 'sel', 'aria-label': 'Add as' }, h('option', { value: 'member' }, 'Add as members'), h('option', { value: 'affiliate' }, 'Add as affiliates'), h('option', { value: 'advertiser' }, 'Add as advertisers'));
+  const roleSel = h('select', { class: 'sel', 'aria-label': 'Add as' }, h('option', { value: 'member' }, 'Add as members'), h('option', { value: 'affiliate' }, 'Add as affiliates'), h('option', { value: 'advertiser' }, 'Add as advertisers'), ...(ACCESS && ACCESS.super ? [h('option', { value: 'admin' }, 'Add as Admins'), h('option', { value: 'super_admin' }, 'Add as Super Admins')] : []));
   const msg = h('p', { class: 'gate-muted', role: 'status' });
   const add = h('button', { type: 'button', class: 'btn-ask', onclick: async () => {
     const emails = [...new Set(ta.value.toLowerCase().split(/[\s,;]+/).map(s => s.trim()).filter(s => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)))];
     if (!emails.length) { msg.textContent = 'Enter at least one valid email address.'; return; }
     add.disabled = true;
-    const { error } = await SB.from('outlook_access').upsert(emails.map(email => ({ email, organization: org.value.trim(), source: 'manual', role: roleSel.value })), { onConflict: 'email', ignoreDuplicates: true });
+    const lvl = roleSel.value === 'admin' || roleSel.value === 'super_admin' ? roleSel.value : null;
+    if (lvl && !confirm(`Make ${emails.join(', ')} ${lvl === 'admin' ? 'Admins' : 'Super Admins'}?`)) { add.disabled = false; return; }
+    const { error } = await SB.from('outlook_access').upsert(emails.map(email => ({ email, organization: org.value.trim(), source: 'manual', role: lvl ? 'member' : roleSel.value })), { onConflict: 'email', ignoreDuplicates: true });
+    let aerr = null;
+    if (!error && lvl) for (const email of emails) { const r = await SB.rpc('hub_set_admin', { p_email: email, p_level: lvl }); if (r.error) aerr = r.error; }
     add.disabled = false;
-    if (error) { msg.textContent = 'Could not add: ' + error.message; return; }
+    if (error || aerr) { msg.textContent = 'Could not add: ' + (error || aerr).message; return; }
     ta.value = ''; msg.textContent = `Added ${emails.length} ${emails.length === 1 ? 'address' : 'addresses'}. Send them the page link; they sign in with that email.`;
     list();
   } }, 'Add to list');
@@ -6941,10 +6945,42 @@ async function renderAccess(main) {
   let q = '';
   async function list() {
     const { data, error } = await SB.from('outlook_access').select('email, full_name, organization, added_at, source, role').order('organization').order('email').limit(10000);
+    const SUPER = !!(ACCESS && ACCESS.super);
+    const ADM = {};
+    if (SUPER) { const a = await SB.rpc('hub_admin_list'); (a.data || []).forEach(x => { ADM[x.email] = x; }); }
+    const me = ((await SB.auth.getSession()).data.session?.user?.email || '').toLowerCase();
+    const ROLE_NAME = { member: 'Member', affiliate: 'Affiliate', advertiser: 'Advertiser', admin: 'Admin', super_admin: 'Super Admin' };
+    function roleSelect(r) {
+      const adm = ADM[r.email];
+      const cur = adm ? adm.level : (r.role || 'member');
+      if (!SUPER) return r.source === 'insightly' ? 'Member' : plainSelect(r);
+      if (r.email === me) return h('span', { title: 'You can’t change your own role' }, ROLE_NAME[cur] || 'Member');
+      const opts = r.source === 'insightly' ? ['member', 'admin', 'super_admin'] : ['member', 'affiliate', 'advertiser', 'admin', 'super_admin'];
+      const sel = h('select', { class: 'sel', 'aria-label': `Role for ${r.email}`, onchange: async e => {
+        const v = e.target.value, prev = cur;
+        if ((v === 'admin' || v === 'super_admin') && !confirm(`Make ${r.email} ${ROLE_NAME[v] === 'Admin' ? 'an Admin' : 'a Super Admin'}? ${v === 'admin' ? 'Admins can add and remove people, see reporting and manage content.' : 'Super Admins can do everything, including making other people Admins.'}`)) { e.target.value = prev; return; }
+        sel.disabled = true;
+        let res, err;
+        if (v === 'admin' || v === 'super_admin') ({ data: res, error: err } = await SB.rpc('hub_set_admin', { p_email: r.email, p_level: v }));
+        else {
+          if (adm) ({ error: err } = await SB.rpc('hub_set_admin', { p_email: r.email, p_level: 'none' }));
+          if (!err && r.source !== 'insightly') ({ error: err } = await SB.from('outlook_access').update({ role: v }).eq('email', r.email));
+        }
+        sel.disabled = false;
+        if (err) { toast('Could not change the role'); e.target.value = prev; return; }
+        toast(res === 'pending' ? `${r.email} becomes ${ROLE_NAME[v]} the first time they sign in` : `Saved: ${r.email} is now ${ROLE_NAME[v] === 'Admin' || ROLE_NAME[v] === 'Affiliate' || ROLE_NAME[v] === 'Advertiser' ? 'an' : 'a'} ${ROLE_NAME[v]}`);
+        list();
+      } }, opts.map(o => h('option', { value: o, selected: o === cur }, ROLE_NAME[o])));
+      return adm && adm.pending ? h('span', {}, sel, h('span', { class: 'gate-muted', style: 'display:block;font-size:.8em' }, 'From first sign-in')) : sel;
+    }
+    function plainSelect(r) {
+      return h('select', { class: 'sel', 'aria-label': `Role for ${r.email}`, onchange: async e => { const { error: e3 } = await SB.from('outlook_access').update({ role: e.target.value }).eq('email', r.email); if (e3) { toast('Could not change the role'); e.target.value = r.role; } else { r.role = e.target.value; toast('Saved'); } } },
+        h('option', { value: 'member', selected: r.role !== 'affiliate' && r.role !== 'advertiser' }, 'Member'), h('option', { value: 'affiliate', selected: r.role === 'affiliate' }, 'Affiliate'), h('option', { value: 'advertiser', selected: r.role === 'advertiser' }, 'Advertiser'));
+    }
     const usage = await SB.from('outlook_ai_log').select('id', { count: 'exact', head: true }).gte('asked_at', new Date(Date.now() - 30 * 864e5).toISOString());
     const nIns = data ? data.filter(r => r.source === 'insightly').length : 0;
     const nAff = data ? data.filter(r => r.role === 'affiliate').length : 0;
-    listBox.replaceChildren(h('h2', {}, `People with access (${data ? data.length : 0}: ${nIns} registered members, ${data ? data.length - nIns : 0} added by hand, ${nAff} of them affiliates)`));
+    listBox.replaceChildren(h('h2', {}, `People with access (${data ? data.length : 0}: ${nIns} registered members, ${data ? data.length - nIns : 0} added by hand, ${nAff} of them affiliates${SUPER ? `, ${Object.keys(ADM).length} Admins and Super Admins` : ''})`));
     if (usage.count != null) listBox.append(h('p', { class: 'gate-muted' }, `${usage.count} AI questions asked in the last 30 days.`));
     if (error) { listBox.append(h('p', {}, 'Could not load the list.')); return; }
     const search = h('input', { id: 'accessSearch', type: 'search', class: 'tsearch', placeholder: 'Find a person or company', value: q });
@@ -6963,8 +6999,7 @@ async function renderAccess(main) {
             if (e2) { act.disabled = false; toast('Could not remove ' + r.email); } else list();
           } }, 'Remove');
         }
-        const roleCell = r.source === 'insightly' ? 'Member' : h('select', { class: 'sel', 'aria-label': `Role for ${r.email}`, onchange: async e => { const { error: e3 } = await SB.from('outlook_access').update({ role: e.target.value }).eq('email', r.email); if (e3) { toast('Could not change the role'); e.target.value = r.role; } else { r.role = e.target.value; toast('Saved'); } } },
-          h('option', { value: 'member', selected: r.role !== 'affiliate' && r.role !== 'advertiser' }, 'Member'), h('option', { value: 'affiliate', selected: r.role === 'affiliate' }, 'Affiliate'), h('option', { value: 'advertiser', selected: r.role === 'advertiser' }, 'Advertiser'));
+        const roleCell = roleSelect(r);
         return h('tr', {}, h('th', { scope: 'row' }, r.email), h('td', {}, r.full_name), h('td', {}, r.organization), h('td', {}, roleCell), h('td', {}, new Date(r.added_at).toLocaleDateString(LOCALE)), h('td', {}, act));
       }));
       more.textContent = rows.length > 200 ? `Showing 200 of ${rows.length}. Search to narrow the list.` : '';
