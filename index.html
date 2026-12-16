@@ -1122,6 +1122,8 @@ const LANG = (() => {
 })();
 const LOCALE = LANG === 'fr' ? 'fr-CA' : 'en-CA';
 const FR = {
+  'CARFAX Market Insights': 'Perspectives du marché CARFAX',
+  'CARFAX Market Insights: \u00a9 CARFAX Canada, from the CARFAX Canada Used Vehicle Market Insights report.': 'Perspectives du marché CARFAX : \u00a9 CARFAX Canada, tiré du rapport Perspectives du marché des véhicules d’occasion de CARFAX Canada.',
  "Checking your sign-in…": "Vérification de votre connexion…", "Confirming your purchase…": "Confirmation de votre achat…",
  "Thank you. Your purchase is ready.": "Merci. Votre achat est prêt.",
  "Checkout was cancelled. You haven’t been charged.": "Le paiement a été annulé. Aucun montant ne vous a été facturé.",
@@ -2856,12 +2858,14 @@ const rerender = () => { clearTimeout(rerender.t); rerender.t = setTimeout(rende
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const HUB_VERSION = '2026-12-14 11:10';
+const HUB_VERSION = '2026-12-16 16:22';
 /* ---------- AIA Canada Research Hub: sections, research reports, economy, links between sources, report manager ---------- */
 const BASE_TOPICS = TOPICS.filter(t => !['home', 'access'].includes(t.id)).map(t => ({ ...t, group: 'outlook' }));
 let REPORTS = [], ECON = null, CITIES = null;
 const OUTLOOK_TAGS = { sector: ['labour', 'technicians', 'independent-shops'], vehicles: ['vehicles-on-road', 'vehicle-sales', 'vehicle-age'],
   ev: ['ev', 'vehicle-sales'], demand: ['maintenance', 'service-choice', 'driving', 'parts'], economy: ['inflation', 'repair-prices', 'household-finances'], intl: ['ev'] };
+const isCarfax = r => /carfax\.ca/i.test((r && r.source_url) || '');
+let CARFAX_R = null;
 const sourceOf = d => d.topic === 'usedprices' ? 'clutch' : d.topic === 'macro' || d.topic === 'cities' ? 'macro' : String(d.topic).startsWith('r:') ? 'report' : 'outlook';
 const tagsOf = d => d.tags || OUTLOOK_TAGS[d.topic] || [];
 const fmtDate = s => s ? new Date(s + 'T12:00:00').toLocaleDateString(LOCALE, { year: 'numeric', month: 'long' }) : '';
@@ -2895,7 +2899,9 @@ async function loadHub() {
     const ofr = REPORTS.find(r => r.pair_builtin === 'outlook' && r.lang === 'fr');
     if (ofr && LANG === 'fr') for (const id of ['outlook', ...BASE_TOPICS.map(t => t.id)]) PAIR_REDIRECT[id] = 'r:' + ofr.slug;
     if (ofr && LANG === 'en') PAIR_REDIRECT['r:' + ofr.slug] = 'outlook';
-    REPORTS = REPORTS.filter(r => (r.lang || 'en') === LANG); }
+    REPORTS = REPORTS.filter(r => (r.lang || 'en') === LANG);
+    // CARFAX Canada's Used Vehicle Market Insights sit under Macro data, not with AIA Canada's own research
+    CARFAX_R = REPORTS.find(isCarfax) || null; }
   ECON = econ;
   let figs = [];
   if (REPORTS.length) {
@@ -2918,7 +2924,7 @@ async function loadHub() {
     r._keys = keys;
   }
   const topicOf = (r, p) => r._sections.length ? `r:${r.slug}~${r._keys.has(p.section) ? p.section : 'other'}` : 'r:' + r.slug;
-  const reportFigs = figs.map(f => { const r = REPORTS.find(x => x.id === f.report_id); return { ...f.payload, topic: topicOf(r, f.payload), source: `AIA Canada, ${r.title}` }; });
+  const reportFigs = figs.map(f => { const r = REPORTS.find(x => x.id === f.report_id); return { ...f.payload, topic: topicOf(r, f.payload), source: isCarfax(r) ? `CARFAX Canada, ${r.title}` : `AIA Canada, ${r.title}` }; });
   const macro = ((ECON && ECON.datasets) || []).map(frData);   // the hub's own data follows the viewer's language
   DS = [...outlook, ...reportFigs, ...macro, ...cityRankings().map(frData), ...clutchDatasets().map(frData)];
   const seen = new Set(); DS = DS.filter(d => !seen.has(d.id) && seen.add(d.id));
@@ -3002,8 +3008,9 @@ function render() {
   LAZY.clear();
   const rail = $('#rail');
   const pickAny = currentReport();
-  const pick = pickAny && pickAny.kind !== 'economy' ? pickAny : null;
-  const list = reportList().filter(r => r.kind !== 'economy');
+  const pick = pickAny && (pickAny.kind === 'research' || pickAny.kind === 'outlook') ? pickAny : null;
+  const inSrc = pickAny && pickAny.kind === 'carfax' ? pickAny : pick;   // a report whose sections go in the right-hand menu
+  const list = reportList().filter(r => r.kind !== 'economy' && r.kind !== 'carfax');
   const sel = h('select', { class: 'sel rpick', id: 'reportPick', 'aria-label': 'Choose a report',
     onchange: e => { const r = list.find(x => x.id === e.target.value); go(r ? r.overview : 'home'); } },
     h('option', { value: '', selected: !pick }, 'Choose a report\u2026'),
@@ -3024,6 +3031,7 @@ function render() {
     CITIES ? railButton(TOPICS.find(t => t.id === 'cities'), 'pub') : null,
     h('button', { type: 'button', class: 'pub', 'aria-current': String(current === 'provinces'), onclick: () => { closeNav(); go('provinces'); } }, h('span', { class: 'rname' }, 'Vehicles by province')),
     CLUTCH ? railButton(TOPICS.find(t => t.id === 'usedprices'), 'pub') : null,
+    CARFAX_R ? h('button', { type: 'button', class: 'pub', 'aria-current': String(current.split('~')[0] === 'r:' + CARFAX_R.slug), onclick: () => { closeNav(); go('r:' + CARFAX_R.slug); } }, h('span', { class: 'rname' }, 'CARFAX Market Insights')) : null,
     h('button', { type: 'button', class: 'pub', 'aria-current': String(current === 'jobs'), onclick: () => { closeNav(); go('jobs'); } }, h('span', { class: 'rname' }, 'Auto care jobs')));
   // shortcut under Home: opens the "How to use the hub" guide at the bottom of the home page
   const howLink = h('button', { type: 'button', class: 'rail-sub', title: 'How to use the hub', onclick: openHowTo }, h('span', { class: 'rname' }, 'How to use the hub'));
@@ -3036,7 +3044,7 @@ function render() {
   rail.replaceChildren(railButton({ ...TOPICS[0], name: 'Home' }), howLink, helpLink, h('div', { class: 'ours' }, ours), tools, pub, studioRail() || '');
   // "In this report": a menu on the right, shown only inside a report (not while searching). It stays in view while the page scrolls.
   { const wrap = document.querySelector('.wrap'); let side = $('#rmenu');
-    const inReport = pick && !$('#q').value.trim();
+    const inReport = inSrc && !$('#q').value.trim();
     // Economic indicators: the same right-hand menu, listing each chart on the page as a jump link
     const onPage = !inReport && current === 'macro' && !$('#q').value.trim() ? DS.filter(d => d.topic === 'macro') : [];
     const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -3061,8 +3069,8 @@ function render() {
     else {
       mount();
       const item = (t, name, n) => h('button', { type: 'button', 'aria-current': String(current === t.id), onclick: () => go(t.id) }, h('span', { class: 'rname' }, name), n ? h('span', { class: 'count' }, n) : null);
-      const items = [item(TOPICS.find(t => t.id === pick.overview), 'Report overview', pick.charts)];
-      for (const t of pick.sections) {
+      const items = [item(TOPICS.find(t => t.id === inSrc.overview), 'Report overview', inSrc.charts)];
+      for (const t of inSrc.sections) {
         const charts = t.id === 'defs' ? [] : DS.filter(d => d.topic === t.id);
         items.push(item(t, t.name, charts.length));
         // inside the section being read, list its charts as jump links (only when there are enough to be worth it)
@@ -3101,8 +3109,8 @@ function render() {
 function lastVal(a) { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return [a[i], i]; return [null, -1]; }
 // Every report in the hub, for the menu's report picker and the home page
 function reportList() {
-  const out = REPORTS.filter(r => canOpen('r:' + r.slug)).map(r => ({ id: 'r:' + r.slug, kind: 'research', overview: 'r:' + r.slug, short: r.title, title: r.title,
-    meta: [r.series || 'AIA Canada research', fmtDate(r.published_on)].filter(Boolean).join(' \u00b7 '), summary: r.summary,
+  const out = REPORTS.filter(r => canOpen('r:' + r.slug)).map(r => ({ id: 'r:' + r.slug, kind: isCarfax(r) ? 'carfax' : 'research', overview: 'r:' + r.slug, short: r.title, title: r.title,
+    meta: [isCarfax(r) ? 'CARFAX Canada' : (r.series || 'AIA Canada research'), fmtDate(r.published_on)].filter(Boolean).join(' \u00b7 '), summary: r.summary,
     sections: TOPICS.filter(t => t.parent === 'r:' + r.slug), charts: DS.filter(d => d.topic === 'r:' + r.slug || d.topic.startsWith('r:' + r.slug + '~')).length }));
   if (canOpen('outlook') && OUTLOOK_HERE) out.push({ id: 'outlook', kind: 'outlook', overview: 'outlook', short: 'Outlook Study 2025', title: 'Outlook Study 2025', meta: 'AIA Canada with EY \u00b7 January 2025',
     summary: TOPICS.find(t => t.id === 'outlook').blurb, sections: TOPICS.filter(t => t.group === 'outlook'), charts: DS.filter(d => sourceOf(d) === 'outlook' && d.kind !== 'defs').length });
@@ -3136,7 +3144,7 @@ function kpiTiles(which) {
   return tiles.length ? h('div', { class: 'kpis' }, tiles) : null;
 }
 function renderHome(main) {
-  const list = reportList().filter(r => r.kind !== 'economy');
+  const list = reportList().filter(r => r.kind !== 'economy' && r.kind !== 'carfax');
   main.append(h('div', { class: 'topic-head' }, h('h1', {}, 'Welcome to the Research Hub'),
     h('p', {}, 'All of AIA Canada\u2019s research in one place: our consumer research reports and the 2025 Outlook Study, as interactive charts you can explore, copy and ask questions about. Economic, city and provincial vehicle data are under Macro data.')));
   // how to use
@@ -3199,7 +3207,7 @@ function renderOutlookOverview(main) {
 }
 function renderReport(main, t) {
   const r = t.report;
-  main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, [r.series || 'AIA Canada research', fmtDate(r.published_on)].filter(Boolean).join(' · ')),
+  main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, [isCarfax(r) ? 'CARFAX Canada' : null, r.series || 'AIA Canada research', fmtDate(r.published_on)].filter(Boolean).join(' · ')),
     h('h1', {}, r.title), r.summary ? h('p', {}, r.summary) : null));
   const acts = h('div', { class: 'chips' });
   acts.append(pdfBtn('r:' + r.slug));
@@ -3228,7 +3236,7 @@ function renderReport(main, t) {
 function renderReportSection(main, t) {
   const r = t.report, secs = TOPICS.filter(x => x.parent === t.parent), i = secs.indexOf(t);
   main.append(h('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' }, h('button', { type: 'button', class: 'linkbtn', onclick: () => go(t.parent) }, r.title), h('span', { 'aria-hidden': 'true' }, ' / '), h('span', {}, `Section ${i + 1} of ${secs.length}`)));
-  main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, [r.series || 'AIA Canada research', fmtDate(r.published_on)].filter(Boolean).join(' \u00b7 ')),
+  main.append(h('div', { class: 'topic-head' }, h('span', { class: 'eyebrow' }, [isCarfax(r) ? 'CARFAX Canada' : null, r.series || 'AIA Canada research', fmtDate(r.published_on)].filter(Boolean).join(' \u00b7 ')),
     h('h1', {}, t.name), t.blurb ? h('p', {}, t.blurb) : null));
   for (const ds of DS.filter(d => d.topic === t.id)) main.append(card(ds));
   const prev = secs[i - 1], next = secs[i + 1];
@@ -3417,10 +3425,12 @@ const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', '
 
 function pageFoot() {
   const f = h('footer', { class: 'pagefoot' });
-  const src = current === 'usedprices' ? 'clutch' : current === 'macro' || current === 'cities' ? 'macro' : current.startsWith('r:') ? 'report' : current === 'home' ? 'all' : 'outlook';
+  const carfaxHere = CARFAX_R && current.startsWith('r:') && isCarfax(REPORTS.find(r => 'r:' + r.slug === current.split('~')[0]));
+  const src = carfaxHere ? 'carfax' : current === 'usedprices' ? 'clutch' : current === 'macro' || current === 'cities' ? 'macro' : current.startsWith('r:') ? 'report' : current === 'home' ? 'all' : 'outlook';
   if (src === 'outlook' || src === 'all') f.append(
     h('span', {}, 'Outlook Study: © 2024 AIA Canada. Data tool prepared with Ernst & Young LLP. Figures rely on unaudited data from proprietary and public sources and may be revised. AIA Canada and EY make no warranty as to accuracy or completeness.'),
     h('span', {}, 'S&P Global Mobility materials are the copyrighted property of S&P Global Mobility, represent its data and opinions as of original publication, and should not be used for financial or investment purposes. Replacement rates © IMR Inc. All rights reserved.'));
+  if (src === 'carfax') f.append(h('span', {}, 'CARFAX Market Insights: \u00a9 CARFAX Canada, from the CARFAX Canada Used Vehicle Market Insights report.'));
   if (src === 'report' || src === 'all') f.append(h('span', {}, 'Research reports: © AIA Canada. Charts are built from the figures in each published report; see the full report for methodology and sample details. Member resource: do not redistribute.'));
   if (src === 'macro' || src === 'all') f.append(h('span', {}, `Economic data: Statistics Canada (Statistics Canada Open Licence) and the Bank of Canada. Adapted by AIA Canada; this does not constitute an endorsement by Statistics Canada or the Bank of Canada.${ECON && ECON.built ? ' Last updated ' + ECON.built + '.' : ''}`));
   if (src === 'clutch') f.append(h('span', {}, RS_NOTICES.clutch[0]));
@@ -5179,12 +5189,13 @@ const rsToday = () => (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padSt
 function rsLoadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.append(s); }); }
 function rsHex(c) { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = '#000'; x.fillStyle = c || '#000'; const v = x.fillStyle; if (v[0] === '#') return v.slice(1, 7); const m = v.match(/\d+/g) || [0, 0, 0]; return m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join(''); }
 // which of the hub's standing notices apply to a collected figure
-const rsOrigin = snap => snap.src || (/Clutch Technologies/.test(snap.source || '') ? 'clutch' : /Statistics Canada|Statistique Canada|Bank of Canada|Banque du Canada/.test(snap.source || '') ? 'macro' : /^(Outlook|Perspectives)|S&P|IMR|EY\b|Ernst/.test((snap.ref || '') + ' ' + (snap.source || '')) ? 'outlook' : 'report');
+const rsOrigin = snap => snap.src || (/^CARFAX Canada/.test(snap.source || '') ? 'carfax' : /Clutch Technologies/.test(snap.source || '') ? 'clutch' : /Statistics Canada|Statistique Canada|Bank of Canada|Banque du Canada/.test(snap.source || '') ? 'macro' : /^(Outlook|Perspectives)|S&P|IMR|EY\b|Ernst/.test((snap.ref || '') + ' ' + (snap.source || '')) ? 'outlook' : 'report');
 const RS_NOTICES = {
   outlook: ['Outlook Study: © 2024 AIA Canada. Data tool prepared with Ernst & Young LLP. Figures rely on unaudited data from proprietary and public sources and may be revised. AIA Canada and EY make no warranty as to accuracy or completeness.',
     'S&P Global Mobility materials are the copyrighted property of S&P Global Mobility, represent its data and opinions as of original publication, and should not be used for financial or investment purposes. Replacement rates © IMR Inc. All rights reserved.'],
   report: ['Research reports: © AIA Canada. Charts are built from the figures in each published report; see the full report for methodology and sample details. Member resource: do not redistribute.'],
   macro: ['Economic data: Statistics Canada (Statistics Canada Open Licence) and the Bank of Canada. Adapted by AIA Canada; this does not constitute an endorsement by Statistics Canada or the Bank of Canada.'],
+  carfax: ['CARFAX Market Insights: \u00a9 CARFAX Canada, from the CARFAX Canada Used Vehicle Market Insights report.'],
   clutch: ['Used vehicle prices: \u00a9 Clutch Technologies Inc., from the Clutch Used Car Pricing Report. Clutch\u2019s own retail sales; not the whole used vehicle market.'],
 };
 
@@ -5371,7 +5382,7 @@ async function rsExport(kind) {
         out.text(tr('Sources'), BX, BY, 5.8, 0.3, { size: 12, bold: true, color: RSX.red, lines: 1 });
         out.text(srcs.length ? srcs.map(s => '• ' + s).join('\n') : tr('This report has no charts or tables from the hub.'), BX, BY + 0.38, 5.8, BH - 0.4, { size: srcs.length > 14 ? 8 : 9.5, color: RSX.ink2 });
         out.text(tr('Terms of use'), BX + 6.35, BY, 5.8, 0.3, { size: 12, bold: true, color: RSX.red, lines: 1 });
-        const notices = ['outlook', 'report', 'macro', 'clutch'].filter(k => origins.has(k)).flatMap(k => RS_NOTICES[k]).map(tr);
+        const notices = ['outlook', 'report', 'macro', 'clutch', 'carfax'].filter(k => origins.has(k)).flatMap(k => RS_NOTICES[k]).map(tr);
         out.text([T.full, ...notices].join('\n\n'), BX + 6.35, BY + 0.38, 5.8, BH - 0.4, { size: notices.length > 2 ? 8 : 9, color: RSX.ink2 });
       } else if (pg.kind === 'text') {
         heading(pg.heading); out.text(pg.text, BX, BY, BW, BH, { size: bodySize(pg.text), color: RSX.ink2 });

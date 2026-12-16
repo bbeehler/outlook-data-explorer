@@ -20,6 +20,8 @@ const LANG = (() => {
 })();
 const LOCALE = LANG === 'fr' ? 'fr-CA' : 'en-CA';
 const FR = {
+  'CARFAX Market Insights': 'Perspectives du marché CARFAX',
+  'CARFAX Market Insights: \u00a9 CARFAX Canada, from the CARFAX Canada Used Vehicle Market Insights report.': 'Perspectives du marché CARFAX : \u00a9 CARFAX Canada, tiré du rapport Perspectives du marché des véhicules d’occasion de CARFAX Canada.',
  "Checking your sign-in…": "Vérification de votre connexion…", "Confirming your purchase…": "Confirmation de votre achat…",
  "Thank you. Your purchase is ready.": "Merci. Votre achat est prêt.",
  "Checkout was cancelled. You haven’t been charged.": "Le paiement a été annulé. Aucun montant ne vous a été facturé.",
